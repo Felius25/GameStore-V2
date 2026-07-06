@@ -1,0 +1,139 @@
+.invoice-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@media (max-width: 600px) {
+  .invoice-container {
+    padding: 20px;
+    gap: 24px;
+  }
+}
+
+.invoice-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.invoice-title {
+  margin-bottom: 0;
+  font-size: 1.8rem;
+}
+
+.invoice-id {
+  font-family: var(--font-accent);
+  color: var(--secondary);
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-shadow: 0 0 8px var(--secondary-glow);
+}
+
+/* Invoice Table */
+.invoice-body {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.invoice-table th,
+.invoice-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.invoice-table th {
+  font-family: var(--font-accent);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: left;
+}
+
+.invoice-table tbody tr {
+  transition: var(--transition-fast);
+}
+
+.invoice-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.product-title {
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+.text-right {
+  text-align: right !important;
+}
+
+.quantity-value {
+  font-family: var(--font-accent);
+  font-weight: 600;
+}
+
+.unit-price {
+  color: var(--text-muted);
+}
+
+.subtotal-val {
+  color: var(--secondary);
+  font-family: var(--font-accent);
+  font-weight: 700;
+}
+
+/* Invoice Footer */
+.invoice-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--border-color);
+  padding-top: 24px;
+}
+
+.invoice-summary {
+  width: 300px;
+}
+
+@media (max-width: 480px) {
+  .invoice-summary {
+    width: 100%;
+  }
+}
+
+.grand-total {
+  font-family: var(--font-accent);
+  font-weight: 900;
+  font-size: 1.6rem;
+  color: var(--secondary);
+  text-shadow: 0 0 10px var(--secondary-glow);
+}
+
+.invoice-actions {
+  display: flex;
+  justify-content: flex-start;
+  margin-top: 10px;
+}
+
+.back-btn {
+  font-size: 0.85rem;
+}

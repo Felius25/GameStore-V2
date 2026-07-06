@@ -1,0 +1,45 @@
+#BACKEND
+
+dependecias: npm install express mysql2 dotenv bcrypt jsonwebtoken cors
+
+express      -> API REST
+mysql2       -> Conexión MySQL
+dotenv       -> Variables de entorno
+bcrypt       -> Hash de contraseñas
+jsonwebtoken -> JWT
+cors         -> Comunicación React ↔ API
+
+dependecias de desarrollo: npm install -D nodemon
+
+Modificar package.json, agregando
+{
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  }
+}
+
+Crear .env agregando informacion mySQL
+PORT=3000
+
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=tu_password
+DB_NAME=gamestore_db
+
+JWT_SECRET=gamestore_secret_key
+
+#TOKEN TEMPORAL
+"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6Miwicm9sZSI6IkFETUlOIiwiaWF0IjoxNzgwODUwODE1LCJleHAiOjE3ODA5MzcyMTV9.z5gc68EmtP9mfHPQvv0t7u19kzRc3jVrFS2vQUt_XNU"
+
+#FRONTEND
+
+crear proyecto react: npm create vite@latest gamestore-frontend -- --template react
+
+instalar dependencias: npm install
+		       npm install react-router-dom axios
+
+
+axios 		-> Consumidor de APIS
+

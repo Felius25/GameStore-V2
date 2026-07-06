@@ -1,0 +1,225 @@
+.admin-games-container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.admin-games-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.admin-games-header h1 {
+  margin-bottom: 0;
+}
+
+/* Split Layout */
+.admin-games-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1.4fr;
+  gap: 30px;
+  align-items: start;
+}
+
+.input-text-area{
+  font-family: var(--font-accent);
+  padding: 5px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.6);
+}
+
+.input-text-area:focus{
+  color: white;
+}
+
+@media (max-width: 992px) {
+  .admin-games-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.admin-games-form-section h2,
+.admin-games-list-section h2 {
+  font-size: 1.3rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 12px;
+  margin-bottom: 24px;
+}
+
+.admin-game-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+@media (max-width: 480px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.description-textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+/* File pickers */
+.file-input {
+  padding: 8px !important;
+  background: var(--bg-input);
+  font-size: 0.9rem;
+}
+
+.file-input[type="file"]::file-selector-button{
+  background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6);
+  color: white;
+  cursor: pointer;
+  padding: 10px 20px;
+  font-family: var(--font-base);
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  transition: var(--transition-normal);
+}
+
+.file-input[type="file"]::file-selector-button:hover{
+  transform: translateY(-2px);
+  color: black;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.submit-btn {
+  flex: 1;
+}
+
+.cancel-btn {
+  padding: 10px 20px;
+}
+
+/* Game listing column */
+.admin-games-list-section {
+  height: 100%;
+}
+
+.admin-games-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-height: 700px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.no-games-alert {
+  text-align: center;
+  padding: 40px 0;
+  color: var(--text-muted);
+}
+
+.admin-game-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  gap: 16px;
+  transition: var(--transition-fast);
+}
+
+.admin-game-card:hover {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(255, 255, 255, 0.06);
+  transform: translateX(4px);
+}
+
+@media (max-width: 600px) {
+  .admin-game-card {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+}
+
+.admin-game-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.admin-game-genre {
+  align-self: flex-start;
+  background: rgba(6, 182, 212, 0.08);
+  border: 1px solid rgba(6, 182, 212, 0.15);
+  color: var(--secondary);
+  font-family: var(--font-accent);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.admin-game-card-info h3 {
+  font-size: 1.1rem;
+  margin-bottom: 0;
+  font-family: var(--font-base);
+  font-weight: 700;
+}
+
+.admin-game-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 0.85rem;
+}
+
+.admin-game-meta .price {
+  font-family: var(--font-accent);
+  color: var(--secondary);
+  font-weight: 700;
+}
+
+.admin-game-meta .stock {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.admin-game-meta .stock.out {
+  color: var(--danger);
+  font-weight: 700;
+}
+
+.admin-game-card-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.edit-btn {
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+}
+
+.delete-btn {
+  font-size: 0.8rem;
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+}

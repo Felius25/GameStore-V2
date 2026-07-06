@@ -1,0 +1,165 @@
+.filters-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.filter-label {
+    font-family: var(--font-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    transition: var(--transition-fast);
+}
+
+.filter-group:focus-within .filter-label {
+    color: var(--secondary);
+}
+
+.select-wrapper,
+.input-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.filter-select,
+.filter-input {
+    width: 100%;
+    background: rgba(15, 23, 42, 0.6);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    padding: 10px 14px;
+    font-family: var(--font-base);
+    font-size: 0.9rem;
+    outline: none;
+    transition: var(--transition-normal);
+}
+
+.filter-select {
+    appearance: none;
+    cursor: pointer;
+    padding-right: 36px; /* Space for custom arrow */
+}
+
+/* Custom dropdown arrow using CSS pseudo-elements or background */
+.select-wrapper::after {
+    content: "▼";
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    transition: var(--transition-fast);
+}
+
+.select-wrapper:hover::after {
+    color: var(--secondary);
+}
+
+.filter-select:focus,
+.filter-input:focus {
+    border-color: var(--secondary);
+    box-shadow: 0 0 10px var(--secondary-glow);
+    background: rgba(15, 23, 42, 0.85);
+}
+
+.filter-select option {
+    background: #0f172a;
+    color: var(--text-main);
+    padding: 10px;
+}
+
+/* Custom Price Input Styling */
+.input-wrapper .input-unit {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    font-family: var(--font-accent);
+    font-size: 0.9rem;
+    pointer-events: none;
+}
+
+.filter-input {
+    padding-right: 28px;
+}
+
+/* Chrome, Safari, Edge, Opera: Remove spin buttons */
+.filter-input::-webkit-outer-spin-button,
+.filter-input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+/* Firefox: Remove spin buttons */
+.filter-input[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* Clear Filters Button */
+.clear-filters-btn {
+    width: 100%;
+    margin-top: 0.75rem;
+    padding: 12px;
+    background: transparent;
+    border: 1px dashed var(--danger);
+    border-radius: var(--radius-sm);
+    color: var(--text-main);
+    font-family: var(--font-accent);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: var(--transition-normal);
+}
+
+.clear-filters-btn:hover {
+    background: rgba(239, 68, 68, 0.1);
+    border-style: solid;
+    box-shadow: 0 0 15px var(--danger-glow);
+    color: #ff8a8a;
+    transform: translateY(-1px);
+}
+
+.clear-filters-btn:active {
+    transform: translateY(0);
+}
+
+.filter-input-range {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: var(--radius-md);
+    outline: none;
+}
+
+/* Estilo del círculo que se arrastra */
+.filter-input-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--primary, #3b82f6); /* Tu color de acento o azul */
+    cursor: pointer;
+    transition: transform 0.1s ease;
+}
+
+.filter-input-range::-webkit-slider-thumb:hover {
+    transform: scale(1.2);
+}

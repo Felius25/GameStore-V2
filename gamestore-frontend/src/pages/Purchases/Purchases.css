@@ -1,0 +1,116 @@
+.purchases-page-container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.purchases-title {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 16px;
+  margin-bottom: 0;
+}
+
+.no-purchases {
+  text-align: center;
+  padding: 60px 40px;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+}
+
+.cta-link {
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-hover) 100%);
+  color: white;
+  padding: 10px 20px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  box-shadow: 0 4px 12px var(--secondary-glow);
+}
+
+.cta-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(6, 182, 212, 0.6);
+  color: white;
+}
+
+/* Purchases Grid */
+.purchases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 24px;
+}
+
+.purchase-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+}
+
+.purchase-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 12px;
+}
+
+.purchase-card-header h3 {
+  font-size: 1.15rem;
+  margin-bottom: 0;
+  font-family: var(--font-base);
+}
+
+.purchase-date {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.purchase-card-body {
+  padding: 4px 0;
+}
+
+.purchase-info-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-label {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.info-value {
+  font-weight: 700;
+}
+
+.total-price {
+  color: var(--secondary);
+  font-family: var(--font-accent);
+  font-size: 1.25rem;
+  text-shadow: 0 0 6px var(--secondary-glow);
+}
+
+.purchase-card-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  padding-top: 14px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.details-link {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.details-link:hover {
+  color: var(--text-main);
+  text-shadow: 0 0 8px var(--primary-glow);
+}

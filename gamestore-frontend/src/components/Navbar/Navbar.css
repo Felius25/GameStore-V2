@@ -1,0 +1,331 @@
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  background: rgba(7, 9, 14, 0.75);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+}
+
+.navbar-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  height: 70px;
+}
+
+/* Brand Logo */
+.nav-brand {
+  font-family: var(--font-accent);
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: var(--text-main);
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+  display: flex;
+  align-items: center;
+}
+
+.nav-brand span {
+  color: var(--secondary);
+  text-shadow: 0 0 12px var(--secondary-glow);
+}
+
+/* Nav Menu Links */
+.nav-menu {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-direction: row;
+}
+
+.nav-item {
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  transition: var(--transition-fast);
+  position: relative;
+  padding: 6px 0;
+}
+
+.nav-item::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--secondary) 0%, var(--primary) 100%);
+  transition: var(--transition-normal);
+  border-radius: 2px;
+}
+
+.nav-item:hover {
+  color: var(--text-main);
+}
+
+.nav-item:hover::after {
+  width: 100%;
+}
+
+.admin-badge {
+  color: var(--warning);
+  border: 1px solid rgba(245, 158, 11, 0.3);
+  padding: 4px 10px;
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.05);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+}
+
+.admin-badge:hover {
+  background: rgba(245, 158, 11, 0.15);
+  color: var(--warning);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.2);
+  border-color: var(--warning);
+}
+
+.admin-badge::after {
+  display: none; /* remove hover line */
+}
+
+/* Nav User Area */
+.nav-user {
+  display: flex;
+  align-items: center;
+}
+
+.auth-buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.login-link {
+  color: var(--text-main);
+}
+
+.login-link::after {
+  display: none;
+}
+
+.register-btn {
+  background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+  color: white;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 12px var(--primary-glow);
+}
+
+.register-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(139, 92, 246, 0.5);
+  color: white;
+}
+
+.register-btn::after {
+  display: none;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-name {
+  color: var(--text-main);
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 6px 14px;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border-color);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.user-name::before {
+  content: '👤';
+  font-size: 0.85rem;
+}
+
+.logout-button {
+  background: transparent;
+  border: 1px solid rgba(244, 63, 94, 0.3);
+  color: var(--danger);
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.logout-button:hover {
+  background: rgba(244, 63, 94, 0.1);
+  border-color: var(--danger);
+  box-shadow: 0 0 10px var(--danger-glow);
+}
+
+.nav-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 24px;
+  height: 18px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  z-index: 1001;
+}
+
+.nav-toggle .bar {
+  width: 100%;
+  height: 2px;
+  background-color: var(--text-main);
+  transition: var(--transition-fast);
+  border-radius: 2px;
+}
+
+.nav-responsive-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-grow: 1;
+  margin-left: 40px;
+}
+
+@media (max-width: 768px) {
+  /* SOLUCIÓN AL DESPLAZAMIENTO: Resetea el contenedor padre en móviles */
+  .navbar-container {
+    position: static;      /* Rompe la herencia que desalinea el menú */
+    width: 100%;
+    max-width: 100%;
+    padding: 18px 24px;
+    height: 70px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* Muestra el botón hamburguesa */
+  .nav-toggle {
+    display: flex;
+  }
+
+  /* Animación del botón hamburguesa transformándose en una "X" */
+  .nav-toggle.open .bar:nth-child(1) {
+    transform: translateY(8px) rotate(45deg);
+  }
+  .nav-toggle.open .bar:nth-child(2) {
+    opacity: 0;
+  }
+  .nav-toggle.open .bar:nth-child(3) {
+    transform: translateY(-8px) rotate(-45deg);
+  }
+
+  /* Menú responsivo fijado matemáticamente a los bordes de la pantalla */
+  .nav-responsive-container {
+    display: none; 
+    flex-direction: column;
+    align-items: center;    
+    
+    position: fixed;        /* Cambiado a fixed para ignorar layouts externos defectuosos */
+    top: 70px;              /* Altura exacta de tu barra superior */
+    left: 0 !important;     /* Fuerza el inicio en el borde izquierdo exacto */
+    right: 0 !important;    /* Fuerza el final en el borde derecho exacto */
+    width: 100vw;           /* Ocupa el 100% del ancho del viewport del dispositivo */
+    
+    background: rgba(7, 9, 14, 0.96); 
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border-color);
+    padding: 40px 24px;
+    gap: 32px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+    height: calc(100vh - 70px); 
+    overflow-y: auto;
+    margin: 0 !important;   /* Cancela cualquier margen heredado de escritorio */
+  }
+
+  /* Muestra el menú cuando el estado de React está activo */
+  .nav-responsive-container.active {
+    display: flex;
+  }
+
+  /* Forzar la disposición vertical de los links */
+  .nav-menu {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 24px;
+  }
+
+  .nav-item {
+    font-size: 1.1rem;
+    padding: 8px 0;
+    width: auto;
+    text-align: center;
+    display: inline-block;
+  }
+
+  /* Evita que las líneas decorativas se rompan en móvil */
+  .nav-item::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .nav-item:hover::after {
+    width: 80%;
+  }
+
+  /* Forzar la disposición vertical del área de usuario/auth */
+  .nav-user {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--border-color);
+    padding-top: 24px;
+  }
+
+  .auth-buttons {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .login-link, .register-btn {
+    width: 100%;
+    max-width: 280px; 
+    text-align: center;
+  }
+
+  .user-info {
+    flex-direction: column;
+    width: 100%;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .user-name {
+    width: 100%;
+    max-width: 280px; 
+    justify-content: center;
+  }
+
+  .logout-button {
+    width: 100%;
+    max-width: 280px; 
+    padding: 10px;
+    text-align: center;
+  }
+}

@@ -1,0 +1,166 @@
+.admin-dashboard-container {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.dashboard-header h1 {
+  margin-bottom: 0;
+}
+
+.back-panel-btn {
+  font-size: 0.85rem;
+}
+
+/* Stats Indicators Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px;
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+}
+
+.stat-icon-wrapper {
+  font-size: 1.8rem;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Specific colors for dashboard indicators */
+.users-icon {
+  background: rgba(6, 182, 212, 0.1);
+  border-color: rgba(6, 182, 212, 0.2);
+  color: var(--secondary);
+  text-shadow: 0 0 8px var(--secondary-glow);
+}
+
+.games-icon {
+  background: rgba(139, 92, 246, 0.1);
+  border-color: rgba(139, 92, 246, 0.2);
+  color: var(--primary);
+  text-shadow: 0 0 8px var(--primary-glow);
+}
+
+.purchases-icon {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.2);
+  color: var(--success);
+  text-shadow: 0 0 8px var(--success-glow);
+}
+
+.revenue-icon {
+  background: rgba(245, 158, 11, 0.1);
+  border-color: rgba(245, 158, 11, 0.2);
+  color: var(--warning);
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.3);
+}
+
+.stat-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-family: var(--font-accent);
+  font-weight: 700;
+  margin-bottom: 0;
+}
+
+/* Recent Purchases Table */
+.recent-purchases-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.recent-purchases-section h2 {
+  font-size: 1.3rem;
+  margin-bottom: 0;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dashboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.dashboard-table th,
+.dashboard-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  text-align: left;
+}
+
+.dashboard-table th {
+  font-family: var(--font-accent);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.dashboard-table tbody tr {
+  transition: var(--transition-fast);
+}
+
+.dashboard-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.purchase-id-cell {
+  font-family: var(--font-accent);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.username-cell {
+  font-weight: 600;
+}
+
+.purchase-total {
+  color: var(--secondary);
+  font-family: var(--font-accent);
+  font-weight: 700;
+}
+
+.purchase-date-cell {
+  color: var(--text-muted);
+}
