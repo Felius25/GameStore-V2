@@ -285,6 +285,22 @@ const getRecentGames = async (req, res) => {
     }
 };
 
+const getRecommendedGames = async (req, res) => {
+    try {
+
+        const { id } = req.params;
+
+        const games =
+            await gameService.getRecommendedGames(id);
+
+        res.json(games);
+    } catch (error) {
+        res.status(500).json({
+            message: error.message
+        });
+    }
+};
+
 module.exports = {
     getGames,
     getGameById,
@@ -298,5 +314,6 @@ module.exports = {
     getReleaseYears,
     getRequirements,
     getPopularGames,
-    getRecentGames
+    getRecentGames,
+    getRecommendedGames
 }

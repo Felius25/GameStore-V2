@@ -10,7 +10,7 @@ import {
 from "react-router-dom";
 
 import {
-    getGameById
+    getGameById, getRecommendedGames
 }
 from "../../api/game.api";
 
@@ -21,6 +21,10 @@ import PlatformIcon from "../../components/PlatformIcon/PlatformIcon";
 
 import { formatCurrency } from "../../utils/formatCurrency";
 
+import SliderGames from "../../components/SliderGames/SliderGames";
+
+import MediaSlider from "../../components/MediaSlider/MediaSlider";
+
 import "./GameDetail.css";
 
 const GameDetail = () => {
@@ -30,6 +34,23 @@ const GameDetail = () => {
 
     const [game, setGame] =
     useState(null);
+
+    const [recommendedGames, setRecommendedGames] = useState([]);
+
+    const [selectedPlatform, setSelectedPlatform] = useState(null);
+
+    useEffect(() => {
+
+        if (
+            game?.platforms?.length > 0 &&
+            !selectedPlatform
+        ) {
+
+            setSelectedPlatform(
+             game.platforms[0]   
+            );
+        }
+    }, [game]);
 
     useEffect(() => {
 
@@ -42,6 +63,10 @@ const GameDetail = () => {
                 await getGameById(id);
 
                 setGame(data);
+
+                const recommended = await getRecommendedGames(id);
+
+                setRecommendedGames(recommended)
 
             } catch (error) {
 
@@ -56,12 +81,12 @@ const GameDetail = () => {
     },
      [id]);
         const handleAddToCart =
-        async () => {
+        async (platformId) => {
 
             try {
 
                 await addToCart(
-                    game.id,
+                    platformId,
                     1
                 );
 
@@ -90,64 +115,91 @@ const GameDetail = () => {
     const isOutOfStock = game.stock <= 0;
 
     return (
-        <div className="game-detail-container glass-panel">
-            <div className="detail-left">
-                <div className="detail-image-wrapper">
-                    <img 
-                        className="detail-image"
-                        src={game.imageUrl}
-                        alt={game.title}
+        <>
+        <div className="game-detail-main">
+            <div className="game-detail-container glass-panel">
+                <div className="detail-left">
+                    <MediaSlider
+                        coverImage={game.imageUrl}
+                        images={game.images}
+                        trailers={game.trailers}
+                        title={game.title}
                     />
                 </div>
+
+                <div className="detail-right">
+                    <div className="detail-header">
+                        <div className="detail-genres">
+                            {game?.genres ? (
+                                    game.genres.split(', ').map((genre, index) => (
+                                    <span key={index} className="detail-genre">
+                                        {genre}
+                                    </span>
+                                    ))
+                                ) : (
+                                    <span className="no-genres">Sin géneros</span>
+                                )}
+                        </div>
+                        <h1 className="detail-title">{game.title}</h1>
+                    </div>
+
+                    <p className="detail-description">
+                        {game.description}
+                    </p>
+
+                    <div className="game-meta">
+                        <div className="platform-container">
+                            <div style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
+                                    {game?.platforms?.map(platform => (
+                                    <button 
+                                    key={platform.gamePlatformId}
+                                    className="platform-icon-button"
+                                    onClick={() => setSelectedPlatform(platform)}>
+                                        <PlatformIcon key={platform.gamePlatformId} platform={platform.platformName.trim()}/>
+                                    </button>
+                                    ))}
+                                </div>
+                        </div>
+
+                        <div>
+                            <span>Edad recomendada: {game.age_rating}</span>
+                        </div>
+                    </div>
+
+                    <div className="detail-meta">
+                        <div className="meta-item">
+                            <span className="meta-label">Precio</span>
+                            <span className="meta-value detail-price">{formatCurrency(selectedPlatform?.price)}</span>
+                        </div>
+
+                        <div className="meta-item">
+                            <span className="meta-label">Disponibilidad</span>
+                            <span className={`meta-value detail-stock ${selectedPlatform?.stock <= 0 ? 'no-stock' : 'in-stock'}`}>
+                                {selectedPlatform?.stock <= 0 ? 'Agotado' : `${selectedPlatform?.stock} unidades en stock`}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div className="detail-actions">
+                        <button
+                            className="add-to-cart-btn"
+                            onClick={() => handleAddToCart(selectedPlatform?.gamePlatformId)}
+                            disabled={selectedPlatform?.stock <= 0}
+                        >
+                            {selectedPlatform?.stock <= 0 ? 'No disponible' : 'Agregar al carrito'}
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <div className="detail-right">
-                <div className="detail-header">
-                    <span className="detail-genre">{game.genre}</span>
-                    <h1 className="detail-title">{game.title}</h1>
-                </div>
-
-                <p className="detail-description">
-                    {game.description}
-                </p>
-
-                <div className="game-meta">
-                    <div className="platform-container">
-                        <PlatformIcon platform={game.platform} />
-                        <span>{game.platform}</span>
-                    </div>
-
-                    <div>
-                        <span>Edad recomendada: {game.age_rating}</span>
-                    </div>
-                </div>
-
-                <div className="detail-meta">
-                    <div className="meta-item">
-                        <span className="meta-label">Precio</span>
-                        <span className="meta-value detail-price">{formatCurrency(game.price)}</span>
-                    </div>
-
-                    <div className="meta-item">
-                        <span className="meta-label">Disponibilidad</span>
-                        <span className={`meta-value detail-stock ${isOutOfStock ? 'no-stock' : 'in-stock'}`}>
-                            {isOutOfStock ? 'Agotado' : `${game.stock} unidades en stock`}
-                        </span>
-                    </div>
-                </div>
-
-                <div className="detail-actions">
-                    <button
-                        className="add-to-cart-btn"
-                        onClick={handleAddToCart}
-                        disabled={isOutOfStock}
-                    >
-                        {isOutOfStock ? 'No disponible' : 'Agregar al carrito'}
-                    </button>
-                </div>
-            </div>
+                <section id="popular-games" className="games-section">
+                    <h2 className="section-title">JUEGOS RECOMENDADOS</h2>
+                    <SliderGames games={recommendedGames} />
+                </section>
         </div>
+        </>
     );
+    
 };
 
 export default GameDetail;

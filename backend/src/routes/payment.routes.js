@@ -25,7 +25,5 @@ router.post(
     paymentController.wompiWebhook
 );
 
-console.log("Payment routes cargadas");
-
 module.exports =
 router;

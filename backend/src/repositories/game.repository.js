@@ -1,5 +1,35 @@
 const pool = require("../config/database");
 
+const BASE_GAME_SELECT = `
+    SELECT
+        g.id,
+        g.title,
+        g.age_rating,
+        g.slug,
+        ANY_VALUE(gp.id) AS gamePlatformId,
+        MIN(gp.price) AS price, 
+        ANY_VALUE(gp.stock) AS stock, 
+        ANY_VALUE(gp.cover_image_url) AS coverImage,
+
+        (
+            SELECT GROUP_CONCAT(DISTINCT p.name ORDER BY gp_sub.display_order SEPARATOR ', ')
+            FROM game_platforms gp_sub
+            INNER JOIN platforms p ON p.id = gp_sub.platform_id
+            WHERE gp_sub.game_id = g.id
+        ) AS platforms,
+
+        (
+            SELECT GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ')
+            FROM game_genres gg_sub
+            INNER JOIN genres gen ON gen.id = gg_sub.genre_id
+            WHERE gg_sub.game_id = g.id
+        ) AS genres
+    FROM games g
+
+        INNER JOIN game_platforms gp
+                ON gp.game_id = g.id
+    `
+
 const getGames = async (filters) => {
 
     const page = Number(filters.page) || 1;
@@ -104,33 +134,7 @@ const getGames = async (filters) => {
 
 
     const query = `
-    SELECT
-        g.id,
-        g.title,
-        g.age_rating,
-        g.slug,
-        ANY_VALUE(gp.id) AS gamePlatformId,
-        MIN(gp.price) AS price, 
-        ANY_VALUE(gp.stock) AS stock, 
-        ANY_VALUE(gp.cover_image_url) AS coverImage,
-
-        (
-            SELECT GROUP_CONCAT(DISTINCT p.name ORDER BY gp_sub.display_order SEPARATOR ', ')
-            FROM game_platforms gp_sub
-            INNER JOIN platforms p ON p.id = gp_sub.platform_id
-            WHERE gp_sub.game_id = g.id
-        ) AS platforms,
-
-        (
-            SELECT GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ')
-            FROM game_genres gg_sub
-            INNER JOIN genres gen ON gen.id = gg_sub.genre_id
-            WHERE gg_sub.game_id = g.id
-        ) AS genres
-    FROM games g
-
-    INNER JOIN game_platforms gp
-        ON gp.game_id = g.id
+    ${BASE_GAME_SELECT}
 
     INNER JOIN platforms p
         ON p.id = gp.platform_id
@@ -179,20 +183,60 @@ const findById = async (id) => {
 
     const [rows] = await pool.query(
         `
-        SELECT 
-            id, 
-            title, 
-            description, 
-            price, 
-            stock, 
-            genre,
-            platform,
-            age_rating, 
-            image_url AS imageUrl
-        FROM games
-        WHERE id = ?
+        ${BASE_GAME_SELECT}
+        WHERE g.id = ?
         `,
         [id]
+    );
+
+    return rows[0];
+};
+
+const getPlatformsByGameId = async (gameId) => {
+
+    const [rows] =
+    await pool.query(
+        `
+        SELECT
+            gp.id AS gamePlatformId,
+            gp.price,
+            gp.stock,
+            gp.cover_image_url AS coverImage,
+
+            p.id AS platformId,
+            p.name AS platformName
+
+        FROM game_platforms gp
+
+        INNER JOIN platforms p
+            ON p.id = gp.platform_id
+
+        WHERE gp.game_id = ?
+
+        ORDER BY gp.display_order
+        `,
+        [gameId]
+    );
+
+    return rows;
+};
+
+const findPlatformById = async (
+    gamePlatformId
+) => {
+
+    const [rows] = await pool.query(
+        `
+        SELECT
+            gp.id,
+            gp.game_id,
+            gp.price,
+            gp.stock,
+            gp.cover_image_url
+        FROM game_platforms gp
+        WHERE gp.id = ?
+        `,
+        [gamePlatformId]
     );
 
     return rows[0];
@@ -208,13 +252,6 @@ const create = async (
     age_rating,
     imageUrl
 ) => {
-
-    console.log({
-    title,
-    genre,
-    platform,
-    age_rating
-    });
 
     const [result] = await pool.query(
         `
@@ -304,19 +341,19 @@ const remove = async (id) => {
 
 const updateStock = async (
     connection,
-    gameId,
+    gamePlatformId,
     newStock
 ) => {
 
     await connection.query(
         `
-        UPDATE games
+        UPDATE game_platforms
         SET stock = ?
         WHERE id = ?
         `,
         [
             newStock,
-            gameId
+            gamePlatformId
         ]
     );
 };
@@ -324,19 +361,7 @@ const updateStock = async (
 const searchGames = async (search) => {
     const [rows] = await pool.query(
         `
-        SELECT
-            g.id,
-            g.title,
-            g.age_rating,
-            g.slug,
-            ANY_VALUE(gp.id) AS gamePlatformId,
-            ANY_VALUE(gp.price) AS price, 
-            ANY_VALUE(gp.stock) AS stock, 
-            ANY_VALUE(gp.cover_image_url) AS coverImage,
-
-            GROUP_CONCAT(DISTINCT p.name ORDER BY gp.display_order SEPARATOR ', ') AS platforms, 
-            GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ') AS genres
-        FROM games g
+        ${BASE_GAME_SELECT}
 
         INNER JOIN game_platforms gp
             ON gp.game_id = g.id
@@ -430,21 +455,17 @@ const getRequirements = async () => {
 
 const getPopularGames = async () => {
     const [rows] = await pool.query(`
-        SELECT
-            g.id,
-            g.title,
-            g.price,
-            g.stock,
-            g.genre,
-            g.platform,
-            g.image_url as imageUrl,
-            coalesce(SUM(pi.quantity), 0) AS totalSold
-        FROM games g
+        ${BASE_GAME_SELECT}
+
         LEFT JOIN purchase_items pi
-            ON g.id = pi.game_id
-        WHERE g.stock > 0
-        GROUP BY g.id, g.title, g.price, g.stock, g.genre, g.platform, g.image_url
-        ORDER BY totalSold DESC
+            ON pi.game_platform_id = gp.id
+
+        WHERE gp.stock > 0
+
+        GROUP BY g.id
+
+        ORDER BY COALESCE(SUM(pi.quantity), 0) DESC
+
         LIMIT 10
         `);
 
@@ -453,21 +474,95 @@ const getPopularGames = async () => {
 
 const getRecentGames = async () => {
     const [rows] = await pool.query(`
-        SELECT
-            id,
-            title,
-            price,
-            stock,
-            genre,
-            platform,
-            created_at,
-            image_url as imageUrl
-        FROM games 
-        WHERE stock > 0
-        GROUP BY id, title, price, stock, genre, platform, image_url
-        ORDER BY created_at DESC
+        ${BASE_GAME_SELECT}
+
+        WHERE gp.stock > 0
+        GROUP BY g.id
+        ORDER BY g.created_at DESC
         LIMIT 10
         `);
+
+    return rows;
+}
+
+const getRecommendedGames = async (gameId) => {
+    const [rows] = await pool.query(`
+        SELECT
+            g.id,
+            g.title,
+            g.age_rating,
+            g.slug,
+
+            ANY_VALUE(gp.id) AS gamePlatformId,
+            MIN(gp.price) AS price,
+            ANY_VALUE(gp.stock) AS stock,
+            ANY_VALUE(gp.cover_image_url) AS coverImage,
+
+            (
+                SELECT GROUP_CONCAT(DISTINCT p.name ORDER BY gp_sub.display_order SEPARATOR ', ')
+                FROM game_platforms gp_sub
+                INNER JOIN platforms p ON p.id = gp_sub.platform_id
+                WHERE gp_sub.game_id = g.id
+            ) AS platforms,
+
+            (
+                SELECT GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ')
+                FROM game_genres gg_sub
+                INNER JOIN genres gen ON gen.id = gg_sub.genre_id
+                WHERE gg_sub.game_id = g.id
+            ) AS genres,
+
+            COUNT(DISTINCT gg.genre_id) AS matches
+
+        FROM games g
+
+        INNER JOIN game_platforms gp
+            ON gp.game_id = g.id
+
+        INNER JOIN game_genres gg
+            ON gg.game_id = g.id
+
+        WHERE g.id <> ?
+
+        AND gg.genre_id IN (
+            SELECT genre_id
+            FROM game_genres
+            WHERE game_id = ?
+        )
+
+        GROUP BY g.id
+
+        ORDER BY matches DESC
+
+        LIMIT 10
+        `, [gameId, gameId]);
+        
+        return rows;
+}
+
+const getImages = async (gameId) => {
+    const [rows] = await pool.query(`
+        SELECT
+            image_url,
+            display_order
+        FROM game_images
+        WHERE game_id = ?
+        ORDER BY display_order;
+        `, [gameId]);
+
+    return rows;
+}
+
+const getTrailers = async (gameId) => {
+    const [rows] = await pool.query(`
+        SELECT
+            provider,
+            video_id,
+            display_order
+        FROM game_trailers
+        WHERE game_id = ?
+        ORDER BY display_order;
+        `, [gameId]);
 
     return rows;
 }
@@ -477,6 +572,8 @@ const getRecentGames = async () => {
 module.exports = {
     getGames,
     findById,
+    getPlatformsByGameId,
+    findPlatformById,
     create,
     update,
     remove,
@@ -488,5 +585,8 @@ module.exports = {
     getReleaseYears,
     getRequirements,
     getPopularGames,
-    getRecentGames
+    getRecentGames,
+    getRecommendedGames,
+    getImages,
+    getTrailers
 };

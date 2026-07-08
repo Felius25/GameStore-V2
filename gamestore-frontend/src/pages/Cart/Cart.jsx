@@ -90,10 +90,16 @@ const Cart = () => {
 
         try {
 
-            const result =
+            const paymentResult =
             await createPurchase();
 
-            loadCart();
+            if (paymentResult === "SUCCESS") {
+            setCart({
+                items: [],
+                total: 0
+            });
+            alert("¡Compra procesada con éxito!");
+        }
 
         } catch (error) {
 
@@ -101,6 +107,8 @@ const Cart = () => {
                 error.response?.data?.message ||
                 "Error al comprar"
             );
+
+            loadCart(); 
         }
     };
 
@@ -114,12 +122,15 @@ const Cart = () => {
                 </div>
             ) : (
                 <div className="cart-content-layout">
-                    {/* Left Column: Items List */}
+
                     <div className="cart-items-list">
                         {cart.items.map((item) => (
                             <div key={item.id} className="cart-item-card glass-panel">
                                 <div className="cart-item-info">
                                     <h3>{item.title}</h3>
+                                    <p>
+                                        {item.platformName}
+                                    </p>
                                 </div>
 
                                 <div className="cart-item-actions">

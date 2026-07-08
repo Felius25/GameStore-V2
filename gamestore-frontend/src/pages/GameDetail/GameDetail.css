@@ -1,16 +1,22 @@
+.game-detail-main{
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
 .game-detail-container {
   display: grid;
   grid-template-columns: 1fr 1.2fr;
   gap: 48px;
-  align-items: start;
+  align-items: center;
   padding: 40px;
 }
+
 
 @media (max-width: 768px) {
   .game-detail-container {
     grid-template-columns: 1fr;
     gap: 30px;
-    padding: 24px;
   }
 }
 
@@ -46,6 +52,11 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+.detail-genres{
+  display: flex;
+  gap: 4px;
 }
 
 .detail-genre {

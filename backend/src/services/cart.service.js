@@ -6,7 +6,7 @@ require("../repositories/game.repository");
 
 const addToCart = async (
     userId,
-    gameId,
+    gamePlatformId,
     quantity
 ) => {
 
@@ -27,20 +27,18 @@ const addToCart = async (
         };
     }
 
-    const game =
-    await gameRepository.findById(
-        gameId
+    const gamePlatform =
+    await gameRepository.findPlatformById(
+        gamePlatformId
     );
 
-    if (!game) {
-
+    if (!gamePlatform) {
         throw new Error(
             "Juego no encontrado"
         );
     }
 
-    if (game.stock < quantity) {
-
+    if (gamePlatform.stock < quantity) {
         throw new Error(
             "Stock insuficiente"
         );
@@ -49,7 +47,7 @@ const addToCart = async (
     const existingItem =
     await cartRepository.findCartItem(
         cart.id,
-        gameId
+        gamePlatformId
     );
 
     if (existingItem) {
@@ -60,7 +58,7 @@ const addToCart = async (
 
         if (
             newQuantity >
-            game.stock
+            gamePlatform.stock
         ) {
 
             throw new Error(
@@ -78,9 +76,9 @@ const addToCart = async (
 
     await cartRepository.createCartItem(
         cart.id,
-        gameId,
+        gamePlatformId,
         quantity,
-        game.price
+        gamePlatform.price
     );
 };
 

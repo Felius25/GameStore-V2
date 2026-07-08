@@ -19,9 +19,18 @@ const getGameById = async (
             "Juego no encontrado"
         );
     }
+    
 
-    return game;
+    const images = await gameRepository.getImages(id);
+
+    const trailers = await gameRepository.getTrailers(id);
+
+    const platforms = await gameRepository.getPlatformsByGameId(id);
+
+    return { ...game, images, trailers, platforms };
 };
+
+
 
 const createGame = async (
     gameData
@@ -124,6 +133,10 @@ const getRecentGames = async () => {
     return await gameRepository.getRecentGames();
 }
 
+const getRecommendedGames = async (gameId) => {
+    return await gameRepository.getRecommendedGames(gameId);
+}
+
 module.exports = {
     getGames,
     getGameById,
@@ -137,5 +150,6 @@ module.exports = {
     getReleaseYears,
     getRequirements,
     getPopularGames,
-    getRecentGames
+    getRecentGames,
+    getRecommendedGames
 };

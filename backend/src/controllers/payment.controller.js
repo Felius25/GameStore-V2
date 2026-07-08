@@ -117,13 +117,20 @@ const wompiWebhook = async (
 
         }
 
-        res.sendStatus(200);
+        return res.status(200).json({
+            success: true,
+            message: "Webhook procesado correctamente"
+        });
 
     } catch (error) {
 
         console.error(error);
 
-        res.sendStatus(500);
+        return res.status(500).json({ 
+            success: false, 
+            error: "Error interno del servidor",
+            details: error.message 
+        });
 
     }
 

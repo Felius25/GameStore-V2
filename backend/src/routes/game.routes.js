@@ -58,6 +58,11 @@ router.get(
     "/:id",
     gameController.getGameById
 );
+
+router.get(
+    "/:id/recommendations",
+    gameController.getRecommendedGames
+)
 router.post(
     "/",
     authenticate,

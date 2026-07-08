@@ -9,15 +9,20 @@ export const getCart = async () => {
 };
 
 export const addToCart = async (
-    gameId,
+    gamePlatformId,
     quantity = 1
 ) => {
+
+    console.log({
+        gamePlatformId,
+        quantity
+    });
 
     const response =
     await api.post(
         "/cart/add",
         {
-            gameId,
+            gamePlatformId,
             quantity
         }
     );

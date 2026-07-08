@@ -29,7 +29,7 @@ const createCart = async (userId) => {
 
 const findCartItem = async (
     cartId,
-    gameId
+    gamePlatformId
 ) => {
 
     const [rows] = await pool.query(
@@ -37,9 +37,9 @@ const findCartItem = async (
         SELECT *
         FROM cart_items
         WHERE cart_id = ?
-        AND game_id = ?
+        AND game_platform_id = ?
         `,
-        [cartId, gameId]
+        [cartId, gamePlatformId]
     );
 
     return rows[0];
@@ -47,7 +47,7 @@ const findCartItem = async (
 
 const createCartItem = async (
     cartId,
-    gameId,
+    gamePlatformId,
     quantity,
     unitPrice
 ) => {
@@ -57,7 +57,7 @@ const createCartItem = async (
         INSERT INTO cart_items
         (
             cart_id,
-            game_id,
+            game_platform_id,
             quantity,
             unit_price
         )
@@ -65,7 +65,7 @@ const createCartItem = async (
         `,
         [
             cartId,
-            gameId,
+            gamePlatformId,
             quantity,
             unitPrice
         ]
@@ -95,21 +95,47 @@ const getCartItems = async (
 
     const [rows] = await pool.query(
         `
-        SELECT
+         SELECT
             ci.id,
-            ci.game_id,
+            ci.game_platform_id,
+
             g.title,
-            g.genre,
+
+            gp.cover_image_url AS coverImage,
+            gp.stock,
+
+            p.id AS platformId,
+            p.name AS platformName,
+
             ci.quantity,
             ci.unit_price,
+
+            (
+                SELECT GROUP_CONCAT(
+                    DISTINCT gen.name
+                    SEPARATOR ', '
+                )
+                FROM game_genres gg
+                INNER JOIN genres gen
+                    ON gen.id = gg.genre_id
+                WHERE gg.game_id = g.id
+            ) AS genres,
+
             (
                 ci.quantity *
                 ci.unit_price
             ) AS subtotal
+
         FROM cart_items ci
 
+        INNER JOIN game_platforms gp
+            ON gp.id = ci.game_platform_id
+
         INNER JOIN games g
-            ON g.id = ci.game_id
+            ON g.id = gp.game_id
+
+        INNER JOIN platforms p
+            ON p.id = gp.platform_id
 
         WHERE ci.cart_id = ?
         `,

@@ -70,12 +70,7 @@ const createPurchase = async (
 
         for (const item of items) {
 
-            const game =
-            await gameRepository.findById(
-                item.game_id,
-            );
-
-            if (!game) {
+            if (!item) {
 
                 throw new Error(
                     "Juego no encontrado"
@@ -83,7 +78,7 @@ const createPurchase = async (
             }
 
             if (
-                game.stock <
+                item.stock <
                 item.quantity
             ) {
 
@@ -95,19 +90,19 @@ const createPurchase = async (
             await purchaseRepository.createPurchaseItem(
                 connection,
                 purchaseId,
-                item.game_id,
+                item.game_platform_id,
                 item.quantity,
                 item.unit_price,
                 item.subtotal
             );
 
             const newStock =
-                game.stock -
+                item.stock -
                 item.quantity;
 
             await gameRepository.updateStock(
                 connection,
-                item.game_id,
+                item.game_platform_id,
                 newStock
             );
         }

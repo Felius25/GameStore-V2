@@ -13,54 +13,32 @@ async () => {
         const payment = 
         response.data;
 
-        const checkout = 
-        new WidgetCheckout({
-            currency:
-                payment.currency,
-
-            amountInCents:
-                payment.amountInCents,
-
-            reference:
-                payment.referenceCode,
-
-            publicKey:
-                import.meta.env
-                .VITE_WOMPI_PUBLIC_KEY,
-
-            signature: {
-                integrity:
-                    payment.signature
-            }
-
-        });
-
-            
-
-            checkout.open(function(result) {
-
-                console.log(
-                    "WOMPI RESULT:",
-                    result
-                );
-
-                const transaction =
-                    result.transaction;
-
-                console.log(
-                    "Transaction ID:",
-                    transaction.id
-                );
-
+        return new Promise((resolve, reject) => {
+            const checkout = new WidgetCheckout({
+                currency: payment.currency,
+                amountInCents: payment.amountInCents,
+                reference: payment.referenceCode,
+                publicKey: import.meta.env.VITE_WOMPI_PUBLIC_KEY,
+                signature: { integrity: payment.signature }
             });
 
-            return payment;
+            checkout.open(function(result) {
+                console.log("WOMPI RESULT:", result);
+                const transaction = result.transaction;
 
-        } catch (error) {
+                // 🌟 CONTROL DE ESTADOS DE WOMPI
+                if (transaction.status === "APPROVED" || transaction.status === "PENDING") {
+                    resolve("SUCCESS"); 
+                } else {
+                    reject(new Error("El pago no pudo ser procesado o fue cancelado"));
+                }
+            });
+        });
 
-            console.error(error);
-
-        }
+    } catch (error) {
+        console.error(error);
+        throw error;
+    }
 };
 
 export const getPurchaseHistory =

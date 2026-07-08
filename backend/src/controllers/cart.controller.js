@@ -9,13 +9,13 @@ const addToCart = async (
     try {
 
         const {
-            gameId,
+            gamePlatformId,
             quantity
         } = req.body;
 
         await cartService.addToCart(
             req.user.id,
-            gameId,
+            gamePlatformId,
             quantity
         );
 

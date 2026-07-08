@@ -28,7 +28,7 @@ const createPurchase = async (
 const createPurchaseItem = async (
     connection,
     purchaseId,
-    gameId,
+    gamePlatformId,
     quantity,
     unitPrice,
     subtotal
@@ -38,7 +38,7 @@ const createPurchaseItem = async (
         INSERT INTO purchase_items
         (
             purchase_id,
-            game_id,
+            game_platform_id,
             quantity,
             unit_price,
             subtotal
@@ -47,7 +47,7 @@ const createPurchaseItem = async (
         `,
         [
             purchaseId,
-            gameId,
+            gamePlatformId,
             quantity,
             unitPrice,
             subtotal
@@ -84,16 +84,24 @@ async (
     const [rows] =
     await pool.query(
         `
-        SELECT
+       SELECT
             pi.id,
             g.title,
+            pform.name AS platform,
             pi.quantity,
             pi.unit_price,
             pi.subtotal
+
         FROM purchase_items pi
 
+        INNER JOIN game_platforms gp
+            ON gp.id = pi.game_platform_id
+
         INNER JOIN games g
-            ON g.id = pi.game_id
+            ON g.id = gp.game_id
+
+        INNER JOIN platforms pform
+            ON pform.id = gp.platform_id
 
         INNER JOIN purchases p
             ON p.id = pi.purchase_id
@@ -142,12 +150,22 @@ async (
         `
         SELECT
             g.title,
+            p.name AS platform,
             pi.quantity,
             pi.unit_price,
             pi.subtotal
+
         FROM purchase_items pi
+
+        INNER JOIN game_platforms gp
+            ON gp.id = pi.game_platform_id
+
         INNER JOIN games g
-        ON pi.game_id = g.id
+            ON g.id = gp.game_id
+
+        INNER JOIN platforms p
+            ON p.id = gp.platform_id
+
         WHERE pi.purchase_id = ?
         `,
         [

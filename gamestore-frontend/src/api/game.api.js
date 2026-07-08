@@ -134,3 +134,12 @@ export const getRecentGames = async () => {
 
     return response.data;
 }
+
+export const getRecommendedGames = async (id) => {
+
+    const response = await api.get(
+        `/games/${id}/recommendations`
+    );
+
+    return response.data;
+}

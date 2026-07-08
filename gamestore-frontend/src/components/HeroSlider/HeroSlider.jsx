@@ -52,7 +52,7 @@ const HeroSlider = ({ games }) => {
         >
           <div className="hero-main-image-container">
             <img
-              src={game.imageUrl}
+              src={game.coverImage}
               alt={game.title}
               className="hero-main-image"
             />

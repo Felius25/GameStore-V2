@@ -227,7 +227,7 @@ input:focus, textarea:focus {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-md);
-  padding: 24px;
+  padding: 10px;
   box-shadow: var(--shadow-md);
   transition: var(--transition-normal);
 }
