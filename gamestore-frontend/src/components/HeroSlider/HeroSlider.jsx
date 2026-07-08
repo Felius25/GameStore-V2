@@ -59,7 +59,7 @@ const HeroSlider = ({ games }) => {
           </div>
 
           <div className="hero-main-info">
-            <span className="hero-genre-badge">{game.genre}</span>
+            <span className="hero-genre-badge">{game.genres}</span>
             <h1 className="hero-title">{game.title}</h1>
             <p className="hero-description">
               Adquiere este increíble título digital en nuestra tienda con entrega inmediata y soporte garantizado.
@@ -79,13 +79,13 @@ const HeroSlider = ({ games }) => {
               >
                 <div className="hero-sidebar-img-wrapper">
                   <img
-                    src={item.game.imageUrl}
+                    src={item.game.coverImage}
                     alt={item.game.title}
                     className="hero-sidebar-img"
                   />
                 </div>
                 <div className="hero-sidebar-text">
-                  <span className="hero-sidebar-genre">{item.game.genre}</span>
+                  <span className="hero-sidebar-genre">{item.game.genres}</span>
                   <h4 className="hero-sidebar-title">{item.game.title}</h4>
                 </div>
               </div>

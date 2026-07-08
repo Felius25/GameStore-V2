@@ -70,7 +70,7 @@ async (req, res) => {
 
         if (req.file) {
 
-            gameData.imageUrl =
+            gameData.coverImage =
                 req.file.secure_url;
         }
 
@@ -107,7 +107,7 @@ async (req, res) => {
 
         if (req.file) {
 
-            gameData.imageUrl = req.file.secure_url;
+            gameData.coverImage = req.file.secure_url;
         }
 
         await gameService.updateGame(
@@ -159,12 +159,12 @@ const searchGames = async (
 
     try {
 
-        const { q, imageUrl } =
+        const { q, coverImage } =
         req.query;
 
         const gameData = {};
-        if (imageUrl) {
-            gameData.imageUrl = imageUrl;
+        if (coverImage) {
+            gameData.coverImage = coverImage;
         }
 
         const games =

@@ -44,7 +44,7 @@ const createGame = async (
         gameData.genre,
         gameData.platform,
         gameData.age_rating,
-        gameData.imageUrl
+        gameData.coverImage
     );
 };
 
@@ -63,7 +63,7 @@ const updateGame = async (
         );
     }
 
-    const finalImageUrl = gameData.imageUrl || game.image_url || game.imageUrl;
+    const finalImageUrl = gameData.coverImage || game.coverImage || game.coverImage;
 
     await gameRepository.update(
         id,

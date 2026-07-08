@@ -14,7 +14,7 @@ const AdminGames = () => {
     genre: "",
     platform: "",
     age_rating: "",
-    imageUrl: "",
+    coverImage: "",
   });
 
   const [games, setGames] = useState([]);
@@ -132,14 +132,14 @@ const AdminGames = () => {
       genre: game.genre || "",
       platform: game.platform || "",
       age_rating: game.age_rating || "",
-      imageUrl: game.imageUrl || "",
+      coverImage: game.coverImage || "",
     });
   };
 
   const handleCancelEdit = () => {
     setEditingId(null);
     setImage(null);
-    setFormData({ title: "", description: "", price: "", stock: "", genre: "", imageUrl: "" });
+    setFormData({ title: "", description: "", price: "", stock: "", genre: "", coverImage: "" });
   };
 
   const handleDelete = async (id) => {

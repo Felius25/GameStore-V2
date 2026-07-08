@@ -60,11 +60,11 @@ const SliderGames = ({games}) => {
               >
                 <div className="slider-game-image-container">
                   <img 
-                    src={game.imageUrl} 
+                    src={game.coverImage} 
                     alt={game.title} 
                     className="slider-game-image" 
                   />
-                  <span className="slider-game-genre-tag">{game.genre}</span>
+                  <span className="slider-game-genre-tag">{game.genres}</span>
                   {isOutOfStock && (
                     <span className="out-of-stock-badge">Agotado</span>
                   )}
@@ -74,9 +74,9 @@ const SliderGames = ({games}) => {
                     <h3 className="slider-game-title" title={game.title}>
                       {game.title}
                     </h3>
-                    {game.platform && (
+                    {game.platforms && (
                       <div className="slider-game-platform">
-                        <PlatformIcon platform={game.platform} />
+                        <PlatformIcon platform={game.platforms} />
                       </div>
                     )}
                   </div>
