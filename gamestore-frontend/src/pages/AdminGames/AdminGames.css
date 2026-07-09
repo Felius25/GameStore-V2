@@ -223,3 +223,131 @@
   padding: 8px 16px;
   border-radius: var(--radius-sm);
 }
+
+.form-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #fca5a5;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+
+.section-title-label {
+  font-weight: 700;
+  font-size: 1.05rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.form-group-separator {
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 18px;
+  margin-top: 8px;
+}
+
+.genres-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 640px) {
+  .genres-checkbox-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.platform-dynamic-row {
+  padding: 16px;
+  margin-top: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.platform-fields-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 768px) {
+  .platform-fields-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.add-row-btn {
+  margin-top: 12px;
+  width: 100%;
+  padding: 10px;
+}
+
+.image-preview {
+  margin-top: 10px;
+  max-width: 180px;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.image-preview.small {
+  max-width: 120px;
+  max-height: 160px;
+}
+
+.gallery-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 12px 0;
+}
+
+.gallery-preview-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.gallery-preview-item img {
+  width: 100%;
+  height: 90px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.remove-image-btn {
+  font-size: 0.75rem;
+  padding: 4px 8px;
+}
+
+.trailer-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.trailer-row input {
+  flex: 1;
+}
+
+.admin-game-platforms {
+  font-size: 0.8rem;
+  opacity: 0.7;
+  margin-top: 5px;
+}

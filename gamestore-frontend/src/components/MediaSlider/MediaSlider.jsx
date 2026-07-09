@@ -22,13 +22,16 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
     });
   }
 
-  // 2. Add screenshots from game_images
+  // 2. CORRECCIÓN GALERÍA: Cambiado 'img.cover_image' por 'img.image_url'
   if (images && images.length > 0) {
     images.forEach((img) => {
-      if (img.image_url) {
+      // Soportamos tanto si viene como objeto { image_url: '...' } o como string de texto plano
+      const url = typeof img === 'object' ? img.image_url : img;
+      
+      if (url) {
         mediaItems.push({
           type: "image",
-          url: img.image_url,
+          url: url,
         });
       }
     });

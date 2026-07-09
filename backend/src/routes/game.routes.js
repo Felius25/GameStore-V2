@@ -21,12 +21,7 @@ const upload =
 require("../middlewares/upload.middleware");
 
 router.get(
-    "/",
-    gameController.getGames
-);
-router.get(
     "/search",
-    upload.single("image"),
     gameController.searchGames
 );
 router.get("/genres",
@@ -55,19 +50,24 @@ router.get(
     gameController.getRecentGames
 );
 router.get(
+    "/",
+    gameController.getGames
+);
+
+router.get(
     "/:id",
     gameController.getGameById
 );
-
 router.get(
     "/:id/recommendations",
     gameController.getRecommendedGames
 )
+
 router.post(
     "/",
     authenticate,
     requireRole("ADMIN"),
-    upload.single("image"),
+    upload.any(),
     gameController.createGame
 );
 router.put(
@@ -75,7 +75,7 @@ router.put(
     authenticate,
     requireRole("ADMIN"),
     (req, res, next) => {
-        upload.single("image")(req, res, (err) => {
+        upload.any()(req, res, (err) => {
 
             if (err) {
                 console.error("ERROR MULTER:");

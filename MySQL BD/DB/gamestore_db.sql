@@ -67,7 +67,7 @@ CREATE TABLE `games` (
   `price` decimal(10,2) NOT NULL,
   `stock` int NOT NULL DEFAULT '0',
   `genre` varchar(50) DEFAULT NULL,
-  `image_url` varchar(255) DEFAULT NULL,
+  `cover_image` varchar(255) DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   `platform` varchar(50) DEFAULT NULL,

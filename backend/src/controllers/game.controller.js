@@ -1,6 +1,192 @@
 const gameService =
 require("../services/game.service");
 
+const parseJsonField = (value, fallback = []) => {
+
+    if (value === undefined || value === null || value === "") {
+        return fallback;
+    }
+
+    if (Array.isArray(value)) {
+        return value;
+    }
+
+    if (typeof value === "string") {
+        return JSON.parse(value);
+    }
+
+    return fallback;
+};
+
+const extractYoutubeVideoId = (input) => {
+
+    if (!input) {
+        return "";
+    }
+
+    const value = String(input).trim();
+
+    if (/^[a-zA-Z0-9_-]{11}$/.test(value)) {
+        return value;
+    }
+
+    const patterns = [
+        /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/,
+        /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+    ];
+
+    for (const pattern of patterns) {
+        const match = value.match(pattern);
+
+        if (match) {
+            return match[1];
+        }
+    }
+
+    return value;
+};
+
+const normalizePlatforms = (platforms = []) =>
+    platforms.map((platform) => ({
+        platformId: Number(
+            platform.platformId ||
+            platform.platform_id
+        ),
+        price: Number(platform.price),
+        stock: Number(platform.stock),
+        coverImageUrl:
+            platform.coverImageUrl ||
+            platform.cover_image_url ||
+            null
+    }));
+
+const normalizeTrailers = (trailers = []) =>
+    trailers
+        .map((trailer) => {
+
+            if (typeof trailer === "string") {
+                return extractYoutubeVideoId(trailer);
+            }
+
+            return extractYoutubeVideoId(
+                trailer.url ||
+                trailer.video_id ||
+                trailer.videoId
+            );
+        })
+        .filter(Boolean);
+
+const normalizeGamePayload = (body) => {
+
+    const genres = parseJsonField(body.genres, [])
+        .map((id) => Number(id))
+        .filter(Boolean);
+
+    const platforms = normalizePlatforms(
+        parseJsonField(body.platforms, [])
+    );
+
+    const existingImages = parseJsonField(
+        body.existingImages || body.existing_images,
+        []
+    );
+
+    const newImageUrls = parseJsonField(body.images, [])
+        .filter((url) => typeof url === "string");
+
+    const trailers = normalizeTrailers(
+        parseJsonField(body.trailers, [])
+    );
+
+    return {
+        title: body.title,
+        description: body.description,
+        ageRating: body.ageRating || body.age_rating,
+        slug: body.slug,
+        developer: body.developer,
+        releaseYear: Number(body.releaseYear || body.release_year),
+        publisherId: Number(body.publisherId || body.publisher_id),
+        requirementsLevelId: Number(
+            body.requirementsLevelId ||
+            body.requirements_level_id
+        ),
+        genres,
+        platforms,
+        existingImages,
+        newImageUrls,
+        trailers
+    };
+};
+
+const getUploadedUrl = (file) =>
+    file?.secure_url ||
+    file?.path ||
+    null;
+
+    const applyUploadedFiles = (payload, files = []) => {
+
+        const gameData = {
+            title: payload.title,
+            description: payload.description,
+            ageRating: payload.ageRating,
+            slug: payload.slug,
+            developer: payload.developer,
+            releaseYear: payload.releaseYear,
+            publisherId: payload.publisherId,
+            requirementsLevelId: payload.requirementsLevelId,
+            genres: payload.genres,
+            platforms: payload.platforms,
+            trailers: payload.trailers,
+            // Unificamos las imágenes existentes y las nuevas URLs de Cloudinary
+            images: [...payload.existingImages, ...payload.newImageUrls]
+        };
+    
+        for (const file of files) {
+            const url = getUploadedUrl(file);
+            if (!url) continue;
+    
+            // 1. Capturar la portada global (si el front la envía directamente)
+            if (file.fieldname === "image" || file.fieldname === "coverImage") {
+                gameData.coverImage = url;
+                continue;
+            }
+    
+            // 2. Capturar portadas específicas de cada plataforma (platform_cover_0, platform_cover_1, etc.)
+            const platformMatch = file.fieldname.match(/^platform_cover_(\d+)$/);
+            if (platformMatch) {
+                const index = Number(platformMatch[1]);
+                if (gameData.platforms[index]) {
+                    gameData.platforms[index].coverImageUrl = url;
+                }
+                continue;
+            }
+    
+            // 3. Capturar imágenes de la galería ( gallery_images, gallery_image_0, etc. )
+            // Modificamos este condicional para que acepte tanto el nombre plano como indexado
+            if (
+                file.fieldname === "gallery_images" || 
+                file.fieldname.startsWith("gallery_images") ||
+                file.fieldname.startsWith("gallery_image")
+            ) {
+                gameData.images.push(url);
+            }
+        }
+    
+        // Fallbacks automáticos de portadas
+        if (!gameData.coverImage && gameData.platforms[0]?.coverImageUrl) {
+            gameData.coverImage = gameData.platforms[0].coverImageUrl;
+        }
+    
+        if (!gameData.coverImage && gameData.images.length) {
+            gameData.coverImage = gameData.images[0];
+        }
+    
+        // Mapeo final para que coincida exactamente con la columna de tu tabla GAMES (image_url)
+        gameData.imageUrl = gameData.coverImage;
+    
+        return gameData;
+    };
+
 const getGames =
 async (req, res) => {
 
@@ -60,28 +246,22 @@ async (req, res) => {
 const createGame =
 async (req, res) => {
 
-    console.log(req.body);
-
     try {
 
-        const gameData = {
-            ...req.body
-        };
+        const payload = normalizeGamePayload(req.body);
 
-        if (req.file) {
-
-            gameData.coverImage =
-                req.file.secure_url;
-        }
-
-        const gameId =
-        await gameService.createGame(
-            gameData
+        const gameData = applyUploadedFiles(
+            payload,
+            req.files || []
         );
 
+        const gameId =
+            await gameService.createGame(
+                gameData
+            );
+
         res.status(201).json({
-            message:
-            "Juego creado",
+            message: "Juego creado",
             gameId
         });
 
@@ -97,32 +277,27 @@ async (req, res) => {
 const updateGame =
 async (req, res) => {
 
-    console.log("ENTRO AL CONTROLADOR");
-
     try {
 
-        const gameData = {
-            ...req.body
-        };
+        const payload = normalizeGamePayload(req.body);
 
-        if (req.file) {
-
-            gameData.coverImage = req.file.secure_url;
-        }
+        const gameData = applyUploadedFiles(
+            payload,
+            req.files || []
+        );
 
         await gameService.updateGame(
-            req.params.id,
+            Number(req.params.id),
             gameData
         );
 
         res.status(200).json({
-            message:
-            "Juego actualizado"
+            message: "Juego actualizado"
         });
 
     } catch (error) {
 
-        res.status(404).json({
+        res.status(500).json({
             message: error.message
         });
 

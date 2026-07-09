@@ -192,32 +192,93 @@ const findById = async (id) => {
     return rows[0];
 };
 
-const getPlatformsByGameId = async (gameId) => {
+const findFullById = async (id) => {
 
-    const [rows] =
-    await pool.query(
+    const [rows] = await pool.query(
         `
         SELECT
-            gp.id AS gamePlatformId,
-            gp.price,
-            gp.stock,
-            gp.cover_image_url AS coverImage,
+            g.id,
+            g.title,
+            g.description,
+            g.age_rating AS ageRating,
+            g.slug,
+            g.developer,
+            g.release_year AS releaseYear,
+            g.publisher_id AS publisherId,
+            g.requirements_level_id AS requirementsLevelId,
+            (
+                SELECT GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ')
+                FROM game_genres gg_sub
+                INNER JOIN genres gen ON gen.id = gg_sub.genre_id
+                WHERE gg_sub.game_id = g.id
+            ) AS genres
+        FROM games g
+        WHERE g.id = ?
+        `,
+        [id]
+    );
 
-            p.id AS platformId,
-            p.name AS platformName
+    return rows[0] || null; // Retorna null explícito si no se encuentra
+};
 
-        FROM game_platforms gp
+const getGenreIdsByGameId = async (gameId) => {
 
-        INNER JOIN platforms p
-            ON p.id = gp.platform_id
-
-        WHERE gp.game_id = ?
-
-        ORDER BY gp.display_order
+    const [rows] = await pool.query(
+        `
+        SELECT gen.id, gen.name
+        FROM game_genres gg
+        INNER JOIN genres gen ON gen.id = gg.genre_id
+        WHERE gg.game_id = ?
         `,
         [gameId]
     );
+    return rows || [];
+};
 
+const getPlatformsByGameId = async (gameId) => {
+
+    const [rows] = await pool.query(
+        `
+         SELECT 
+            gp.platform_id AS platformId, 
+            gp.id AS gamePlatformId,
+            p.name AS platformName,  
+            gp.price, 
+            gp.stock, 
+            gp.cover_image_url AS coverImage
+        FROM game_platforms gp
+        INNER JOIN platforms p ON p.id = gp.platform_id -- Conexión para obtener el nombre
+        WHERE gp.game_id = ?
+        `,
+        [gameId]
+    );
+    return rows || []; // Retorna array vacío explícito si no se encuentra
+};
+
+const getImagesByGameId = async (gameId) => {
+    const [rows] = await pool.query(
+        `
+        SELECT image_url AS image_url 
+        FROM game_images
+        WHERE game_id = ?
+        ORDER BY display_order ASC
+        `,
+        [gameId]
+    );
+    return rows;
+};
+
+
+const getTrailersByGameId = async (gameId) => {
+    const [rows] = await pool.query(
+        `
+        SELECT video_id 
+        FROM game_trailers
+        WHERE game_id = ?
+        ORDER BY display_order ASC
+        `,
+        [gameId]
+    );
     return rows;
 };
 
@@ -242,99 +303,294 @@ const findPlatformById = async (
     return rows[0];
 };
 
-const create = async (
-    title,
-    description,
-    price,
-    stock,
-    genre,
-    platform,
-    age_rating,
-    imageUrl
-) => {
+const create = async (gameData) => {
+    const {
+        title,
+        description,
+        ageRating,
+        slug,
+        developer,
+        releaseYear,
+        publisherId,
+        requirementsLevelId,
+        
+        // Relaciones que procesará el bucle después
+        genres = [],
+        platforms = [],
+        images = [],
+        trailers = []
+    } = gameData;
 
-    const [result] = await pool.query(
-        `
-        INSERT INTO games
-        (
-            title,
-            description,
-            price,
-            stock,
-            genre,
-            platform,
-            age_rating,
-            image_url
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-        `,
-        [
-            title,
-            description,
-            price,
-            stock,
-            genre,
-            platform,
-            age_rating,
-            imageUrl
-        ]
-    );
+    const connection = await pool.getConnection();
 
-    return result.insertId;
+    try {
+        await connection.beginTransaction();
+
+        // 1. INSERT LIMPIO EN LA TABLA GAMES (Sin ninguna columna de imágenes)
+        const [result] = await connection.query(
+            `
+            INSERT INTO games (
+                title, 
+                description, 
+                age_rating, 
+                slug, 
+                developer, 
+                release_year, 
+                publisher_id, 
+                requirements_level_id
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+                title,
+                description,
+                ageRating || null,
+                slug,
+                developer || null,
+                releaseYear || null,
+                publisherId || null,
+                requirementsLevelId || null
+            ]
+        );
+
+        const newGameId = result.insertId;
+
+        // 2. INSERTAR GÉNEROS
+        if (genres.length > 0) {
+            const genreValues = genres.map(genreId => [newGameId, genreId]);
+            await connection.query(
+                `INSERT INTO game_genres (game_id, genre_id) VALUES ?`,
+                [genreValues]
+            );
+        }
+
+        // 3. INSERTAR PLATAFORMAS (Aquí es donde SÍ se guarda la portada de Cloudinary)
+        for (const platform of platforms) {
+            await connection.query(
+                `
+                INSERT INTO game_platforms (game_id, platform_id, price, stock, cover_image_url)
+                VALUES (?, ?, ?, ?, ?)
+                `,
+                [
+                    newGameId,
+                    platform.platformId,
+                    platform.price || 0,
+                    platform.stock || 0,
+                    platform.coverImageUrl || null // URL de Cloudinary asignada a esta plataforma
+                ]
+            );
+        }
+
+        // 4. INSERTAR GALERÍA DE IMÁGENES (Capturas de pantalla secundarias)
+        for (let i = 0; i < images.length; i++) {
+            await connection.query(
+                `
+                INSERT INTO game_images (game_id, image_url, display_order)
+                VALUES (?, ?, ?)
+                `,
+                [newGameId, images[i], i + 1]
+            );
+        }
+
+        // 5. INSERTAR TRAILERS
+        for (let i = 0; i < trailers.length; i++) {
+            const videoId = trailers[i];
+            await connection.query(
+                `
+                INSERT INTO game_trailers (game_id, video_id, display_order, provider)
+                VALUES (?, ?, ?, 'youtube')
+                `,
+                [newGameId, videoId, i + 1]
+            );
+        }
+
+        await connection.commit();
+        return newGameId;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
 };
 
 const update = async (
     id,
-    title,
-    description,
-    price,
-    stock,
-    genre,
-    platform,
-    age_rating,
-    imageUrl
+    {
+        title,
+        description,
+        ageRating, // Extraído del payload normalizado
+        slug,
+        developer,
+        releaseYear, // Extraído del payload normalizado
+        publisherId,
+        requirementsLevelId,
+
+        genres = [],
+        platforms = [],
+        images = [],
+        trailers = []
+    }
 ) => {
 
-    const [result] = await pool.query(
-        `
-        UPDATE games
-        SET
-            title = ?,
-            description = ?,
-            price = ?,
-            stock = ?,
-            genre = ?,
-            platform = ?,
-            age_rating = ?,
-            image_url = ?
-        WHERE id = ?
-        `,
-        [
-            title,
-            description,
-            price,
-            stock,
-            genre,
-            platform,
-            age_rating,
-            imageUrl,
-            id
-        ]
-    );
+    const connection = await pool.getConnection();
 
-    return result;
+    try {
+        await connection.beginTransaction();
+
+        // 1. GAME: Actualización limpia sin la columna fantasma 'image_url'
+        const [result] = await connection.query(
+            `
+            UPDATE games
+            SET
+                title = ?,
+                description = ?,
+                age_rating = ?,
+                slug = ?,
+                developer = ?,
+                release_year = ?,
+                publisher_id = ?,
+                requirements_level_id = ?
+            WHERE id = ?
+            `,
+            [
+                title,
+                description,
+                ageRating || null, // Convertido a snake_case en la BD
+                slug,
+                developer || null,
+                releaseYear || null, // Convertido a snake_case en la BD
+                publisherId || null,
+                requirementsLevelId || null,
+                id
+            ]
+        );
+
+        // 2. GENRES
+        await connection.query(
+            `
+            DELETE FROM game_genres
+            WHERE game_id = ?
+            `,
+            [id]
+        );
+
+        if (genres.length) {
+            const genreValues = genres.map(
+                genreId => [id, genreId]
+            );
+
+            await connection.query(
+                `
+                INSERT INTO game_genres (game_id, genre_id)
+                VALUES ?
+                `,
+                [genreValues]
+            );
+        }
+
+        // 3. PLATFORMS
+        await connection.query(
+            `
+            DELETE FROM game_platforms
+            WHERE game_id = ?
+            `,
+            [id]
+        );
+
+        for (const platform of platforms) {
+            await connection.query(
+                `
+                INSERT INTO game_platforms (game_id, platform_id, price, stock, cover_image_url)
+                VALUES (?, ?, ?, ?, ?)
+                `,
+                [
+                    id,
+                    platform.platformId,
+                    platform.price || 0,
+                    platform.stock || 0,
+                    platform.coverImageUrl || null // Lee la propiedad mapeada por tu payload util
+                ]
+            );
+        }
+
+        // 4. IMAGES (Galería Cloudinary)
+        await connection.query(
+            `
+            DELETE FROM game_images
+            WHERE game_id = ?
+            `,
+            [id]
+        );
+
+        for (let i = 0; i < images.length; i++) {
+            // El normalizador y el service envían un array plano de strings con las URLs
+            const url = typeof images[i] === 'object' ? images[i].image_url : images[i];
+            
+            if (url) {
+                await connection.query(
+                    `
+                    INSERT INTO game_images (game_id, image_url, display_order)
+                    VALUES (?, ?, ?)
+                    `,
+                    [id, url, i + 1]
+                );
+            }
+        }
+
+        // 5. TRAILERS
+        await connection.query(
+            `
+            DELETE FROM game_trailers
+            WHERE game_id = ?
+            `,
+            [id]
+        );
+
+        for (let i = 0; i < trailers.length; i++) {
+            // El normalizador limpia el array dejándolo plano con puros strings de IDs de 11 caracteres
+            const videoId = typeof trailers[i] === 'object' ? trailers[i].video_id : trailers[i];
+
+            if (videoId) {
+                await connection.query(
+                    `
+                    INSERT INTO game_trailers (game_id, video_id, thumbnail_url, display_order)
+                    VALUES (?, ?, ?, ?)
+                    `,
+                    [
+                        id,
+                        videoId,
+                        `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`,
+                        i + 1
+                    ]
+                );
+            }
+        }
+
+        await connection.commit();
+        return result;
+
+    } catch (error) {
+        await connection.rollback();
+        throw error;
+    } finally {
+        connection.release();
+    }
 };
 
 const remove = async (id) => {
 
-    const [result] =
-    await pool.query(
+    const [result] = await pool.query(
         `
         DELETE FROM games
         WHERE id = ?
         `,
         [id]
     );
+
+    if (result.affectedRows === 0) {
+        throw new Error("Game not found");
+    }
 
     return result;
 };
@@ -345,7 +601,11 @@ const updateStock = async (
     newStock
 ) => {
 
-    await connection.query(
+    if (newStock < 0) {
+        throw new Error("Stock cannot be negative");
+    }
+
+    const [result] = await connection.query(
         `
         UPDATE game_platforms
         SET stock = ?
@@ -356,15 +616,18 @@ const updateStock = async (
             gamePlatformId
         ]
     );
+
+    if (result.affectedRows === 0) {
+        throw new Error("Game platform not found");
+    }
+
+    return result;
 };
 
 const searchGames = async (search) => {
     const [rows] = await pool.query(
         `
         ${BASE_GAME_SELECT}
-
-        INNER JOIN game_platforms gp
-            ON gp.game_id = g.id
 
         INNER JOIN platforms p
             ON p.id = gp.platform_id
@@ -572,6 +835,8 @@ const getTrailers = async (gameId) => {
 module.exports = {
     getGames,
     findById,
+    findFullById,
+    getGenreIdsByGameId,
     getPlatformsByGameId,
     findPlatformById,
     create,

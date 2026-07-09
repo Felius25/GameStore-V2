@@ -130,11 +130,11 @@ const GameDetail = () => {
                 <div className="detail-right">
                     <div className="detail-header">
                         <div className="detail-genres">
-                            {game?.genres ? (
-                                    game.genres.split(', ').map((genre, index) => (
-                                    <span key={index} className="detail-genre">
-                                        {genre}
-                                    </span>
+                            {game?.genres && Array.isArray(game.genres) ? (
+                                    game.genres.map((genre) => (
+                                        <span key={genre.id} className="detail-genre">
+                                            {genre.name}
+                                        </span>
                                     ))
                                 ) : (
                                     <span className="no-genres">Sin géneros</span>
@@ -160,6 +160,8 @@ const GameDetail = () => {
                                     ))}
                                 </div>
                         </div>
+
+                        
 
                         <div>
                             <span>Edad recomendada: {game.age_rating}</span>
