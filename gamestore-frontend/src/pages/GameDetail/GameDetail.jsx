@@ -165,7 +165,7 @@ const GameDetail = () => {
                         
 
                         <div>
-                            <span>Edad recomendada: {game.age_rating}</span>
+                            <span>Edad recomendada: {game.ageRating}</span>
                         </div>
                     </div>
 
