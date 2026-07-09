@@ -120,7 +120,8 @@ const GameDetail = () => {
             <div className="game-detail-container glass-panel">
                 <div className="detail-left">
                     <MediaSlider
-                        coverImage={game.coverImage}
+                        key={selectedPlatform?.id || selectedPlatform?.name}
+                        coverImage={selectedPlatform?.coverImage || game.coverImage}
                         images={game.images}
                         trailers={game.trailers}
                         title={game.title}
