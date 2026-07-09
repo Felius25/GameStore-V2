@@ -3,6 +3,9 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
+  max-width: 100%;    /* 🌟 Fuerza a que no supere el tamaño de la pantalla */
+  overflow: hidden;   /* 🌟 Corta cualquier desborde horizontal accidental */
+  box-sizing: border-box;
 }
 
 /* Showcase Player Area */
@@ -97,6 +100,11 @@
   overflow-x: auto;
   padding: 4px 2px 10px 2px;
   scroll-behavior: smooth;
+  
+  width: 100%;        /* 🌟 Ocupa el ancho disponible */
+  max-width: 100%;    /* 🌟 No permitas que se estire más allá del padre */
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch; /* 🌟 Agrega desplazamiento táctil ultrasuave en móviles */
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
@@ -112,7 +120,7 @@
 
 /* Thumbnail buttons */
 .media-thumbnail-btn {
-  flex: 0 0 auto;
+  flex: 0 0 110px; /* 🌟 Cambiado de auto a 110px para fijar el ancho horizontal exacto */
   position: relative;
   width: 110px;
   aspect-ratio: 16 / 9;

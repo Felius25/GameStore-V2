@@ -6,16 +6,22 @@
 
 .game-detail-container {
   display: grid;
-  grid-template-columns: 1fr 1.2fr;
+  /* 🌟 Cambiamos 1fr por minmax(0, 1fr) para que las columnas puedan comprimirse e implementar scroll interno */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   gap: 48px;
   align-items: center;
   padding: 40px;
+  
+  /* Evita que el contenedor entero empuje las paredes externas */
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 
 @media (max-width: 768px) {
   .game-detail-container {
-    grid-template-columns: 1fr;
+    /* 🌟 Aplicamos lo mismo en móvil para mantener el comportamiento encapsulado */
+    grid-template-columns: minmax(0, 1fr);
     gap: 30px;
   }
 }
@@ -23,6 +29,10 @@
 /* Image styling */
 .detail-left {
   width: 100%;
+  max-width: 100%;    /* 🌟 Impide que el slider estire la columna hacia los lados */
+  min-width: 0;        /* 🌟 Permite que los elementos flexibles dentro de esta columna colapsen al tamaño del layout */
+  box-sizing: border-box;
+  overflow: hidden;    /* 🌟 Corta desbordes accidentales */
 }
 
 .detail-image-wrapper {
