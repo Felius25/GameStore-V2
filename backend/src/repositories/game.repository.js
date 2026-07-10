@@ -82,9 +82,10 @@ const getGames = async (filters) => {
 
     if (filters.requirement) {
         const mapaRequerimientos = {
-            'low': 1,      
-            'medium': 2,   
-            'high': 3
+            'bajo': 1,      
+            'medio': 2,   
+            'alto': 3,
+            'ultra': 4
         };
 
         const requirementId = mapaRequerimientos[filters.requirement.toLowerCase()];

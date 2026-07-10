@@ -66,7 +66,7 @@ const GameDetail = () => {
 
                 const recommended = await getRecommendedGames(id);
 
-                setRecommendedGames(recommended)
+                setRecommendedGames(recommended);
 
             } catch (error) {
 
@@ -76,6 +76,7 @@ const GameDetail = () => {
             }
         };
 
+        setGame(null);
         loadGame();
 
     },
