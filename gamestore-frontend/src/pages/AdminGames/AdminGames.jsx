@@ -88,6 +88,14 @@ const AdminGames = () => {
   const [submitting, setSubmitting] = useState(false);
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [formError, setFormError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+    const filteredGames = games.filter((game) => {
+    const titleMatches = game.title.toLowerCase().includes(searchTerm.toLowerCase().trim());
+    const genreMatches = (game.genres || "").toLowerCase().includes(searchTerm.toLowerCase().trim());
+    
+    return titleMatches || genreMatches; // Busca por título o por género
+  });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -843,13 +851,27 @@ const AdminGames = () => {
         <div className="admin-games-list-section glass-panel">
           <h2>Videojuegos Registrados</h2>
 
+          {/* 1. Input del buscador */}
+          <div className="admin-search-container">
+            <input
+              type="text"
+              placeholder="Buscar juego por título o género..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="admin-search-input"
+            />
+          </div>
+
+          {/* 2. Tu lista adaptada */}
           <div className="admin-games-list">
-            {games.length === 0 ? (
+            {filteredGames.length === 0 ? (
               <p className="no-games-alert">
-                No hay juegos registrados en el catálogo.
+                {games.length === 0 
+                  ? "No hay juegos registrados en el catálogo." 
+                  : "No se encontraron juegos que coincidan con la búsqueda."}
               </p>
             ) : (
-              games.map((game) => (
+              filteredGames.map((game) => (
                 <div key={game.id} className="admin-game-card">
                   <div className="admin-game-card-info">
                     <span className="admin-game-genre">

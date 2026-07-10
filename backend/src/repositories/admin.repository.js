@@ -125,6 +125,13 @@ class AdminRepository {
 
         return rows;
     }
+    
+    async searchGame(search) {
+
+        const [rows] = await pool.query(`
+            
+            `)
+    }
 };
 
 module.exports =
