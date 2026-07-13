@@ -3,8 +3,10 @@
   flex-direction: column;
   gap: 16px;
   width: 100%;
-  max-width: 100%;    /* 🌟 Fuerza a que no supere el tamaño de la pantalla */
-  overflow: hidden;   /* 🌟 Corta cualquier desborde horizontal accidental */
+  max-width: 100%;
+  /* 🌟 Fuerza a que no supere el tamaño de la pantalla */
+  overflow: hidden;
+  /* 🌟 Corta cualquier desborde horizontal accidental */
   box-sizing: border-box;
 }
 
@@ -63,8 +65,8 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.1);
@@ -76,6 +78,12 @@
   z-index: 10;
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(8px);
+}
+
+.media-nav-arrow svg {
+  width: 28px;
+  /* El tamaño real que quieres para tu icono */
+  height: 28px;
 }
 
 .media-nav-arrow:hover {
@@ -100,11 +108,14 @@
   overflow-x: auto;
   padding: 4px 2px 10px 2px;
   scroll-behavior: smooth;
-  
-  width: 100%;        /* 🌟 Ocupa el ancho disponible */
-  max-width: 100%;    /* 🌟 No permitas que se estire más allá del padre */
+
+  width: 100%;
+  /* 🌟 Ocupa el ancho disponible */
+  max-width: 100%;
+  /* 🌟 No permitas que se estire más allá del padre */
   box-sizing: border-box;
-  -webkit-overflow-scrolling: touch; /* 🌟 Agrega desplazamiento táctil ultrasuave en móviles */
+  -webkit-overflow-scrolling: touch;
+  /* 🌟 Agrega desplazamiento táctil ultrasuave en móviles */
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
@@ -114,13 +125,16 @@
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .scrollbar-hidden {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
 
 /* Thumbnail buttons */
 .media-thumbnail-btn {
-  flex: 0 0 110px; /* 🌟 Cambiado de auto a 110px para fijar el ancho horizontal exacto */
+  flex: 0 0 110px;
+  /* 🌟 Cambiado de auto a 110px para fijar el ancho horizontal exacto */
   position: relative;
   width: 110px;
   aspect-ratio: 16 / 9;
@@ -167,7 +181,8 @@
 }
 
 .media-thumbnail-btn:hover .thumbnail-play-overlay {
-  background: rgba(139, 92, 246, 0.4); /* tint primary on hover */
+  background: rgba(139, 92, 246, 0.4);
+  /* tint primary on hover */
 }
 
 .play-icon {

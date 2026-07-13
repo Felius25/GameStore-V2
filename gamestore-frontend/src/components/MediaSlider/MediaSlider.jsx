@@ -65,83 +65,83 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
 
   return (
     <div className="media-slider-container">
-  {/* Main Showcase Area */}
-  <div className="media-slider-showcase">
-    {activeItem.type === "trailer" ? (
-      /* Agregamos key única basada en el videoId */
-      <div className="media-video-wrapper" key={activeItem.videoId}>
-        <iframe
-          src={`https://www.youtube.com/embed/${activeItem.videoId}?autoplay=0&rel=0`}
-          title={`${title} Trailer`}
-          frameBorder="0"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowFullScreen
-          className="media-iframe"
-        ></iframe>
-      </div>
-    ) : (
-      /* Agregamos key única basada en la url de la imagen */
-      <div className="media-image-wrapper" key={activeItem.url}>
-        <div 
-          className="media-image-bg" 
-          style={{ backgroundImage: `url(${activeItem.url})` }}
-        ></div>
-        <img
-          src={activeItem.url}
-          /* Ajustamos el texto alternativo según el tipo (cover o image) */
-          alt={`${title} ${activeItem.type === "cover" ? "Portada" : "Captura"} ${activeIndex + 1}`}
-          className="media-img"
-        />
-      </div>
-    )}
+      {/* Main Showcase Area */}
+      <div className="media-slider-showcase">
+        {activeItem.type === "trailer" ? (
+          /* Agregamos key única basada en el videoId */
+          <div className="media-video-wrapper" key={activeItem.videoId}>
+            <iframe
+              src={`https://www.youtube.com/embed/${activeItem.videoId}?autoplay=0&rel=0`}
+              title={`${title} Trailer`}
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="media-iframe"
+            ></iframe>
+          </div>
+        ) : (
+          /* Agregamos key única basada en la url de la imagen */
+          <div className="media-image-wrapper" key={activeItem.url}>
+            <div
+              className="media-image-bg"
+              style={{ backgroundImage: `url(${activeItem.url})` }}
+            ></div>
+            <img
+              src={activeItem.url}
+              /* Ajustamos el texto alternativo según el tipo (cover o image) */
+              alt={`${title} ${activeItem.type === "cover" ? "Portada" : "Captura"} ${activeIndex + 1}`}
+              className="media-img"
+            />
+          </div>
+        )}
 
-    {/* Navigation Arrows (only if more than 1 item) */}
-    {mediaItems.length > 1 && (
-      <>
-        <button
-          className="media-nav-arrow left"
-          onClick={handlePrev}
-          aria-label="Anterior"
-        >
-          <FaChevronLeft size={20} />
-        </button>
-        <button
-          className="media-nav-arrow right"
-          onClick={handleNext}
-          aria-label="Siguiente"
-        >
-          <FaChevronRight size={20} />
-        </button>
-      </>
-    )}
-  </div>
+        {/* Navigation Arrows (only if more than 1 item) */}
+        {mediaItems.length > 1 && (
+          <>
+            <button
+              className="media-nav-arrow left"
+              onClick={handlePrev}
+              aria-label="Anterior"
+            >
+              <FaChevronLeft size={24} />
+            </button>
+            <button
+              className="media-nav-arrow right"
+              onClick={handleNext}
+              aria-label="Siguiente"
+            >
+              <FaChevronRight size={24} />
+            </button>
+          </>
+        )}
+      </div>
 
-  {/* Thumbnails strip (only if more than 1 item) */}
-  {mediaItems.length > 1 && (
-    <div className="media-slider-thumbnails scrollbar-hidden">
-      {mediaItems.map((item, idx) => (
-        <button
-          key={idx}
-          className={`media-thumbnail-btn ${idx === activeIndex ? "active" : ""}`}
-          onClick={() => setActiveIndex(idx)}
-          aria-label={`Ver elemento multimedia ${idx + 1}`}
-        >
-          <img
-            src={item.type === "trailer" ? item.thumbnail : item.url}
-            /* Ajustamos el texto alternativo también en las miniaturas */
-            alt={`Miniatura de ${item.type === "trailer" ? "trailer" : item.type === "cover" ? "portada" : "captura"} ${idx + 1}`}
-            className="media-thumbnail-img"
-          />
-          {item.type === "trailer" && (
-            <div className="thumbnail-play-overlay">
-              <FaPlay size={12} className="play-icon" />
-            </div>
-          )}
-        </button>
-      ))}
+      {/* Thumbnails strip (only if more than 1 item) */}
+      {mediaItems.length > 1 && (
+        <div className="media-slider-thumbnails scrollbar-hidden">
+          {mediaItems.map((item, idx) => (
+            <button
+              key={idx}
+              className={`media-thumbnail-btn ${idx === activeIndex ? "active" : ""}`}
+              onClick={() => setActiveIndex(idx)}
+              aria-label={`Ver elemento multimedia ${idx + 1}`}
+            >
+              <img
+                src={item.type === "trailer" ? item.thumbnail : item.url}
+                /* Ajustamos el texto alternativo también en las miniaturas */
+                alt={`Miniatura de ${item.type === "trailer" ? "trailer" : item.type === "cover" ? "portada" : "captura"} ${idx + 1}`}
+                className="media-thumbnail-img"
+              />
+              {item.type === "trailer" && (
+                <div className="thumbnail-play-overlay">
+                  <FaPlay size={12} className="play-icon" />
+                </div>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
     </div>
-  )}
-</div>
   );
 };
 

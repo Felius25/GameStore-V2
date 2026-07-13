@@ -218,11 +218,11 @@
 }
 
 .slider-nav-btn.prev {
-  left: -5px;
+  left: -30px;
 }
 
 .slider-nav-btn.next {
-  right: -5px;
+  right: -30px;
 }
 
 .slider-nav-btn svg{
