@@ -77,6 +77,7 @@ const GameDetail = () => {
         };
 
         setGame(null);
+        setSelectedPlatform(null);
         loadGame();
 
     },
