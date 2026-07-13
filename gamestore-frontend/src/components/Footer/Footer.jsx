@@ -21,7 +21,7 @@ const Footer = () => {
                 </div>
                 <div className="footer-contact">
                     <h3>Contacto</h3>
-                    <p>Email: [EMAIL_ADDRESS]</p>
+                    <p>Email: felius25191@gmail.com</p>
                     <p>Teléfono: +123456789</p>
                 </div>
                 <div className="footer-social">
