@@ -23,7 +23,7 @@ async (purchase) => {
     
 
 
-    const stream = fs.WriteStream(path);
+    const stream = fs.createWriteStream(path);
 
     doc.pipe(stream);
 
@@ -100,7 +100,7 @@ async (purchase) => {
 
         doc.fontSize(12)
         .text(
-        `${item.title} | Cantidad: ${item.quantity} | $${item.subtotal}`
+        `${item.title} (${item.platform || 'N/A'}) | Cantidad: ${item.quantity} | $${item.subtotal}`
         );
 
 
