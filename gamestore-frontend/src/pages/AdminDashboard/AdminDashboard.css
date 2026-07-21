@@ -164,3 +164,12 @@
 .purchase-date-cell {
   color: var(--text-muted);
 }
+
+.game-thumbnail {
+  width: 40px;
+  height: 48px;
+  border-radius: 4px;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+

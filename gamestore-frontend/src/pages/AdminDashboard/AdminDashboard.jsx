@@ -189,8 +189,8 @@ useState([]);
                     <table className="dashboard-table">
                         <thead>
                             <tr>
-                                <th>ID Compra</th>
                                 <th>Usuario</th>
+                                <th className="text-right">email</th>
                                 <th className="text-right">Total</th>
                                 <th className="text-right">Fecha</th>
                             </tr>
@@ -198,8 +198,8 @@ useState([]);
                         <tbody>
                             {recentPurchases.map(purchase => (
                                 <tr key={purchase.id}>
-                                    <td className="purchase-id-cell">#{purchase.id}</td>
                                     <td className="username-cell">{purchase.username}</td>
+                                    <td className="text-right username-cell">{purchase.email}</td>
                                     <td className="text-right purchase-total">{formatCurrency(purchase.total)}</td>
                                     <td className="text-right purchase-date-cell">
                                         {new Date(purchase.purchase_date).toLocaleDateString()}
@@ -218,21 +218,30 @@ useState([]);
                     <table className="dashboard-table">
                         <thead>
                             <tr>
-                                <th>ID Juego</th>
                                 <th>Nombre</th>
-                                <th className="text-right">Ventas</th>
-                                <th className="text-right">Precio</th>
-                                <th className="text-right">Stock</th>
+                                <th className="text-right username-cell">Plataforma</th>
+                                <th className="text-right username-cell">Ventas</th>
+                                <th className="text-right purchase-total">Precio</th>
                             </tr>
                         </thead>
                         <tbody>
                             {topGames.map(game => (
-                                <tr key={game.id}>
-                                    <td className="purchase-id-cell">#{game.id}</td>
-                                    <td className="username-cell">{game.title}</td>
+                                <tr key={`${game.id}-${game.platform_name}`}>
+                                    <td className="username-cell">
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                            {game.coverImage && (
+                                                <img 
+                                                    src={game.coverImage} 
+                                                    alt={game.title} 
+                                                    className="game-thumbnail" 
+                                                />
+                                            )}
+                                            <span>{game.title}</span>
+                                        </div>
+                                    </td>
+                                    <td className="text-right username-cell">{game.platform_name}</td>
                                     <td className="text-right username-cell">{game.totalSold}</td>
                                     <td className="text-right purchase-total">{formatCurrency(game.price)}</td>
-                                    <td className="text-right username-cell">{game.stock}</td>
                                 </tr>
                             ))}
                         </tbody>
