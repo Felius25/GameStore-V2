@@ -134,22 +134,22 @@ const updateCartItem = async (
         );
     }
 
-    const game =
-    await gameRepository.findById(
-        item.game_id
+    const gamePlatform =
+    await gameRepository.findPlatformById(
+        item.game_platform_id
     );
 
-    if (!game) {
+    if (!gamePlatform) {
 
         throw new Error(
-            "Juego no encontrado"
+            "Plataforma del juego no encontrada"
         );
     }
 
-    if (quantity > game.stock) {
+    if (quantity > gamePlatform.stock) {
 
         throw new Error(
-            "Stock insuficiente"
+            `Stock insuficiente. Stock disponible: ${gamePlatform.stock}`
         );
     }
 

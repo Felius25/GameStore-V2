@@ -13,11 +13,6 @@ export const addToCart = async (
     quantity = 1
 ) => {
 
-    console.log({
-        gamePlatformId,
-        quantity
-    });
-
     const response =
     await api.post(
         "/cart/add",
