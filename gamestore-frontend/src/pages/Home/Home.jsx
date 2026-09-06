@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 
-import { useState, useEffect, use } from "react";
+import { useState, useEffect } from "react";
 
 import { getGames, getPopularGames, getRecentGames } from "../../api/game.api";
 
@@ -19,27 +19,38 @@ const Home = () => {
     const [games, setGames] = useState([]);
     const [popularGames, setPopularGames] = useState([]);
     const [recentGames, setRecentGames] = useState([]);
+    const [loadingHero, setLoadingHero] = useState(true);
+    const [loadingPopular, setLoadingPopular] = useState(true);
+    const [loadingRecent, setLoadingRecent] = useState(true);
 
     useEffect(() => {
         const loadGames = async () => {
             try {
-                const data = await getGames();
-                setGames(data.games);
+                const [dataRes, popRes, recRes] = await Promise.allSettled([
+                    getGames(),
+                    getPopularGames(),
+                    getRecentGames(),
+                ]);
 
-                const popular = await getPopularGames();
+                if (dataRes.status === "fulfilled") {
+                    setGames(dataRes.value?.games || []);
+                }
+                setLoadingHero(false);
 
-                setPopularGames(
-                popular
-                );
+                if (popRes.status === "fulfilled") {
+                    setPopularGames(popRes.value || []);
+                }
+                setLoadingPopular(false);
 
-                const recent = await getRecentGames();
-
-                setRecentGames(
-                    recent
-                );
-
+                if (recRes.status === "fulfilled") {
+                    setRecentGames(recRes.value || []);
+                }
+                setLoadingRecent(false);
             } catch (error) {
                 console.error(error);
+                setLoadingHero(false);
+                setLoadingPopular(false);
+                setLoadingRecent(false);
             }
         };
 
@@ -48,7 +59,7 @@ const Home = () => {
     return (
         <>
         <div className="home-container">
-            <HeroSlider games={games} />
+            <HeroSlider games={games} loading={loadingHero} />
             {/* Hero Section */}
             <header className="hero-section">
                 <div className="icons-slider">
@@ -81,12 +92,20 @@ const Home = () => {
             {/* Popular Games Slider */}
             <section id="popular-games" className="games-section">
                 <h2 className="section-title">JUEGOS POPULARES</h2>
-                <SliderGames games={popularGames} />
+                <SliderGames 
+                    games={popularGames} 
+                    loading={loadingPopular} 
+                    loadingMessage="Cargando juegos populares" 
+                />
             </section>
 
             <section id="recent-games" className="games-section">
                 <h2 className="section-title">JUEGOS RECIENTEMENTE AGREGADOS</h2>
-                <SliderGames games={recentGames} />
+                <SliderGames 
+                    games={recentGames} 
+                    loading={loadingRecent} 
+                    loadingMessage="Cargando juegos recientemente agregados" 
+                />
             </section>
 
             {/* Features Section */}

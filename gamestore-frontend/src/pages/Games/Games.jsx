@@ -15,6 +15,7 @@ import Filters from "../../components/FilterGames/FilterGames";
 import CatalogHeader from "../../components/Games/CatalogHeader";
 import ActiveFilters from "../../components/Games/ActiveFilters";
 import CatalogPagination from "../../components/Games/CatalogPagination";
+import LoadingBar from "../../components/LoadingBar/LoadingBar";
 
 import "./Games.css";
 
@@ -127,16 +128,6 @@ const Games = () => {
         });
     }, [page]);
 
-    if (loading) {
-        return (
-            <div className="game-card skeleton">
-                <div className="skeleton-image"></div>
-                <div className="skeleton-title"></div>
-                <div className="skeleton-price"></div>
-            </div>
-        );
-    }
-
     return (
         <>
             <CatalogHeader
@@ -164,9 +155,11 @@ const Games = () => {
                     />
                 </Sidebar>
 
-                <div className="catalog-content">
+                <div className="catalog-content" style={{ position: "relative" }}>
+                    {loading && <LoadingBar variant="top" />}
+
                     <p className="pagination-numbers">
-                        Mostrando {start}-{end} de {total} juegos
+                        {loading ? "Cargando catálogo..." : `Mostrando ${start}-${end} de ${total} juegos`}
                     </p>
 
                     <ActiveFilters
@@ -182,7 +175,13 @@ const Games = () => {
                         }}
                     />
 
-                    {games.length === 0 ? (
+                    {loading ? (
+                        <LoadingBar 
+                            variant="catalog" 
+                            message="Sincronizando catálogo de juegos" 
+                            cardsCount={8} 
+                        />
+                    ) : games.length === 0 ? (
                         <div className="no-results glass-panel">
                             <p>No se encontraron juegos que coincidan con tu búsqueda.</p>
                         </div>
@@ -198,14 +197,16 @@ const Games = () => {
                         </div>
                     )}
 
-                    <CatalogPagination
-                        page={page}
-                        totalPages={totalPages}
-                        start={start}
-                        end={end}
-                        total={total}
-                        onPageChange={setPage}
-                    />
+                    {!loading && totalPages > 1 && (
+                        <CatalogPagination
+                            page={page}
+                            totalPages={totalPages}
+                            start={start}
+                            end={end}
+                            total={total}
+                            onPageChange={setPage}
+                        />
+                    )}
                 </div>
             </div>
         </>

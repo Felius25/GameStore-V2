@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import LoadingBar from "../LoadingBar/LoadingBar";
 import "../HeroSlider/HeroSlider.css";
 
-const HeroSlider = ({ games }) => {
+const HeroSlider = ({ games = [], loading = false }) => {
   const [current, setCurrent] = useState(0);
   const [fade, setFade] = useState(true);
 
   // Limit to at most 4 games for 1 large + 3 small layout
-  const sliderGames = games.slice(0, 4);
+  const sliderGames = (games || []).slice(0, 4);
 
   useEffect(() => {
     if (!sliderGames.length) return;
@@ -25,7 +26,9 @@ const HeroSlider = ({ games }) => {
     return () => clearInterval(interval);
   }, [sliderGames.length, current]); // Restart interval when current changes to avoid immediate transitions after click
 
-  if (!sliderGames.length) return null;
+  if (loading || !sliderGames.length) {
+    return <LoadingBar variant="hero" message="Cargando juegos destacados" />;
+  }
 
   const game = sliderGames[current % sliderGames.length];
 

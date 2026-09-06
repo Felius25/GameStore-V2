@@ -3,16 +3,21 @@ import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { getPopularGames } from "../../api/game.api"
+import { getPopularGames } from "../../api/game.api";
+import LoadingBar from "../LoadingBar/LoadingBar";
 import "./SliderGames.css";
 
-const SliderGames = ({games}) => {
+const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando juegos" }) => {
   const sliderRef = useRef(null);
+
+  if (loading) {
+    return <LoadingBar variant="slider" message={loadingMessage} cardsCount={5} />;
+  }
 
   if (!games || games.length === 0) {
     return (
       <div className="slider-no-games">
-        No hay juegos populares disponibles en este momento.
+        No hay juegos disponibles en este momento.
       </div>
     );
   }

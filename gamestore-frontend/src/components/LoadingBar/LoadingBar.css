@@ -1,0 +1,257 @@
+/* LoadingBar.css - Estilo Gamer / Cyberpunk */
+.gamer-loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+}
+
+.gamer-loading-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 0.85rem;
+}
+
+.gamer-loading-icon {
+  color: var(--secondary, #06b6d4);
+  font-size: 1.2rem;
+  animation: gamer-icon-spin 2s linear infinite;
+  display: flex;
+  align-items: center;
+}
+
+@keyframes gamer-icon-spin {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.6));
+  }
+  50% {
+    transform: rotate(180deg) scale(1.15);
+    filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.8));
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+    filter: drop-shadow(0 0 4px rgba(6, 182, 212, 0.6));
+  }
+}
+
+.gamer-loading-text {
+  font-family: var(--font-accent, 'Orbitron', sans-serif);
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--text-muted, #CBD5E1);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gamer-loading-dots span {
+  animation: gamer-dot-blink 1.4s infinite both;
+  color: var(--secondary, #06b6d4);
+}
+
+.gamer-loading-dots span:nth-child(1) { animation-delay: 0s; }
+.gamer-loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+.gamer-loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes gamer-dot-blink {
+  0%, 80%, 100% { opacity: 0.2; }
+  40% { opacity: 1; text-shadow: 0 0 8px #06b6d4; }
+}
+
+/* La pista de la barra */
+.gamer-progress-track {
+  width: 100%;
+  max-width: 420px;
+  height: 6px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 0 10px rgba(124, 58, 237, 0.15);
+}
+
+/* La barra que se desplaza y brilla */
+.gamer-progress-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -50%;
+  width: 50%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(124, 58, 237, 0.8) 30%,
+    rgba(6, 182, 212, 1) 70%,
+    #ffffff 100%
+  );
+  border-radius: 999px;
+  box-shadow: 0 0 14px rgba(6, 182, 212, 0.8), 0 0 6px rgba(124, 58, 237, 0.6);
+  animation: gamer-bar-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes gamer-bar-sweep {
+  0% {
+    left: -45%;
+    width: 30%;
+  }
+  50% {
+    width: 60%;
+  }
+  100% {
+    left: 110%;
+    width: 30%;
+  }
+}
+
+/* Variante Hero */
+.gamer-loading-hero {
+  min-height: 480px;
+  width: 100%;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.85) 0%, rgba(30, 41, 59, 0.6) 100%);
+  border-radius: var(--radius-lg, 20px);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  box-shadow: var(--shadow-md, 0 12px 36px rgba(0, 0, 0, 0.7));
+  margin-bottom: 2rem;
+}
+
+.gamer-loading-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(circle at center, rgba(124, 58, 237, 0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Variante Slider Games (horizontal) */
+.gamer-loading-slider {
+  width: 100%;
+  padding: 1.5rem 0;
+}
+
+.gamer-slider-cards-placeholder {
+  display: flex;
+  gap: 1.25rem;
+  width: 100%;
+  overflow: hidden;
+  margin-top: 1.25rem;
+  padding: 0.5rem 0;
+}
+
+.gamer-card-placeholder {
+  flex: 0 0 250px;
+  height: 340px;
+  background: rgba(30, 41, 59, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md, 12px);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.gamer-card-placeholder::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.03) 30%,
+    rgba(6, 182, 212, 0.08) 50%,
+    rgba(255, 255, 255, 0.03) 70%,
+    transparent 100%
+  );
+  animation: gamer-card-scan 2s infinite ease-in-out;
+}
+
+@keyframes gamer-card-scan {
+  0% { left: -100%; }
+  100% { left: 200%; }
+}
+
+/* Variante Catálogo (Games Page) */
+.gamer-loading-catalog {
+  width: 100%;
+  min-height: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding-top: 2rem;
+}
+
+.gamer-catalog-grid-placeholder {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+  width: 100%;
+  margin-top: 2rem;
+}
+
+.gamer-catalog-card-placeholder {
+  height: 360px;
+  background: rgba(22, 30, 48, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-md, 12px);
+  position: relative;
+  overflow: hidden;
+}
+
+.gamer-catalog-card-placeholder::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(124, 58, 237, 0.06) 40%,
+    rgba(6, 182, 212, 0.1) 50%,
+    transparent 100%
+  );
+  animation: gamer-card-scan 2.2s infinite ease-in-out;
+}
+
+/* Barra delgada superior para transiciones rápidas */
+.gamer-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 10;
+  overflow: hidden;
+}
+
+.gamer-top-bar-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 40%;
+  background: linear-gradient(90deg, #7C3AED, #06b6d4, #ffffff);
+  box-shadow: 0 0 10px #06b6d4, 0 0 5px #7C3AED;
+  animation: gamer-bar-sweep 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}

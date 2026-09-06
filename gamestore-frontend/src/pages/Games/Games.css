@@ -1,39 +1,4 @@
-.skeleton {
-    background: #1e293b;
-    padding: 15px;
-    border-radius: var(--radius-md);
-}
-
-.skeleton-image {
-    height: 220px;
-    border-radius: 10px;
-    background: #1e293b;
-}
-
-.skeleton-title {
-    width: 70%;
-    height: 20px;
-    margin-top: 15px;
-    background: #1e293b;
-    border-radius: 5px;
-}
-
-.skeleton-price {
-    width: 40%;
-    height: 15px;
-    margin-top: 10px;
-    background: #1e293b;
-    border-radius: 5px;
-}
-
-.skeleton-image,
-.skeleton-title,
-.skeleton-price {
-    background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%);
-    background-size: 200% 100%;
-    animation: shimmer 1.5s infinite linear;
-}
-
+/* Animaciones y utilidades de Games */
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -42,6 +7,7 @@
     background-position: 200% 0;
   }
 }
+
 
 .catalog-container {
   display: grid;

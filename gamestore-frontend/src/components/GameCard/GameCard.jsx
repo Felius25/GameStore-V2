@@ -100,14 +100,14 @@ const GameCard = ({
                             </div>
                         </div>  
                     </div>
-                </Link>
-                <button
+                    <button
                         className="add-to-cart-btn-gamecard"
-                        onClick={handleAddToCart}
                         disabled={isOutOfStock}
+                        to={`/games/${game.id}`}
                     >
-                        {isOutOfStock ? 'No disponible' : 'Agregar al carrito'}
+                        {isOutOfStock ? 'No disponible' : 'Ver detalles'}
                     </button>
+                </Link>
             </div>
     );
 };
