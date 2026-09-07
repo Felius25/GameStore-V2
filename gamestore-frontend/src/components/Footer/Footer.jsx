@@ -1,35 +1,214 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
-import { FaFacebook, FaTwitter, FaInstagram } from "react-icons/fa";
-import "./Footer.css"
+import { 
+    FaDiscord, 
+    FaSteam, 
+    FaTwitter, 
+    FaInstagram, 
+    FaYoutube 
+} from "react-icons/fa";
+import { 
+    IoMailOutline, 
+    IoShieldCheckmarkOutline, 
+    IoFlashOutline, 
+    IoGameControllerOutline,
+    IoCheckmarkCircle
+} from "react-icons/io5";
+import { SiVisa, SiMastercard, SiPaypal } from "react-icons/si";
+import { useAlert } from "../../context/AlertContext";
+import "./Footer.css";
 
 const Footer = () => {
+    const [newsletterEmail, setNewsletterEmail] = useState("");
+    const [isSubscribed, setIsSubscribed] = useState(false);
+    const { success: notifySuccess, warning: notifyWarning } = useAlert();
+
+    const handleNewsletterSubmit = (e) => {
+        e.preventDefault();
+        if (!newsletterEmail.trim()) {
+            notifyWarning("Por favor ingresa un correo electrónico válido.", "Campo Requerido");
+            return;
+        }
+
+        setIsSubscribed(true);
+        notifySuccess("¡Te has suscrito con éxito a nuestras ofertas y promociones exclusivas!", "¡Bienvenido Gamer!");
+        setNewsletterEmail("");
+    };
+
     return (
-        <footer>
-            <div className="footer-content">
-                <div className="footer-info">
-                    <div className="footer-logo">
-                        <h2>GAME<span>STORE</span></h2>
+        <footer className="footer-container">
+            {/* Top Newsletter / Gaming Perks Strip */}
+            <div className="footer-newsletter-wrapper">
+                <div className="footer-newsletter glass-panel">
+                    <div className="newsletter-info">
+                        <div className="newsletter-icon-box">
+                            <IoFlashOutline />
+                        </div>
+                        <div>
+                            <h3 className="newsletter-title">Únete a la Comunidad Gamer</h3>
+                            <p className="newsletter-desc">
+                                Recibe ofertas flash de hasta 70% OFF, sorteos semanales y códigos de descuento directo en tu correo.
+                            </p>
+                        </div>
                     </div>
-                    <p>© 2026 GameStore. Todos los derechos reservados.</p>
+
+                    <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+                        <div className="newsletter-input-group">
+                            <IoMailOutline className="newsletter-input-icon" />
+                            <input
+                                type="email"
+                                placeholder="Tu correo electrónico gamer..."
+                                value={newsletterEmail}
+                                onChange={(e) => setNewsletterEmail(e.target.value)}
+                                className="newsletter-input"
+                                aria-label="Correo para newsletter"
+                            />
+                        </div>
+                        <button type="submit" className="newsletter-btn">
+                            {isSubscribed ? (
+                                <>
+                                    <IoCheckmarkCircle /> ¡Suscrito!
+                                </>
+                            ) : (
+                                "Suscribirme"
+                            )}
+                        </button>
+                    </form>
                 </div>
-                <div className="footer-links">
-                    <h3>Enlaces</h3>
-                    <ul>
-                        <li><Link to="/">Inicio</Link></li>
-                        <li><Link to="/games">Juegos</Link></li>
-                    </ul>
+            </div>
+
+            {/* Main Footer Grid */}
+            <div className="footer-main">
+                <div className="footer-grid">
+                    {/* Column 1: Brand & Trust */}
+                    <div className="footer-col footer-col-brand">
+                        <Link to="/" className="footer-logo">
+                            GAME<span>STORE</span>
+                        </Link>
+                        <p className="footer-brand-desc">
+                            Tu plataforma definitiva para la adquisición instantánea de licencias digitales de videojuegos para PC y consolas. Códigos 100% verificados y soporte garantizado.
+                        </p>
+                        
+                        {/* Safe payments trust badges */}
+                        <div className="footer-payments-block">
+                            <span className="footer-payments-title">
+                                <IoShieldCheckmarkOutline className="shield-icon" /> Pagos 100% Seguros
+                            </span>
+                            <div className="footer-payment-icons">
+                                <span className="payment-badge" title="Visa"><SiVisa /></span>
+                                <span className="payment-badge" title="Mastercard"><SiMastercard /></span>
+                                <span className="payment-badge" title="PayPal"><SiPaypal /></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Column 2: Navigation Links */}
+                    <div className="footer-col">
+                        <h4 className="footer-col-title">Explorar</h4>
+                        <ul className="footer-links-list">
+                            <li><Link to="/">Inicio</Link></li>
+                            <li><Link to="/games">Catálogo de Juegos</Link></li>
+                            <li><a href="/#popular-games">Juegos Populares</a></li>
+                            <li><a href="/#recent-games">Novedades</a></li>
+                            <li><a href="/#features">¿Por Qué Elegirnos?</a></li>
+                        </ul>
+                    </div>
+
+                    {/* Column 3: Account & Support */}
+                    <div className="footer-col">
+                        <h4 className="footer-col-title">Tu Cuenta</h4>
+                        <ul className="footer-links-list">
+                            <li><Link to="/cart">Mi Carrito</Link></li>
+                            <li><Link to="/purchases">Historial de Compras</Link></li>
+                            <li><Link to="/login">Iniciar Sesión</Link></li>
+                            <li><Link to="/register">Crear Cuenta</Link></li>
+                        </ul>
+                    </div>
+
+                    {/* Column 4: Contact & Social Gamer */}
+                    <div className="footer-col footer-col-contact">
+                        <h4 className="footer-col-title">Contacto & Redes</h4>
+                        
+                        {/* Status Chip */}
+                        <div className="footer-status-pill">
+                            <span className="status-pulse-dot" />
+                            <span>Servidores Operativos 24/7</span>
+                        </div>
+
+                        <div className="footer-contact-item">
+                            <IoMailOutline className="contact-item-icon" />
+                            <a href="mailto:soporte@gamestore.com">soporte@gamestore.com</a>
+                        </div>
+
+                        <div className="footer-social-section">
+                            <span className="footer-social-label">Síguenos en redes</span>
+                            <div className="footer-social-icons">
+                                <a 
+                                    href="https://discord.com" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="social-btn discord" 
+                                    title="Comunidad de Discord"
+                                    aria-label="Discord"
+                                >
+                                    <FaDiscord />
+                                </a>
+                                <a 
+                                    href="https://store.steampowered.com" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="social-btn steam" 
+                                    title="Grupo de Steam"
+                                    aria-label="Steam"
+                                >
+                                    <FaSteam />
+                                </a>
+                                <a 
+                                    href="https://x.com" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="social-btn twitter" 
+                                    title="Síguenos en X"
+                                    aria-label="Twitter / X"
+                                >
+                                    <FaTwitter />
+                                </a>
+                                <a 
+                                    href="https://instagram.com" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="social-btn instagram" 
+                                    title="Instagram Oficial"
+                                    aria-label="Instagram"
+                                >
+                                    <FaInstagram />
+                                </a>
+                                <a 
+                                    href="https://youtube.com" 
+                                    target="_blank" 
+                                    rel="noopener noreferrer" 
+                                    className="social-btn youtube" 
+                                    title="Canal de YouTube"
+                                    aria-label="YouTube"
+                                >
+                                    <FaYoutube />
+                                </a>
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <div className="footer-contact">
-                    <h3>Contacto</h3>
-                    <p>Email: felius25191@gmail.com</p>
-                    <p>Teléfono: +123456789</p>
-                </div>
-                <div className="footer-social">
-                    <h3>Redes sociales</h3>
-                    <div className="social-icons">
-                        <a href="#" target="_blank" rel="noopener noreferrer"><FaFacebook /></a>
-                        <a href="#" target="_blank" rel="noopener noreferrer"><FaTwitter /></a>
-                        <a href="#" target="_blank" rel="noopener noreferrer"><FaInstagram /></a>
+            </div>
+
+            {/* Bottom Bar: Copyright & Legal */}
+            <div className="footer-bottom-bar">
+                <div className="footer-bottom-content">
+                    <p className="footer-copyright">
+                        © 2026 <span className="brand-accent">GAMESTORE</span>. Todos los derechos reservados.
+                    </p>
+                    <div className="footer-legal-links">
+                        <span className="made-with-tag">
+                            Hecho con <span className="bolt">⚡</span> para la comunidad gamer
+                        </span>
                     </div>
                 </div>
             </div>
