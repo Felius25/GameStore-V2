@@ -12,6 +12,8 @@ import {
 } from "../../api/game.api";
 
 import { formatCurrency } from "../../utils/formatCurrency";
+import { useAlert } from "../../context/AlertContext";
+import AlertBanner from "../../components/Alert/AlertBanner";
 
 import "./AdminGames.css";
 
@@ -69,6 +71,7 @@ const slugify = (text) =>
     .replace(/^-+|-+$/g, "");
 
 const AdminGames = () => {
+  const { success: notifySuccess, error: notifyError, confirm: confirmAction } = useAlert();
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [games, setGames] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -298,10 +301,10 @@ const AdminGames = () => {
 
       if (editingId) {
         await updateGame(editingId, gamePayload);
-        alert("Juego actualizado con éxito");
+        notifySuccess("El videojuego ha sido actualizado con éxito.", "Juego Actualizado");
       } else {
         await createGame(gamePayload);
-        alert("Juego creado con éxito");
+        notifySuccess("El videojuego ha sido creado y agregado al catálogo.", "Juego Creado");
       }
 
       resetForm();
@@ -312,6 +315,7 @@ const AdminGames = () => {
         error.message ||
         "Error al procesar el formulario";
       setFormError(message);
+      notifyError(message, "Error en Formulario");
       console.error("Error al procesar el formulario:", error);
     } finally {
       setSubmitting(false);
@@ -421,14 +425,19 @@ const AdminGames = () => {
   };
 
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm(
-      "¿Estás seguro de que deseas eliminar este juego?"
-    );
+    const confirmDelete = await confirmAction({
+      title: "Eliminar Videojuego",
+      subtitle: "Catálogo",
+      message: "¿Estás seguro de que deseas eliminar este juego del catálogo? Esta acción no se puede deshacer.",
+      confirmText: "Eliminar Juego",
+      cancelText: "Cancelar",
+      type: "danger",
+    });
     if (!confirmDelete) return;
 
     try {
       await deleteGame(id);
-      alert("Juego eliminado");
+      notifySuccess("El videojuego ha sido eliminado del catálogo.", "Juego Eliminado");
 
       if (editingId === id) {
         resetForm();
@@ -436,6 +445,7 @@ const AdminGames = () => {
 
       loadGames();
     } catch (error) {
+      notifyError("No se pudo eliminar el juego.", "Error al Eliminar");
       console.error("Error al eliminar el juego:", error);
     }
   };
@@ -463,7 +473,12 @@ const AdminGames = () => {
             {editingId ? "Editar Videojuego" : "Agregar Nuevo Videojuego"}
           </h2>
 
-          {formError && <p className="form-error">{formError}</p>}
+          <AlertBanner
+            type="error"
+            title="Error en Formulario"
+            message={formError}
+            onClose={() => setFormError("")}
+          />
 
           <form onSubmit={handleSubmit} className="admin-game-form">
             <div className="form-group">

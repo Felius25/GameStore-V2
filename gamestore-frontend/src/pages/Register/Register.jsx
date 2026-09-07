@@ -1,75 +1,69 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { registerUser } from "../../api/auth.api";
+import { useAlert } from "../../context/AlertContext";
+import AlertBanner from "../../components/Alert/AlertBanner";
 import "./Register.css";
 
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
 
 const Register = () => {
+    const navigate = useNavigate();
+    const { success: notifySuccess, error: notifyError } = useAlert();
 
     const [error, setError] = useState("");
-
     const [showPassword, setShowPassword] = useState(false);
 
     const toggleVisibility = () => {
         setShowPassword(!showPassword);
     };
 
-    const [formData, setFormData] =
-    useState({
+    const [formData, setFormData] = useState({
         username: "",
         email: "",
         password: ""
     });
 
     const handleChange = (e) => {
-
+        if (error) setError("");
         setFormData({
             ...formData,
-            [e.target.name]:
-            e.target.value
+            [e.target.name]: e.target.value
         });
     };
 
-    const handleSubmit =
-    async (e) => {
-
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setError("");
 
         if (!formData.username.trim()) {
-            return setError(
-                "El nombre de usuario es obligatorio"
-            )
+            const msg = "El nombre de usuario es obligatorio";
+            setError(msg);
+            return notifyError(msg, "Dato Faltante");
         }
 
         if (!formData.email.trim()) {
-            return setError(
-                "El correo es obligatorio"
-            )
+            const msg = "El correo es obligatorio";
+            setError(msg);
+            return notifyError(msg, "Dato Faltante");
         }
         
         if (formData.password.length < 6) {
-            return setError(
-                "La contraseña debe tener minimo 6 caracteres"
-            );
+            const msg = "La contraseña debe tener mínimo 6 caracteres";
+            setError(msg);
+            return notifyError(msg, "Seguridad Insuficiente");
         }
 
         try {
-
-            const result =
-            await registerUser(
-                formData
-            );
-
-            alert(
-                result.message
-            );
-
-        } catch (error) {
-
-            setError(
-                error.response?.data?.message ||
-                "Error al registrar el usuario"
-            );
+            const result = await registerUser(formData);
+            notifySuccess(result.message || "¡Tu cuenta ha sido creada exitosamente!", "¡Registro Exitoso!");
+            setTimeout(() => {
+                navigate("/login");
+            }, 1800);
+        } catch (err) {
+            const msg = err.response?.data?.message || "Error al registrar el usuario";
+            setError(msg);
+            notifyError(msg, "Error de Registro");
         }
     };
 
@@ -79,18 +73,17 @@ const Register = () => {
                 <h2 className="auth-title">Crear Cuenta</h2>
                 <p className="auth-subtitle">Regístrate para comprar tus juegos favoritos</p>
                 
+                <AlertBanner
+                    type="error"
+                    title="Atención"
+                    message={error}
+                    onClose={() => setError("")}
+                />
+
                 <form
-                    onSubmit={
-                        handleSubmit
-                    }
+                    onSubmit={handleSubmit}
                     className="auth-form"
                 >
-
-                    {error && (
-                        <p className="error">
-                            {error}
-                        </p>
-                    )}
 
                     <div className="form-group">
                         <label className="form-label">Nombre de Usuario</label>

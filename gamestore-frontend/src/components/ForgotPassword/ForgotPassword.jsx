@@ -1,49 +1,71 @@
 import { useState } from 'react';
-import { requestPasswordReset } from '../../api/recovery.api'; // Ajusta la ruta
-
-import "./ForgotPassword.css"
+import { Link } from 'react-router-dom';
+import { requestPasswordReset } from '../../api/recovery.api';
+import { useAlert } from '../../context/AlertContext';
+import AlertBanner from '../Alert/AlertBanner';
+import "./ForgotPassword.css";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
+  const { success: notifySuccess, error: notifyError } = useAlert();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-    setMessage('');
+    setMessage(null);
 
     try {
-      // Llamada directa a tu API modular
       const data = await requestPasswordReset(email);
-      setMessage({ type: 'success', text: data.message });
+      const successMsg = data.message || "Se ha enviado un enlace de recuperación a tu correo.";
+      setMessage({ type: 'success', text: successMsg });
+      notifySuccess(successMsg, "Correo Enviado");
     } catch (err) {
-      setMessage({ 
-        type: 'error', 
-        text: err.response?.data?.message || "Ocurrió un error al enviar el correo." 
-      });
+      const errorMsg = err.response?.data?.message || "Ocurrió un error al enviar el correo.";
+      setMessage({ type: 'error', text: errorMsg });
+      notifyError(errorMsg, "Error de Recuperación");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className='Forgot-container'>
-      <h2>Recuperar Contraseña</h2>
-      <form onSubmit={handleSubmit}>
-        <input 
-          type="email" 
-          value={email} 
-          onChange={(e) => setEmail(e.target.value)} 
-          placeholder="Correo Electrónico"
-          required 
-          style={{ width: '100%', padding: '8px', marginBottom: '15px' }}
-        />
-        <button type="submit" disabled={loading} className='Button-enviar'>
-          {loading ? 'Enviando...' : 'Enviar Enlace'}
-        </button>
-      </form>
-      {message && <p style={{ color: message.type === 'success' ? 'green' : 'red' }}>{message.text}</p>}
+    <div className='auth-page-container'>
+      <div className='auth-card glass-panel'>
+        <h2 className='auth-title'>Recuperar Contraseña</h2>
+        <p className='auth-subtitle'>Ingresa tu correo para recibir instrucciones de restablecimiento</p>
+
+        {message && (
+          <AlertBanner
+            type={message.type}
+            title={message.type === 'success' ? 'Enlace Enviado' : 'Error'}
+            message={message.text}
+            onClose={() => setMessage(null)}
+          />
+        )}
+
+        <form onSubmit={handleSubmit} className='auth-form'>
+          <div className='form-group'>
+            <label className='form-label'>Correo Electrónico</label>
+            <input 
+              type="email" 
+              value={email} 
+              onChange={(e) => setEmail(e.target.value)} 
+              placeholder="tu@email.com"
+              required 
+            />
+          </div>
+
+          <button type="submit" disabled={loading} className='auth-btn'>
+            {loading ? 'Enviando enlace...' : 'Enviar Enlace de Recuperación'}
+          </button>
+        </form>
+
+        <div className='auth-footer'>
+          <Link to="/login">Volver a Iniciar Sesión</Link>
+        </div>
+      </div>
     </div>
   );
 }

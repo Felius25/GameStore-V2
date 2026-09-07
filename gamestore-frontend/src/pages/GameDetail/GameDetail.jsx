@@ -1,109 +1,55 @@
-import {
-    useEffect,
-    useState
-}
-from "react";
-
-import {
-    useParams
-}
-from "react-router-dom";
-
-import {
-    getGameById, getRecommendedGames
-}
-from "../../api/game.api";
-
-import { addToCart }
-from "../../api/cart.api";
-
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { getGameById, getRecommendedGames } from "../../api/game.api";
+import { addToCart } from "../../api/cart.api";
+import { useAlert } from "../../context/AlertContext";
 import PlatformIcon from "../../components/PlatformIcon/PlatformIcon";
-
 import { formatCurrency } from "../../utils/formatCurrency";
-
 import SliderGames from "../../components/SliderGames/SliderGames";
-
 import MediaSlider from "../../components/MediaSlider/MediaSlider";
-
 import "./GameDetail.css";
 
 const GameDetail = () => {
-
-    const { id } =
-    useParams();
-
-    const [game, setGame] =
-    useState(null);
-
+    const { id } = useParams();
+    const { success: notifySuccess, error: notifyError } = useAlert();
+    const [game, setGame] = useState(null);
     const [recommendedGames, setRecommendedGames] = useState([]);
-
     const [selectedPlatform, setSelectedPlatform] = useState(null);
 
     useEffect(() => {
-
-        if (
-            game?.platforms?.length > 0 &&
-            !selectedPlatform
-        ) {
-
-            setSelectedPlatform(
-             game.platforms[0]   
-            );
+        if (game?.platforms?.length > 0 && !selectedPlatform) {
+            setSelectedPlatform(game.platforms[0]);
         }
     }, [game]);
 
     useEffect(() => {
-
-        const loadGame =
-        async () => {
-
+        const loadGame = async () => {
             try {
-
-                const data =
-                await getGameById(id);
-
+                const data = await getGameById(id);
                 setGame(data);
-
                 const recommended = await getRecommendedGames(id);
-
                 setRecommendedGames(recommended);
-
             } catch (error) {
-
-                console.error(
-                    error
-                );
+                console.error(error);
             }
         };
 
         setGame(null);
         setSelectedPlatform(null);
         loadGame();
+    }, [id]);
 
-    },
-     [id]);
-        const handleAddToCart =
-        async (platformId) => {
-
-            try {
-
-                await addToCart(
-                    platformId,
-                    1
-                );
-
-                alert(
-                    "Juego agregado al carrito"
-                );
-
-            } catch (error) {
-
-                alert(
-                    error.response?.data?.message ||
-                    "Error al agregar"
-                );
-            }
-        };
+    const handleAddToCart = async (platformId) => {
+        try {
+            await addToCart(platformId, 1);
+            notifySuccess(`"${game?.title || 'Juego'}" fue añadido a tu carrito`, "¡Añadido al Carrito!");
+        } catch (error) {
+            notifyError(
+                error.response?.data?.message || "No se pudo agregar el juego al carrito",
+                "Error al Agregar"
+            );
+        }
+    };
 
     if (!game) {
 

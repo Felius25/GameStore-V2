@@ -1,76 +1,52 @@
 import { useState } from "react";
-
-import { Link } from 'react-router-dom';
-
-import {
-    loginUser
-} from "../../api/auth.api";
-
-import {
-    useAuth
-} from "../../context/AuthContext";
-
-import {
-    useNavigate
-} from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { loginUser } from "../../api/auth.api";
+import { useAuth } from "../../context/AuthContext";
+import { useAlert } from "../../context/AlertContext";
+import AlertBanner from "../../components/Alert/AlertBanner";
 import "./Login.css";
-
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const Login = () => {
-
-    const navigate =
-    useNavigate();
-
-    const { login } =
-    useAuth();
+    const navigate = useNavigate();
+    const { login } = useAuth();
+    const { error: notifyError, success: notifySuccess } = useAlert();
 
     const [showPassword, setShowPassword] = useState(false);
+    const [authError, setAuthError] = useState("");
 
     const toggleVisibility = () => {
         setShowPassword(!showPassword);
     };
 
-    const [formData, setFormData] =
-    useState({
+    const [formData, setFormData] = useState({
         email: "",
         password: ""
     });
 
     const handleChange = (e) => {
-
+        if (authError) setAuthError("");
         setFormData({
             ...formData,
-            [e.target.name]:
-            e.target.value
+            [e.target.name]: e.target.value
         });
     };
 
-    const handleSubmit =
-    async (e) => {
-
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        setAuthError("");
 
         try {
-
-            const result =
-            await loginUser(
-                formData
-            );
-
-            login(
-                result.user,
-                result.token
-            );
-
+            const result = await loginUser(formData);
+            login(result.user, result.token);
+            notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, "Sesión Iniciada");
             navigate("/");
-
         } catch (error) {
-
-            alert(
+            const message =
                 error.response?.data?.message ||
-                "Credenciales incorrectas"
-            );
+                "Contraseña o correo electrónico incorrectos";
+            setAuthError(message);
+            notifyError(message, "Error de Acceso");
         }
     };
 
@@ -80,10 +56,15 @@ const Login = () => {
                 <h2 className="auth-title">Iniciar Sesión</h2>
                 <p className="auth-subtitle">Accede a tu cuenta de GameStore</p>
                 
+                <AlertBanner
+                    type="error"
+                    title="Acceso Denegado"
+                    message={authError}
+                    onClose={() => setAuthError("")}
+                />
+
                 <form
-                    onSubmit={
-                        handleSubmit
-                    }
+                    onSubmit={handleSubmit}
                     className="auth-form"
                 >
                     <div className="form-group">

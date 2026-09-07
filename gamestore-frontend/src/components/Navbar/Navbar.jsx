@@ -1,16 +1,12 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useAlert } from "../../context/AlertContext";
 import { useState } from "react";
-
-import "./Navbar.css"
+import "./Navbar.css";
 
 const Navbar = () => {
-
-    const {
-        user,
-        logout
-    } = useAuth();
-
+    const { user, logout } = useAuth();
+    const { confirm: confirmAction, info: notifyInfo } = useAlert();
     const [isOpen, setIsOpen] = useState(false);
 
     const toggleMenu = () => {
@@ -21,9 +17,15 @@ const Navbar = () => {
         setIsOpen(false);
     };
 
-    const handleLogout = () => {
-
-        const confirmLogout = window.confirm("Estas seguro de cerrar sesion?");
+    const handleLogout = async () => {
+        const confirmLogout = await confirmAction({
+            title: "Cerrar Sesión",
+            subtitle: "Sesión de Usuario",
+            message: "¿Estás seguro de que deseas salir de tu cuenta en GameStore?",
+            confirmText: "Cerrar Sesión",
+            cancelText: "Permanecer",
+            type: "warning",
+        });
 
         if (!confirmLogout) {
             return;
@@ -31,7 +33,8 @@ const Navbar = () => {
 
         logout();
         closeMenu();
-    }
+        notifyInfo("Has cerrado sesión correctamente", "Hasta pronto");
+    };
 
     return (
         <nav className="navbar">

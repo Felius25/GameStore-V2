@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { getCart, deleteCartItem, updateCartItem } from "../../api/cart.api";
 import { createPurchase } from "../../api/purchase.api";
+import { useAlert } from "../../context/AlertContext";
 import CartItem from "../../components/Cart/CartItem";
 import CartSummary from "../../components/Cart/CartSummary";
 import "./Cart.css";
 
 const Cart = () => {
+    const { success: notifySuccess, error: notifyError } = useAlert();
     const [cart, setCart] = useState({
         items: [],
         total: 0
@@ -26,6 +28,7 @@ const Cart = () => {
 
     const handleDelete = async (itemId) => {
         await deleteCartItem(itemId);
+        notifySuccess("Producto eliminado del carrito", "Carrito Actualizado");
         loadCart();
     };
 
@@ -35,6 +38,7 @@ const Cart = () => {
             loadCart();
         } catch (error) {
             console.error(error);
+            notifyError("No se pudo actualizar la cantidad", "Error");
         }
     };
 
@@ -46,12 +50,13 @@ const Cart = () => {
                     items: [],
                     total: 0
                 });
-                alert("¡Compra procesada con éxito!");
+                notifySuccess("¡Tu orden ha sido procesada con éxito!", "¡Compra Exitosa!");
             }
         } catch (error) {
-            alert(
+            notifyError(
                 error.response?.data?.message ||
-                "Error al comprar"
+                "Error al procesar la compra",
+                "Fallo al Comprar"
             );
             loadCart(); 
         }
