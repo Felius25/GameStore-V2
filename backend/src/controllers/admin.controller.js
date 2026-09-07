@@ -122,6 +122,27 @@ class AdminController {
             });
         }
     }
+
+    async updateUserRole(req, res) {
+        try {
+            const { id } = req.params;
+            const { role } = req.body;
+
+            if (!role) {
+                return res.status(400).json({
+                    message: "El rol es requerido"
+                });
+            }
+
+            const result = await adminService.updateUserRole(id, role, req.user.id);
+            res.json(result);
+        } catch (error) {
+            console.error(error);
+            res.status(400).json({
+                message: error.message || "Error al actualizar rol de usuario"
+            });
+        }
+    }
 };
 
 module.exports =

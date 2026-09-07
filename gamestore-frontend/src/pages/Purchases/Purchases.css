@@ -1,45 +1,177 @@
+/* ==========================================================================
+   PURCHASES PAGE STYLING - MODERN GAMER THEME
+   ========================================================================== */
+
 .purchases-page-container {
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  gap: 28px;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 16px;
+  animation: fadeIn 0.35s ease-out;
+}
+
+/* --------------------------------------------------------------------------
+   PAGE HEADER
+   -------------------------------------------------------------------------- */
+.purchases-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.purchases-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.title-with-icon {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.purchases-header-icon {
+  font-size: 1.8rem;
+  color: var(--primary);
+  filter: drop-shadow(0 0 10px var(--primary-glow));
 }
 
 .purchases-title {
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 16px;
-  margin-bottom: 0;
+  margin: 0;
+  font-size: 2.1rem;
+  font-family: var(--font-accent);
+  letter-spacing: -0.02em;
 }
 
-.no-purchases {
-  text-align: center;
-  padding: 60px 40px;
+.purchases-subtitle {
   color: var(--text-muted);
+  font-size: 0.92rem;
+  margin: 0;
+  max-width: 600px;
+}
+
+.header-new-order-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  background: rgba(124, 58, 237, 0.12);
+  border: 1px solid rgba(124, 58, 237, 0.35);
+  color: #c4b5fd;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--transition-fast);
+}
+
+.header-new-order-btn:hover {
+  background: var(--primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px var(--primary-glow);
+}
+
+/* --------------------------------------------------------------------------
+   STATS CARDS SUMMARY
+   -------------------------------------------------------------------------- */
+.purchases-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+@media (max-width: 800px) {
+  .purchases-stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+}
+
+.stat-icon-wrapper {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  flex-shrink: 0;
+}
+
+.stat-icon-wrapper.purple {
+  background: rgba(124, 58, 237, 0.18);
+  color: #a78bfa;
+  border: 1px solid rgba(124, 58, 237, 0.3);
+}
+
+.stat-icon-wrapper.cyan {
+  background: rgba(6, 182, 212, 0.18);
+  color: #22d3ee;
+  border: 1px solid rgba(6, 182, 212, 0.3);
+}
+
+.stat-icon-wrapper.green {
+  background: rgba(34, 197, 94, 0.18);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.stat-content {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 20px;
+  gap: 2px;
 }
 
-.cta-link {
-  background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-hover) 100%);
-  color: white;
-  padding: 10px 20px;
-  border-radius: var(--radius-md);
+.stat-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   font-weight: 600;
-  box-shadow: 0 4px 12px var(--secondary-glow);
 }
 
-.cta-link:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(6, 182, 212, 0.6);
-  color: white;
+.stat-value {
+  font-family: var(--font-accent);
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--text-main);
 }
 
-/* Purchases Grid */
+.stat-value.highlight {
+  color: var(--secondary);
+  text-shadow: 0 0 10px var(--secondary-glow);
+}
+
+/* --------------------------------------------------------------------------
+   PURCHASES GRID & CARDS
+   -------------------------------------------------------------------------- */
 .purchases-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: 24px;
+}
+
+@media (max-width: 480px) {
+  .purchases-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .purchase-card {
@@ -47,70 +179,388 @@
   flex-direction: column;
   gap: 16px;
   padding: 20px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
 }
 
+.purchase-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(124, 58, 237, 0.4);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), 0 0 20px rgba(124, 58, 237, 0.15);
+}
+
+/* Header de la tarjeta */
 .purchase-card-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   padding-bottom: 12px;
 }
 
-.purchase-card-header h3 {
-  font-size: 1.15rem;
-  margin-bottom: 0;
-  font-family: var(--font-base);
+.order-id-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.purchase-date {
-  font-size: 0.85rem;
+.order-tag {
+  font-size: 0.68rem;
   color: var(--text-muted);
-  font-weight: 500;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
-.purchase-card-body {
+.order-number {
+  margin: 0;
+  font-size: 1.15rem;
+  font-family: var(--font-accent);
+  color: var(--text-main);
+  letter-spacing: 0.02em;
+}
+
+.order-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.order-status-pill.approved {
+  background: rgba(34, 197, 94, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+}
+
+.status-icon {
+  font-size: 0.72rem;
+}
+
+/* --------------------------------------------------------------------------
+   PORTADAS Y RESUMEN DE JUEGOS
+   -------------------------------------------------------------------------- */
+.purchase-card-preview {
+  display: flex;
+  align-items: center;
+  gap: 16px;
   padding: 4px 0;
 }
 
-.purchase-info-row {
+.covers-row {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.purchase-cover-thumb {
+  width: 58px;
+  height: 76px;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 2px solid #1e293b;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  margin-right: -24px;
+  background: #0f172a;
+  transition: transform 0.2s ease;
+  flex-shrink: 0;
+}
+
+.purchase-cover-thumb:last-child {
+  margin-right: 0;
+}
+
+.purchase-card:hover .purchase-cover-thumb {
+  transform: translateY(-2px);
+}
+
+.purchase-cover-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.more-covers-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #334155;
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #1e293b;
+  margin-left: -10px;
+  z-index: 4;
+}
+
+.placeholder-cover-thumb {
+  width: 58px;
+  height: 76px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.placeholder-thumb-icon {
+  font-size: 1.6rem;
+  opacity: 0.7;
+}
+
+.purchase-meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.games-title-summary {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text-main);
+  margin: 0;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.purchase-sub-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+
+.items-count-text {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+.meta-dot {
+  opacity: 0.5;
+}
+
+.purchase-date-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cal-icon {
+  font-size: 0.72rem;
+}
+
+/* --------------------------------------------------------------------------
+   CUERPO Y PRECIO
+   -------------------------------------------------------------------------- */
+.purchase-card-body {
+  background: rgba(15, 23, 42, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+}
+
+.purchase-price-box {
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
-.info-label {
+.price-label {
+  font-size: 0.78rem;
   color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.info-value {
-  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
 }
 
 .total-price {
-  color: var(--secondary);
   font-family: var(--font-accent);
+  font-weight: 800;
   font-size: 1.25rem;
-  text-shadow: 0 0 6px var(--secondary-glow);
+  color: var(--secondary);
+  text-shadow: 0 0 10px var(--secondary-glow);
 }
 
+/* --------------------------------------------------------------------------
+   FOOTER CON ACCIONES (VER DETALLE & PDF)
+   -------------------------------------------------------------------------- */
 .purchase-card-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.03);
-  padding-top: 14px;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 4px;
 }
 
-.details-link {
+.details-btn-action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  text-decoration: none;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  transition: var(--transition-fast);
 }
 
-.details-link:hover {
-  color: var(--text-main);
-  text-shadow: 0 0 8px var(--primary-glow);
+.details-btn-action:hover {
+  background: rgba(124, 58, 237, 0.15);
+  border-color: var(--primary);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.invoice-download-btn {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.15) 0%, rgba(185, 28, 28, 0.25) 100%) !important;
+  border: 1px solid rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+  box-shadow: none !important;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.invoice-download-btn:hover:not([disabled]) {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.pdf-icon {
+  font-size: 0.95rem;
+}
+
+.mini-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+
+/* --------------------------------------------------------------------------
+   EMPTY PURCHASES STATE
+   -------------------------------------------------------------------------- */
+.no-purchases {
+  text-align: center;
+  padding: 65px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  max-width: 580px;
+  margin: 30px auto;
+  border-radius: var(--radius-lg);
+}
+
+.no-purchases-icon-box {
+  width: 85px;
+  height: 85px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.25) 0%, rgba(15, 23, 42, 0.6) 70%);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px var(--primary-glow);
+}
+
+.empty-box-icon {
+  font-size: 2.3rem;
+  color: #a78bfa;
+}
+
+.no-purchases h2 {
+  font-size: 1.55rem;
+  margin: 0;
+  font-family: var(--font-accent);
+}
+
+.empty-text {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+  max-width: 440px;
+}
+
+.cta-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 26px;
+  background: linear-gradient(135deg, var(--primary) 0%, #6d28d9 100%);
+  color: white;
+  text-decoration: none;
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  box-shadow: 0 4px 16px var(--primary-glow);
+  transition: var(--transition-normal);
+  margin-top: 8px;
+}
+
+.cta-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(139, 92, 246, 0.6);
+  color: white;
+}
+
+/* --------------------------------------------------------------------------
+   LOADING STATE
+   -------------------------------------------------------------------------- */
+.purchases-loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+  gap: 16px;
+  color: var(--text-muted);
+}
+
+.purchases-spinner {
+  width: 46px;
+  height: 46px;
+  border: 3px solid rgba(124, 58, 237, 0.15);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
 }

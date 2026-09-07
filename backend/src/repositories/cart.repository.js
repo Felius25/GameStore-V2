@@ -98,6 +98,7 @@ const getCartItems = async (
          SELECT
             ci.id,
             ci.game_platform_id,
+            g.id AS gameId,
 
             g.title,
 

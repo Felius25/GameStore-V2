@@ -1,11 +1,22 @@
 import { useEffect, useState } from "react";
-import { getStats, getRecentPurchases, getTopGames, getAllUsers, searchUser } from "../../api/admin.api";
-
+import { 
+    getStats, 
+    getRecentPurchases, 
+    getTopGames, 
+    getAllUsers, 
+    searchUser,
+    updateUserRole 
+} from "../../api/admin.api";
+import { useAlert } from "../../context/AlertContext";
+import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
+import { FaSearch, FaUserShield, FaUser, FaCrown, FaUsers } from "react-icons/fa";
 
 import "./AdminDashboard.css";
 
 const AdminDashboard = () => {
+    const { success: notifySuccess, error: notifyError } = useAlert();
+    const { user: currentUser } = useAuth();
 
     const [stats, setStats] = useState({
         users: 0,
@@ -14,93 +25,101 @@ const AdminDashboard = () => {
         revenue: 0
     });
 
-    const [recentPurchases, setRecentPurchases] =
-useState([]);
-
+    const [recentPurchases, setRecentPurchases] = useState([]);
     const [topGames, setTopGames] = useState([]);
-
     const [allUsers, setAllUsers] = useState([]);
-
     const [email, setEmail] = useState("");
+    const [updatingUserId, setUpdatingUserId] = useState(null);
 
-    const handleSearch = 
-            async () => {
+    const handleSearch = async () => {
+        try {
+            if (email.trim() === "") {
+                const data = await getAllUsers();
+                setAllUsers(data || []);
+            } else {
+                const data = await searchUser(email.trim());
+                setAllUsers(data || []);
+            }
+        } catch (error) {
+            console.error("Error buscando usuarios:", error);
+        }
+    };
 
-                try {
+    const handleRoleChange = async (targetUser, newRole) => {
+        if (targetUser.role === newRole) return;
 
-                    if (email.trim() === "") {
+        if (currentUser && Number(currentUser.id) === Number(targetUser.id)) {
+            notifyError("Por seguridad no puedes cambiar tu propio rol de administrador.", "Acción restringida");
+            return;
+        }
 
-                        const data = await searchUser();
-                        setAllUsers(data);
-                    } else {
+        const prevRole = targetUser.role;
+        setUpdatingUserId(targetUser.id);
 
-                        const data = await searchUser(email);
-                        setAllUsers(data);
-                    }
+        // Actualización optimista en la interfaz
+        setAllUsers(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: newRole } : u));
 
-                } catch (error) {
-
-                    console.error(
-                        error
-                    );
-                }
-            };
+        try {
+            await updateUserRole(targetUser.id, newRole);
+            notifySuccess(`El rol de "${targetUser.username}" ahora es ${newRole}.`, "Rol Actualizado");
+        } catch (error) {
+            console.error(error);
+            // Revertir si hubo error
+            setAllUsers(prev => prev.map(u => u.id === targetUser.id ? { ...u, role: prevRole } : u));
+            notifyError(
+                error.response?.data?.message || "No se pudo actualizar el rol del usuario",
+                "Error al Modificar Rol"
+            );
+        } finally {
+            setUpdatingUserId(null);
+        }
+    };
 
     useEffect(() => {
-
-        const loadStats = async () => {
-
+        const loadDashboardData = async () => {
             try {
+                const [statsData, purchasesData, topGamesData, usersData] = await Promise.all([
+                    getStats(),
+                    getRecentPurchases(),
+                    getTopGames(),
+                    getAllUsers()
+                ]);
 
-                const data =
-                await getStats();
-
-                setStats(data);
-
+                if (statsData) setStats(statsData);
+                if (purchasesData) setRecentPurchases(purchasesData);
+                if (topGamesData) setTopGames(topGamesData);
+                if (usersData) setAllUsers(usersData);
             } catch (error) {
-
-                console.error(error);
-
+                console.error("Error al cargar datos del dashboard:", error);
             }
-
-            const purchases =
-            await getRecentPurchases();
-
-            setRecentPurchases(
-                purchases
-            );
-
-            const topGames = await getTopGames();
-
-            setTopGames( topGames );
-
-            const allUsers = await getAllUsers();
-
-            setAllUsers( allUsers );
         };
 
-        loadStats();
-
+        loadDashboardData();
     }, []);
 
     useEffect(() => {
-        if (email.trim() !== "") {
-            handleSearch();
+        const timer = setTimeout(() => {
+            if (email.trim() !== "") {
+                handleSearch();
+            } else {
+                const resetList = async () => {
+                    const users = await getAllUsers();
+                    setAllUsers(users || []);
+                };
+                resetList();
+            }
+        }, 300);
 
-        } else {
-
-            const resetList = async () => {
-                const users = await getAllUsers();
-                setAllUsers(users);
-            };
-            resetList();
-        };
-    }, [email])
+        return () => clearTimeout(timer);
+    }, [email]);
 
     return (
         <div className="admin-dashboard-container">
             <div className="dashboard-header">
-                <h1 className="dashboard-title">Dashboard Analítico</h1>
+                <div>
+                    <h1 className="dashboard-title">Dashboard Analítico</h1>
+                    <p className="dashboard-subtitle">Control de ventas, catálogo y gestión de roles de usuarios.</p>
+                </div>
                 <button className="secondary-btn back-panel-btn" onClick={() => window.history.back()}>
                     Volver al Panel
                 </button>
@@ -141,41 +160,104 @@ useState([]);
                 </div>
             </div>
 
-            <div className="recent-purchases-section glass-panel">
-                <h2>Usuarios</h2>
+            {/* Gestión de Usuarios Registrados y Roles */}
+            <div className="recent-purchases-section glass-panel users-management-card">
+                <div className="users-section-topbar">
+                    <div className="users-title-block">
+                        <div className="title-with-badge">
+                            <FaUsers className="section-icon-users" />
+                            <h2>Usuarios Registrados</h2>
+                            <span className="count-pill">{allUsers.length}</span>
+                        </div>
+                        <p className="users-hint">Administra y modifica los permisos de acceso (CLIENT / ADMIN) en tiempo real.</p>
+                    </div>
+
+                    <div className="user-search-wrapper">
+                        <FaSearch className="search-icon-svg" />
+                        <input 
+                            type="text"
+                            value={email}
+                            placeholder="Buscar usuario por correo..." 
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="user-search-input"
+                        />
+                        {email && (
+                            <button 
+                                type="button" 
+                                className="clear-search-btn"
+                                onClick={() => setEmail("")}
+                                title="Limpiar filtro"
+                            >
+                                ×
+                            </button>
+                        )}
+                    </div>
+                </div>
 
                 <div className="table-responsive">
-                    <input 
-                        value={email}
-                        placeholder="Buscar Correo" 
-                        onChange={(e) => setEmail(e.target.value)}
-                        className="input-text-area"
-                    />
-
-                    <button onClick={handleSearch}>
-                        Buscar
-                    </button>
-
-                    <table className="dashboard-table">
+                    <table className="dashboard-table users-table">
                         <thead>
                             <tr>
                                 <th>Usuario</th>
-                                <th className="text-right">email</th>
-                                <th className="text-right">role</th>
-                                <th className="text-right">creado</th>
+                                <th>Correo Electrónico</th>
+                                <th>Rol en Plataforma</th>
+                                <th className="text-right">Fecha Registro</th>
                             </tr>
                         </thead>
                         <tbody>
-                            {allUsers.map(user => (
-                                <tr key={user.id}>
-                                    <td className="username-cell">{user.username}</td>
-                                    <td className="text-right username-cell">{user.email}</td>
-                                    <td className="text-right username-cell">{user.role}</td>
-                                    <td className="text-right purchase-date-cell">
-                                        {new Date(user.created_at).toLocaleDateString()}
+                            {allUsers.length === 0 ? (
+                                <tr>
+                                    <td colSpan="4" className="empty-table-cell">
+                                        No se encontraron usuarios que coincidan con la búsqueda.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                allUsers.map(user => {
+                                    const isSelf = currentUser && Number(currentUser.id) === Number(user.id);
+                                    const isUpdating = updatingUserId === user.id;
+
+                                    return (
+                                        <tr key={user.id} className={isSelf ? "current-user-row" : ""}>
+                                            <td className="username-cell">
+                                                <div className="user-profile-cell">
+                                                    <div className={`user-avatar ${user.role.toLowerCase()}`}>
+                                                        {user.role === "ADMIN" ? <FaCrown /> : <FaUser />}
+                                                    </div>
+                                                    <span className="user-name-text">{user.username}</span>
+                                                    {isSelf && <span className="self-tag">(Tú)</span>}
+                                                </div>
+                                            </td>
+
+                                            <td className="user-email-cell">{user.email}</td>
+
+                                            <td className="role-management-cell">
+                                                <div className="role-selector-box">
+                                                    <select
+                                                        className={`role-select ${user.role.toLowerCase()}`}
+                                                        value={user.role}
+                                                        onChange={(e) => handleRoleChange(user, e.target.value)}
+                                                        disabled={isUpdating || isSelf}
+                                                        title={isSelf ? "No puedes cambiar tu propio rol" : "Modificar rol de usuario"}
+                                                    >
+                                                        <option value="CLIENT">CLIENT</option>
+                                                        <option value="ADMIN">ADMIN</option>
+                                                    </select>
+
+                                                    {isUpdating && <span className="role-spinner"></span>}
+                                                </div>
+                                            </td>
+
+                                            <td className="text-right purchase-date-cell">
+                                                {new Date(user.created_at).toLocaleDateString("es-CO", {
+                                                    day: "2-digit",
+                                                    month: "short",
+                                                    year: "numeric"
+                                                })}
+                                            </td>
+                                        </tr>
+                                    );
+                                })
+                            )}
                         </tbody>
                     </table>
                 </div>
@@ -202,7 +284,7 @@ useState([]);
                                     <td className="text-right username-cell">{purchase.email}</td>
                                     <td className="text-right purchase-total">{formatCurrency(purchase.total)}</td>
                                     <td className="text-right purchase-date-cell">
-                                        {new Date(purchase.purchase_date).toLocaleDateString()}
+                                        {new Date(purchase.purchase_date).toLocaleDateString("es-CO")}
                                     </td>
                                 </tr>
                             ))}
@@ -211,8 +293,9 @@ useState([]);
                 </div>
             </div>
 
+            {/* Top Games Section */}
             <div className="recent-purchases-section glass-panel">
-                <h2>Top Games</h2>
+                <h2>Top Juegos Más Vendidos</h2>
                 
                 <div className="table-responsive">
                     <table className="dashboard-table">
@@ -240,7 +323,7 @@ useState([]);
                                         </div>
                                     </td>
                                     <td className="text-right username-cell">{game.platform_name}</td>
-                                    <td className="text-right username-cell">{game.totalSold}</td>
+                                    <td className="text-right username-cell">{game.totalSold} unid.</td>
                                     <td className="text-right purchase-total">{formatCurrency(game.price)}</td>
                                 </tr>
                             ))}

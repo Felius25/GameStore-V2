@@ -62,12 +62,29 @@ async (userId) => {
     await pool.query(
         `
         SELECT
-            id,
-            total,
-            purchase_date
-        FROM purchases
-        WHERE user_id = ?
-        ORDER BY purchase_date DESC
+            p.id,
+            p.total,
+            p.purchase_date,
+            COUNT(pi.id) AS items_count,
+            COALESCE(SUM(pi.quantity), 0) AS total_items,
+            (
+                SELECT GROUP_CONCAT(DISTINCT g.title SEPARATOR ', ')
+                FROM purchase_items pi2
+                INNER JOIN game_platforms gp2 ON gp2.id = pi2.game_platform_id
+                INNER JOIN games g ON g.id = gp2.game_id
+                WHERE pi2.purchase_id = p.id
+            ) AS games_summary,
+            (
+                SELECT GROUP_CONCAT(DISTINCT gp3.cover_image_url SEPARATOR ',,,')
+                FROM purchase_items pi3
+                INNER JOIN game_platforms gp3 ON gp3.id = pi3.game_platform_id
+                WHERE pi3.purchase_id = p.id
+            ) AS covers_preview
+        FROM purchases p
+        LEFT JOIN purchase_items pi ON pi.purchase_id = p.id
+        WHERE p.user_id = ?
+        GROUP BY p.id, p.total, p.purchase_date
+        ORDER BY p.purchase_date DESC
         `,
         [userId]
     );
@@ -86,11 +103,15 @@ async (
         `
        SELECT
             pi.id,
+            g.id AS gameId,
             g.title,
+            gp.cover_image_url AS coverImage,
             pform.name AS platform,
             pi.quantity,
             pi.unit_price,
-            pi.subtotal
+            pi.subtotal,
+            p.purchase_date,
+            p.total AS orderTotal
 
         FROM purchase_items pi
 

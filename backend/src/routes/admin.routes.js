@@ -51,7 +51,14 @@ router.get("/all-users/email",
     authenticate,
     requireRole("ADMIN"),
     adminController.searchUser
-)
+);
+
+router.put(
+    "/all-users/:id/role",
+    authenticate,
+    requireRole("ADMIN"),
+    adminController.updateUserRole
+);
 
 module.exports =
 router;

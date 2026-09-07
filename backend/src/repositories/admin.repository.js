@@ -105,7 +105,7 @@ class AdminRepository {
                 created_at
             FROM users
             ORDER BY created_at DESC
-            LIMIT 5
+            LIMIT 50
             `);
 
         return rows;
@@ -122,11 +122,26 @@ class AdminRepository {
                 created_at
             FROM users
             WHERE email LIKE ?
+            ORDER BY created_at DESC
+            LIMIT 50
             `,
             [`%${search}%`]
         );
 
         return rows;
+    }
+
+    async updateUserRole(userId, role) {
+
+        const [result] = await pool.query(`
+            UPDATE users
+            SET role = ?
+            WHERE id = ?
+            `,
+            [role, userId]
+        );
+
+        return result.affectedRows > 0;
     }
     
     async searchGame(search) {

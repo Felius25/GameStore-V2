@@ -35,6 +35,30 @@ class AdminService {
         return await
         adminRepository.searchUser(email);
     }
+
+    async updateUserRole(userId, role, currentAdminId) {
+        const validRoles = ["CLIENT", "ADMIN"];
+        const normalizedRole = role ? role.toUpperCase().trim() : "";
+
+        if (!validRoles.includes(normalizedRole)) {
+            throw new Error("Rol inválido. Debe ser CLIENT o ADMIN");
+        }
+
+        if (Number(userId) === Number(currentAdminId) && normalizedRole !== "ADMIN") {
+            throw new Error("No puedes removerte tu propio rol de administrador");
+        }
+
+        const success = await adminRepository.updateUserRole(userId, normalizedRole);
+        if (!success) {
+            throw new Error("Usuario no encontrado");
+        }
+
+        return {
+            message: "Rol actualizado exitosamente",
+            userId: Number(userId),
+            role: normalizedRole
+        };
+    }
 }
 
 module.exports =

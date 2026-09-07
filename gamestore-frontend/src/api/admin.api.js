@@ -53,4 +53,13 @@ async (email) => {
     );
 
     return response.data;
-}
+};
+
+export const updateUserRole = async (userId, role) => {
+    const response = await api.put(
+        `/admin/all-users/${userId}/role`,
+        { role }
+    );
+
+    return response.data;
+};
