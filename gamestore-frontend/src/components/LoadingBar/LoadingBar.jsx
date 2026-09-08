@@ -67,8 +67,18 @@ const LoadingBar = ({
         </div>
 
         <div className="gamer-slider-cards-placeholder">
-          {Array.from({ length: cardsCount || 4 }).map((_, idx) => (
-            <div key={idx} className="gamer-card-placeholder" />
+          {Array.from({ length: cardsCount || 6 }).map((_, idx) => (
+            <div key={idx} className="gamer-card-placeholder">
+              <div className="gamer-card-placeholder-img" />
+              <div className="gamer-card-placeholder-body">
+                <div className="gamer-card-placeholder-line title" />
+                <div className="gamer-card-placeholder-line subtitle" />
+                <div className="gamer-card-placeholder-footer">
+                  <div className="gamer-card-placeholder-chip price" />
+                  <div className="gamer-card-placeholder-chip stock" />
+                </div>
+              </div>
+            </div>
           ))}
         </div>
       </div>

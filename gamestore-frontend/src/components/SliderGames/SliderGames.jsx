@@ -3,15 +3,37 @@ import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
-import { getPopularGames } from "../../api/game.api";
 import LoadingBar from "../LoadingBar/LoadingBar";
 import "./SliderGames.css";
 
 const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando juegos" }) => {
   const sliderRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  const checkScrollability = () => {
+    if (sliderRef.current) {
+      const { scrollLeft, scrollWidth, clientWidth } = sliderRef.current;
+      setCanScrollLeft(scrollLeft > 10);
+      setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
+    }
+  };
+
+  useEffect(() => {
+    checkScrollability();
+    const track = sliderRef.current;
+    if (track) {
+      track.addEventListener("scroll", checkScrollability, { passive: true });
+      window.addEventListener("resize", checkScrollability);
+      return () => {
+        track.removeEventListener("scroll", checkScrollability);
+        window.removeEventListener("resize", checkScrollability);
+      };
+    }
+  }, [games, loading]);
 
   if (loading) {
-    return <LoadingBar variant="slider" message={loadingMessage} cardsCount={5} />;
+    return <LoadingBar variant="slider" message={loadingMessage} cardsCount={6} />;
   }
 
   if (!games || games.length === 0) {
@@ -22,23 +44,16 @@ const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando j
     );
   }
 
-  const scrollLeft = () => {
+  const scroll = (direction) => {
     if (sliderRef.current) {
       const card = sliderRef.current.querySelector(".slider-game-card-wrapper");
-      const cardWidth = card ? card.offsetWidth + 20 : 300; // card width + gap
+      const gap = 20;
+      const cardWidth = card ? card.offsetWidth + gap : 280;
+      const visibleCards = Math.round(sliderRef.current.clientWidth / cardWidth);
+      const cardsToScroll = visibleCards >= 4 ? 2 : 1;
+      
       sliderRef.current.scrollBy({
-        left: -cardWidth,
-        behavior: "smooth",
-      });
-    }
-  };
-
-  const scrollRight = () => {
-    if (sliderRef.current) {
-      const card = sliderRef.current.querySelector(".slider-game-card-wrapper");
-      const cardWidth = card ? card.offsetWidth + 20 : 300; // card width + gap
-      sliderRef.current.scrollBy({
-        left: cardWidth,
+        left: direction * (cardWidth * cardsToScroll),
         behavior: "smooth",
       });
     }
@@ -47,11 +62,12 @@ const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando j
   return (
     <div className="slider-games-container">
       <button 
-        className="slider-nav-btn prev" 
-        onClick={scrollLeft} 
+        className={`slider-nav-btn prev ${!canScrollLeft ? "is-disabled" : ""}`} 
+        onClick={() => scroll(-1)} 
+        disabled={!canScrollLeft}
         aria-label="Juego anterior"
       >
-        <FaChevronLeft size={40}/>
+        <FaChevronLeft />
       </button>
 
       <div className="slider-games-track" ref={sliderRef}>
@@ -101,8 +117,9 @@ const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando j
       </div>
 
       <button 
-        className="slider-nav-btn next" 
-        onClick={scrollRight} 
+        className={`slider-nav-btn next ${!canScrollRight ? "is-disabled" : ""}`} 
+        onClick={() => scroll(1)} 
+        disabled={!canScrollRight}
         aria-label="Juego siguiente"
       >
         <FaChevronRight />

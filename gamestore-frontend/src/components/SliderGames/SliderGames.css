@@ -1,9 +1,9 @@
 .slider-games-container {
   position: relative;
   width: 100%;
-  max-width: 1200px;
+  max-width: 100%;
   margin: 0 auto;
-  padding: 0 45px;
+  padding: 0 52px;
   box-sizing: border-box;
 }
 
@@ -15,30 +15,55 @@
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   scrollbar-width: none; /* Firefox */
-  padding: 1.5rem 0;
+  padding: 1.25rem 0;
+  box-sizing: border-box;
 }
 
 .slider-games-track::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Opera */
 }
 
-/* Individual card wrapper */
+/* Individual card wrapper - Responsive multi-breakpoint sizing */
 .slider-game-card-wrapper {
-  flex: 0 0 100%;
+  flex: 0 0 82%;
   scroll-snap-align: start;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
-/* Responsive sizes */
-@media (min-width: 640px) {
+/* Móviles grandes / Phablets */
+@media (min-width: 520px) {
   .slider-game-card-wrapper {
     flex: 0 0 calc((100% - 20px) / 2);
   }
 }
 
-@media (min-width: 1024px) {
+/* Tablets / Portátiles pequeños (3 tarjetas) */
+@media (min-width: 768px) {
   .slider-game-card-wrapper {
-    flex: 0 0 calc((100% - 40px) / 3);
+    flex: 0 0 calc((100% - (20px * 2)) / 3);
+  }
+}
+
+/* Escritorio estándar 1080p (4 tarjetas) */
+@media (min-width: 1100px) {
+  .slider-game-card-wrapper {
+    flex: 0 0 calc((100% - (20px * 3)) / 4);
+  }
+}
+
+/* Monitores amplios 1440p / Pantallas grandes (5 tarjetas) */
+@media (min-width: 1440px) {
+  .slider-game-card-wrapper {
+    flex: 0 0 calc((100% - (20px * 4)) / 5);
+  }
+}
+
+/* Pantallas ultrawide / 2K+ / 4K (6 tarjetas) */
+@media (min-width: 1760px) {
+  .slider-game-card-wrapper {
+    flex: 0 0 calc((100% - (20px * 5)) / 6);
   }
 }
 
@@ -47,20 +72,22 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 330px;
   text-decoration: none;
-  background: rgba(30, 30, 30, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(30, 41, 59, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
   overflow: hidden;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .slider-game-card:hover {
   transform: translateY(-8px);
-  border-color: rgba(120, 226, 129, 0.45);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(120, 226, 129, 0.15);
-  background: rgba(35, 35, 35, 0.8);
+  border-color: rgba(120, 226, 129, 0.5);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.6), 0 0 20px rgba(120, 226, 129, 0.2);
+  background: rgba(30, 41, 59, 0.85);
 }
 
 /* Card Image Container */
@@ -69,17 +96,18 @@
   width: 100%;
   height: 200px;
   overflow: hidden;
+  background: rgba(15, 23, 42, 0.6);
 }
 
 .slider-game-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .slider-game-card:hover .slider-game-image {
-  transform: scale(1.06);
+  transform: scale(1.08);
 }
 
 /* Genre Tag */
@@ -97,6 +125,10 @@
   border: 1px solid rgba(120, 226, 129, 0.25);
   backdrop-filter: blur(4px);
   text-transform: uppercase;
+  max-width: 70%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* Out of stock overlay/badge */
@@ -190,44 +222,51 @@
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  width: 50px;
-  height: 50px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
-  background: rgba(20, 20, 20, 0.85);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   color: #eee;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 10;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
 }
 
 .slider-nav-btn:hover {
   background: #78e281;
   color: #0a0a0a;
   border-color: #78e281;
-  box-shadow: 0 0 20px rgba(120, 226, 129, 0.45);
+  box-shadow: 0 0 20px rgba(120, 226, 129, 0.5);
   transform: translateY(-50%) scale(1.08);
 }
 
 .slider-nav-btn:active {
-  transform: translateY(-50%) scale(0.96);
+  transform: translateY(-50%) scale(0.95);
 }
 
 .slider-nav-btn.prev {
-  left: -30px;
+  left: 6px;
 }
 
 .slider-nav-btn.next {
-  right: -30px;
+  right: 6px;
 }
 
-.slider-nav-btn svg{
-  width: 24px;  /* El tamaño real que quieres para tu icono */
-  height: 24px;
+.slider-nav-btn.is-disabled {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.slider-nav-btn svg {
+  width: 20px;
+  height: 20px;
 }
 
 .slider-no-games {
@@ -246,7 +285,7 @@
     padding: 0 15px;
   }
   .slider-nav-btn {
-    display: none; /* Let users swipe natively on mobile */
+    display: none; /* Swipe nativo en móviles */
   }
   .slider-games-track {
     padding: 0.75rem 0;

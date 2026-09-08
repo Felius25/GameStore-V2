@@ -99,13 +99,14 @@
   display: inline-block;
   color: #f8fafc;
   font-family: var(--font-accent, inherit);
+  padding-left: 52px;
 }
 
 .section-title::after {
   content: '';
   position: absolute;
   bottom: -8px;
-  left: 0;
+  left: 52px;
   width: 60px;
   height: 3px;
   background: linear-gradient(90deg, var(--secondary, #06b6d4) 0%, var(--primary, #7c3aed) 100%);
@@ -456,6 +457,14 @@
 @media (max-width: 640px) {
   .home-container {
     gap: 40px;
+  }
+
+  .section-title {
+    padding-left: 15px;
+  }
+
+  .section-title::after {
+    left: 15px;
   }
 
   .platforms-strip {
