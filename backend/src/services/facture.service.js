@@ -121,20 +121,27 @@ const generateInvoice = async (purchase) => {
     // ==========================================
     // 1. ENCABEZADO Y MARCA
     // ==========================================
-    drawGameStoreLogo(doc, 40, 32);
-
-    // Datos de la tienda
-    doc.font("Helvetica-Bold")
-       .fontSize(22)
-       .fillColor(colors.textMain)
-       .text("GAME STORE", 94, 32);
-
-    doc.font("Helvetica")
-       .fontSize(8.5)
-       .fillColor(colors.textMuted)
-       .text("Tu tienda de videojuegos y contenido digital", 94, 56)
-       .text("NIT: 901.834.120-7 • soporte@gamestore.com", 94, 68)
-       .text("Bogotá, Colombia • https://gamestore.com", 94, 79);
+    const logoPath = path.join(__dirname, "../assets/Logo.png");
+    if (fs.existsSync(logoPath)) {
+        doc.image(logoPath, 40, 24, { width: 180 });
+        doc.font("Helvetica")
+           .fontSize(8)
+           .fillColor(colors.textMuted)
+           .text("NIT: 901.834.120-7 • soporte@gamestore.com", 40, 70)
+           .text("Bogotá, Colombia • https://gamestore-v2.vercel.app/", 40, 82);
+    } else {
+        drawGameStoreLogo(doc, 40, 32);
+        doc.font("Helvetica-Bold")
+           .fontSize(22)
+           .fillColor(colors.textMain)
+           .text("GAME STORE", 94, 32);
+        doc.font("Helvetica")
+           .fontSize(8.5)
+           .fillColor(colors.textMuted)
+           .text("Tu tienda de videojuegos y contenido digital", 94, 56)
+           .text("NIT: 901.834.120-7 • soporte@gamestore.com", 94, 68)
+           .text("Bogotá, Colombia • https://gamestore.com", 94, 79);
+    }
 
     // Información de la factura (lado derecho)
     const formattedInvoiceNo = `#FAC-${String(purchase.id).padStart(6, "0")}`;
@@ -430,6 +437,15 @@ const generateInvoice = async (purchase) => {
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
         doc.switchToPage(i);
+
+        // Marca de agua sutil en el centro de la página
+        const watermarkPath = path.join(__dirname, "../assets/Favicon.png");
+        if (fs.existsSync(watermarkPath)) {
+            doc.save();
+            doc.opacity(0.035);
+            doc.image(watermarkPath, 172.64, 275, { width: 250 });
+            doc.restore();
+        }
 
         // Barra superior decorativa
         doc.rect(0, 0, 595.28, 6).fill(colors.primary);

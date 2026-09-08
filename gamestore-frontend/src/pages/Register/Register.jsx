@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../../api/auth.api";
 import { useAlert } from "../../context/AlertContext";
 import AlertBanner from "../../components/Alert/AlertBanner";
+import faviconImg from "../../assets/Favicon.png";
 import "./Register.css";
 
 import { FaEye, FaEyeSlash } from 'react-icons/fa'
@@ -70,6 +71,11 @@ const Register = () => {
     return (
         <div className="auth-page-container">
             <div className="auth-card glass-panel">
+                <div className="auth-brand-badge">
+                    <Link to="/" title="Ir al Inicio">
+                        <img src={faviconImg} alt="GameStore" className="auth-brand-icon" />
+                    </Link>
+                </div>
                 <h2 className="auth-title">Crear Cuenta</h2>
                 <p className="auth-subtitle">Regístrate para comprar tus juegos favoritos</p>
                 

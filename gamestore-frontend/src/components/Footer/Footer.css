@@ -192,21 +192,23 @@
 }
 
 .footer-logo {
-  font-size: 1.8rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #ffffff;
-  text-decoration: none;
-  font-family: var(--font-accent, inherit);
   display: inline-block;
+  text-decoration: none;
+  transition: transform 0.25s ease, filter 0.25s ease;
   line-height: 1;
 }
 
-.footer-logo span {
-  background: linear-gradient(135deg, #06b6d4 0%, #7c3aed 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.footer-logo:hover {
+  transform: scale(1.03);
+  filter: drop-shadow(0 0 15px rgba(6, 182, 212, 0.45));
+}
+
+.footer-logo-img {
+  height: 48px;
+  width: auto;
+  max-width: 230px;
+  object-fit: contain;
+  display: block;
 }
 
 .footer-brand-desc {

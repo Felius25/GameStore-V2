@@ -4,6 +4,7 @@ import { loginUser } from "../../api/auth.api";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import AlertBanner from "../../components/Alert/AlertBanner";
+import faviconImg from "../../assets/Favicon.png";
 import "./Login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
@@ -25,16 +26,17 @@ const Login = () => {
     });
 
     const handleChange = (e) => {
-        if (authError) setAuthError("");
         setFormData({
             ...formData,
             [e.target.name]: e.target.value
         });
+        if (authError) {
+            setAuthError("");
+        }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        setAuthError("");
 
         try {
             const result = await loginUser(formData);
@@ -53,6 +55,11 @@ const Login = () => {
     return (
         <div className="auth-page-container">
             <div className="auth-card glass-panel">
+                <div className="auth-brand-badge">
+                    <Link to="/" title="Ir al Inicio">
+                        <img src={faviconImg} alt="GameStore" className="auth-brand-icon" />
+                    </Link>
+                </div>
                 <h2 className="auth-title">Iniciar Sesión</h2>
                 <p className="auth-subtitle">Accede a tu cuenta de GameStore</p>
                 

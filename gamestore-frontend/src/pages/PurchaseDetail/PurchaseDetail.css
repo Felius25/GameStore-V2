@@ -67,6 +67,16 @@
   gap: 8px;
 }
 
+.order-invoice-logo {
+  height: 36px;
+  width: auto;
+  max-width: 190px;
+  object-fit: contain;
+  margin-bottom: 6px;
+  display: block;
+  filter: drop-shadow(0 0 10px rgba(6, 182, 212, 0.35));
+}
+
 .order-badge-row {
   display: flex;
   align-items: center;

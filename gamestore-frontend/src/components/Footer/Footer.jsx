@@ -16,6 +16,7 @@ import {
 } from "react-icons/io5";
 import { SiVisa, SiMastercard, SiPaypal } from "react-icons/si";
 import { useAlert } from "../../context/AlertContext";
+import logoImg from "../../assets/Logo.png";
 import "./Footer.css";
 
 const Footer = () => {
@@ -82,8 +83,8 @@ const Footer = () => {
                 <div className="footer-grid">
                     {/* Column 1: Brand & Trust */}
                     <div className="footer-col footer-col-brand">
-                        <Link to="/" className="footer-logo">
-                            GAME<span>STORE</span>
+                        <Link to="/" className="footer-logo" aria-label="GameStore Inicio">
+                            <img src={logoImg} alt="GameStore" className="footer-logo-img" />
                         </Link>
                         <p className="footer-brand-desc">
                             Tu plataforma definitiva para la adquisición instantánea de licencias digitales de videojuegos para PC y consolas. Códigos 100% verificados y soporte garantizado.

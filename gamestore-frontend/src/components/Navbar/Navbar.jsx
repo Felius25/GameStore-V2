@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import { useState } from "react";
+import logoImg from "../../assets/Logo.png";
 import "./Navbar.css";
 
 const Navbar = () => {
@@ -39,8 +40,8 @@ const Navbar = () => {
     return (
         <nav className="navbar">
             <div className="navbar-container">
-                <Link to="/" className="nav-brand">
-                    GAME<span>STORE</span>
+                <Link to="/" className="nav-brand" aria-label="GameStore Inicio" onClick={closeMenu}>
+                    <img src={logoImg} alt="GameStore" className="nav-logo" />
                 </Link>
 
                 <button 

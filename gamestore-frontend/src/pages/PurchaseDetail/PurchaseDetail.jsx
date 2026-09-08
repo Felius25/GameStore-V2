@@ -12,6 +12,7 @@ import {
     FaGamepad,
     FaReceipt
 } from "react-icons/fa";
+import logoImg from "../../assets/Logo.png";
 import "./PurchaseDetail.css";
 
 const PurchaseDetail = () => {
@@ -112,6 +113,7 @@ const PurchaseDetail = () => {
             {/* Cabecera de la Factura / Orden */}
             <div className="order-main-header glass-panel">
                 <div className="order-header-info">
+                    <img src={logoImg} alt="GameStore" className="order-invoice-logo" />
                     <div className="order-badge-row">
                         <span className="order-main-tag">COMPROBANTE OFICIAL</span>
                         <div className="order-status-badge approved">
