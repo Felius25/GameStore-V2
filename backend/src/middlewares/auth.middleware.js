@@ -14,7 +14,7 @@ const authenticate = (
         if (!authHeader) {
 
             return res.status(401).json({
-                message: "Token requerido"
+                message: "Debes iniciar sesión para acceder a esta funcionalidad"
             });
         }
 
@@ -34,7 +34,7 @@ const authenticate = (
     } catch (error) {
 
         return res.status(401).json({
-            message: "Token inválido"
+            message: "Debes iniciar sesión para acceder a esta funcionalidad"
         });
 
     }

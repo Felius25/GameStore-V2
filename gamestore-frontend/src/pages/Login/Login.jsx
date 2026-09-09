@@ -4,6 +4,7 @@ import { loginUser } from "../../api/auth.api";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import AlertBanner from "../../components/Alert/AlertBanner";
+import ValidationBubble from "../../components/ValidationBubble/ValidationBubble";
 import faviconImg from "../../assets/Favicon.png";
 import "./Login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
@@ -15,6 +16,10 @@ const Login = () => {
 
     const [showPassword, setShowPassword] = useState(false);
     const [authError, setAuthError] = useState("");
+    const [fieldErrors, setFieldErrors] = useState({
+        email: "",
+        password: ""
+    });
 
     const toggleVisibility = () => {
         setShowPassword(!showPassword);
@@ -25,18 +30,54 @@ const Login = () => {
         password: ""
     });
 
+    const validateField = (name, value) => {
+        if (name === "email") {
+            if (!value.trim()) return "Ingresa tu correo electrónico";
+            if (!value.includes("@")) return "Falta el símbolo '@' en el correo electrónico";
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value.trim())) return "Introduce un correo válido (ej. usuario@correo.com)";
+            return "";
+        }
+        if (name === "password") {
+            if (!value) return "Ingresa tu contraseña";
+            return "";
+        }
+        return "";
+    };
+
     const handleChange = (e) => {
-        setFormData({
-            ...formData,
-            [e.target.name]: e.target.value
-        });
+        const { name, value } = e.target;
+        setFormData(prev => ({
+            ...prev,
+            [name]: value
+        }));
         if (authError) {
             setAuthError("");
+        }
+        if (fieldErrors[name]) {
+            const err = validateField(name, value);
+            setFieldErrors(prev => ({
+                ...prev,
+                [name]: err
+            }));
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        const emailErr = validateField("email", formData.email);
+        const passwordErr = validateField("password", formData.password);
+
+        const newErrors = {
+            email: emailErr,
+            password: passwordErr
+        };
+        setFieldErrors(newErrors);
+
+        if (emailErr || passwordErr) {
+            return;
+        }
 
         try {
             const result = await loginUser(formData);
@@ -73,18 +114,19 @@ const Login = () => {
                 <form
                     onSubmit={handleSubmit}
                     className="auth-form"
+                    noValidate
                 >
                     <div className="form-group">
                         <label className="form-label">Correo Electrónico</label>
                         <input
                             type="email"
                             name="email"
+                            className={fieldErrors.email ? "input-invalid" : ""}
                             placeholder="tu@email.com"
-                            onChange={
-                                handleChange
-                            }
-                            required
+                            value={formData.email}
+                            onChange={handleChange}
                         />
+                        <ValidationBubble message={fieldErrors.email} />
                     </div>
 
                     <div className="form-group">
@@ -93,18 +135,19 @@ const Login = () => {
                             <input
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
+                                className={fieldErrors.password ? "input-invalid" : ""}
                                 placeholder="••••••••"
-                                onChange={
-                                    handleChange
-                                }
-                                required
+                                value={formData.password}
+                                onChange={handleChange}
                             />
                             <span
                                 onClick={toggleVisibility}
+                                style={{ cursor: "pointer" }}
                             >
                                 {showPassword ? <FaEyeSlash /> : <FaEye />}
                             </span>
                         </div>
+                        <ValidationBubble message={fieldErrors.password} />
                     </div>
 
                     <button

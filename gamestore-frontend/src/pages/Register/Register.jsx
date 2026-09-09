@@ -3,10 +3,11 @@ import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../../api/auth.api";
 import { useAlert } from "../../context/AlertContext";
 import AlertBanner from "../../components/Alert/AlertBanner";
+import ValidationBubble from "../../components/ValidationBubble/ValidationBubble";
 import faviconImg from "../../assets/Favicon.png";
 import "./Register.css";
 
-import { FaEye, FaEyeSlash } from 'react-icons/fa'
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const Register = () => {
     const navigate = useNavigate();
@@ -14,49 +15,106 @@ const Register = () => {
 
     const [error, setError] = useState("");
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+    const [fieldErrors, setFieldErrors] = useState({
+        username: "",
+        email: "",
+        password: "",
+        confirmPassword: ""
+    });
 
     const toggleVisibility = () => {
         setShowPassword(!showPassword);
     };
 
+    const toggleConfirmVisibility = () => {
+        setShowConfirmPassword(!showConfirmPassword);
+    };
+
     const [formData, setFormData] = useState({
         username: "",
         email: "",
-        password: ""
+        password: "",
+        confirmPassword: ""
     });
 
+    const validateField = (name, value, currentFormData = formData) => {
+        if (name === "username") {
+            if (!value.trim()) return "El nombre de usuario es obligatorio";
+            if (value.trim().length < 3) return "Debe tener al menos 3 caracteres";
+            return "";
+        }
+        if (name === "email") {
+            if (!value.trim()) return "El correo electrónico es obligatorio";
+            if (!value.includes("@")) return "Falta el símbolo '@' en el correo electrónico";
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value.trim())) return "Introduce un correo válido (ej. usuario@correo.com)";
+            return "";
+        }
+        if (name === "password") {
+            if (!value) return "La contraseña es obligatoria";
+            if (value.length < 6) return "La contraseña debe tener mínimo 6 caracteres";
+            return "";
+        }
+        if (name === "confirmPassword") {
+            if (!value) return "Confirma tu contraseña";
+            if (value !== currentFormData.password) return "Las contraseñas no coinciden";
+            return "";
+        }
+        return "";
+    };
+
     const handleChange = (e) => {
+        const { name, value } = e.target;
         if (error) setError("");
-        setFormData({
+        const updatedData = {
             ...formData,
-            [e.target.name]: e.target.value
-        });
+            [name]: value
+        };
+        setFormData(updatedData);
+
+        if (fieldErrors[name]) {
+            const err = validateField(name, value, updatedData);
+            setFieldErrors(prev => ({
+                ...prev,
+                [name]: err
+            }));
+        }
+
+        // Si cambia la contraseña y ya había escrito en confirmación, revalidar coincidencia
+        if (name === "password" && updatedData.confirmPassword) {
+            const confirmErr = validateField("confirmPassword", updatedData.confirmPassword, updatedData);
+            setFieldErrors(prev => ({
+                ...prev,
+                confirmPassword: confirmErr
+            }));
+        }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setError("");
 
-        if (!formData.username.trim()) {
-            const msg = "El nombre de usuario es obligatorio";
-            setError(msg);
-            return notifyError(msg, "Dato Faltante");
-        }
+        const usernameErr = validateField("username", formData.username);
+        const emailErr = validateField("email", formData.email);
+        const passwordErr = validateField("password", formData.password);
+        const confirmPasswordErr = validateField("confirmPassword", formData.confirmPassword);
 
-        if (!formData.email.trim()) {
-            const msg = "El correo es obligatorio";
-            setError(msg);
-            return notifyError(msg, "Dato Faltante");
-        }
-        
-        if (formData.password.length < 6) {
-            const msg = "La contraseña debe tener mínimo 6 caracteres";
-            setError(msg);
-            return notifyError(msg, "Seguridad Insuficiente");
+        const newErrors = {
+            username: usernameErr,
+            email: emailErr,
+            password: passwordErr,
+            confirmPassword: confirmPasswordErr
+        };
+        setFieldErrors(newErrors);
+
+        if (usernameErr || emailErr || passwordErr || confirmPasswordErr) {
+            return;
         }
 
         try {
-            const result = await registerUser(formData);
+            const { confirmPassword, ...payload } = formData;
+            const result = await registerUser(payload);
             notifySuccess(result.message || "¡Tu cuenta ha sido creada exitosamente!", "¡Registro Exitoso!");
             setTimeout(() => {
                 navigate("/login");
@@ -65,6 +123,10 @@ const Register = () => {
             const msg = err.response?.data?.message || "Error al registrar el usuario";
             setError(msg);
             notifyError(msg, "Error de Registro");
+
+            if (msg.toLowerCase().includes("correo")) {
+                setFieldErrors(prev => ({ ...prev, email: msg }));
+            }
         }
     };
 
@@ -89,6 +151,7 @@ const Register = () => {
                 <form
                     onSubmit={handleSubmit}
                     className="auth-form"
+                    noValidate
                 >
 
                     <div className="form-group">
@@ -96,12 +159,12 @@ const Register = () => {
                         <input
                             type="text"
                             name="username"
+                            className={fieldErrors.username ? "input-invalid" : ""}
                             placeholder="Ej. GamerOne"
-                            onChange={
-                                handleChange
-                            }
-                            required
+                            value={formData.username}
+                            onChange={handleChange}
                         />
+                        <ValidationBubble message={fieldErrors.username} />
                     </div>
 
                     <div className="form-group">
@@ -109,12 +172,12 @@ const Register = () => {
                         <input
                             type="email"
                             name="email"
+                            className={fieldErrors.email ? "input-invalid" : ""}
                             placeholder="tu@email.com"
-                            onChange={
-                                handleChange
-                            }
-                            required
+                            value={formData.email}
+                            onChange={handleChange}
                         />
+                        <ValidationBubble message={fieldErrors.email} />
                     </div>
 
                     <div className="form-group">
@@ -123,19 +186,40 @@ const Register = () => {
                             <input
                                 type={showPassword ? 'text' : 'password'}
                                 name="password"
+                                className={fieldErrors.password ? "input-invalid" : ""}
                                 placeholder="••••••••"
-                                onChange={
-                                    handleChange
-                                }
-                                minLength={6}
-                                required
+                                value={formData.password}
+                                onChange={handleChange}
                             />
                             <span
                                 onClick={toggleVisibility}
+                                style={{ cursor: "pointer" }}
                             >
                                 {showPassword ? <FaEyeSlash /> : <FaEye />}
                             </span>
                         </div>
+                        <ValidationBubble message={fieldErrors.password} />
+                    </div>
+
+                    <div className="form-group">
+                        <label className="form-label">Confirmar Contraseña</label>
+                        <div className="form-password">
+                            <input
+                                type={showConfirmPassword ? 'text' : 'password'}
+                                name="confirmPassword"
+                                className={fieldErrors.confirmPassword ? "input-invalid" : ""}
+                                placeholder="••••••••"
+                                value={formData.confirmPassword}
+                                onChange={handleChange}
+                            />
+                            <span
+                                onClick={toggleConfirmVisibility}
+                                style={{ cursor: "pointer" }}
+                            >
+                                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+                            </span>
+                        </div>
+                        <ValidationBubble message={fieldErrors.confirmPassword} />
                     </div>
 
                     <button

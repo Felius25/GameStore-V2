@@ -5,25 +5,44 @@ require("../repositories/user.repository");
 
 const jwt = require("jsonwebtoken");
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const register = async (
     username,
     email,
     password
 ) => {
+    if (!username || !username.trim()) {
+        throw new Error(
+            "El nombre de usuario es obligatorio"
+        );
+    }
+
+    if (!email || !email.trim()) {
+        throw new Error(
+            "El correo electrónico es obligatorio"
+        );
+    }
+
+    if (!EMAIL_REGEX.test(email.trim())) {
+        throw new Error(
+            "El formato del correo electrónico no es válido (ej. usuario@dominio.com)"
+        );
+    }
+
+    if (!password || password.length < 6) {
+        throw new Error(
+            "La contraseña debe tener mínimo 6 caracteres"
+        );
+    }
 
     const existingUser =
-    await userRepository.findByEmail(email);
+    await userRepository.findByEmail(email.trim());
 
     if (existingUser) {
 
         throw new Error(
             "El correo ya está registrado"
-        );
-    }
-
-    if (password.length < 6) {
-        throw new Error(
-            "La contraseña debe tener minimo 6 caracteres"
         );
     }
 
@@ -33,8 +52,8 @@ const register = async (
 
     const userId =
     await userRepository.createUser(
-        username,
-        email,
+        username.trim(),
+        email.trim(),
         passwordHash
     );
 
@@ -45,11 +64,28 @@ const login = async (
     email,
     password
 ) => {
+    if (!email || !email.trim()) {
+        throw new Error(
+            "Ingresa tu correo electrónico"
+        );
+    }
+
+    if (!EMAIL_REGEX.test(email.trim())) {
+        throw new Error(
+            "El formato del correo electrónico no es válido"
+        );
+    }
+
+    if (!password) {
+        throw new Error(
+            "Ingresa tu contraseña"
+        );
+    }
 
     const user =
-    await userRepository.findByEmail(email);
+    await userRepository.findByEmail(email.trim());
 
-    if (!email) {
+    if (!user) {
 
         throw new Error(
             "Credenciales incorrectas"

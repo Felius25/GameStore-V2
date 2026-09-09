@@ -1,0 +1,71 @@
+.validation-bubble-container {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  z-index: 50;
+  margin-top: 6px;
+  animation: bubblePop 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Arrow pointing upwards towards the input */
+.validation-bubble-arrow {
+  width: 0;
+  height: 0;
+  margin-left: 18px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 7px solid rgba(239, 68, 68, 0.85);
+  filter: drop-shadow(0 -2px 4px rgba(239, 68, 68, 0.4));
+  margin-bottom: -1px;
+}
+
+/* Main bubble body */
+.validation-bubble-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(22, 13, 33, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(239, 68, 68, 0.55);
+  color: #fee2e2;
+  font-size: 0.82rem;
+  font-weight: 500;
+  padding: 8px 14px;
+  border-radius: 8px;
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    0 0 14px rgba(239, 68, 68, 0.3);
+  line-height: 1.35;
+  letter-spacing: 0.01em;
+}
+
+.validation-bubble-icon {
+  color: #ef4444;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.7));
+}
+
+.validation-bubble-text {
+  color: #fca5a5;
+}
+
+@keyframes bubblePop {
+  0% {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Efecto de borde cuando el input tiene error */
+.input-invalid {
+  border-color: rgba(239, 68, 68, 0.85) !important;
+  box-shadow: 0 0 10px rgba(239, 68, 68, 0.35) !important;
+}
+
