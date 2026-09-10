@@ -645,3 +645,211 @@
   border-radius: var(--radius-sm);
   font-weight: 700;
 }
+
+/* --------------------------------------------------------------------------
+   DIGITAL LICENSE KEYS CARD (REVEAL & COPY)
+   -------------------------------------------------------------------------- */
+.digital-license-card {
+  margin-top: 14px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: var(--radius-md);
+  padding: 16px 18px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(124, 58, 237, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: var(--transition-normal);
+}
+
+.digital-license-card:hover {
+  border-color: rgba(139, 92, 246, 0.55);
+  box-shadow: 0 6px 24px rgba(124, 58, 237, 0.2), inset 0 0 25px rgba(124, 58, 237, 0.08);
+}
+
+.digital-license-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.license-title-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.license-icon {
+  color: #a78bfa;
+  font-size: 1.05rem;
+  filter: drop-shadow(0 0 8px rgba(167, 139, 250, 0.6));
+}
+
+.license-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #f1f5f9;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  font-family: var(--font-accent);
+}
+
+.license-status-tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.25);
+  padding: 3px 10px;
+  border-radius: 999px;
+  letter-spacing: 0.03em;
+}
+
+.digital-keys-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.digital-key-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.key-display-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 220px;
+}
+
+.key-index-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.key-code-text {
+  font-family: "Consolas", "Courier New", monospace !important;
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  transition: all 0.25s ease;
+  user-select: all;
+}
+
+.key-code-text.hidden {
+  color: #64748b;
+  letter-spacing: 0.18em;
+}
+
+.key-code-text.revealed {
+  color: #38bdf8;
+  text-shadow: 0 0 12px rgba(56, 189, 248, 0.45);
+  animation: keyGlow 0.35s ease-out;
+}
+
+@keyframes keyGlow {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+.key-actions-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key-action-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 0.82rem !important;
+  font-weight: 600 !important;
+  padding: 7px 14px !important;
+  border-radius: 6px !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.key-action-btn.reveal-btn {
+  background: rgba(124, 58, 237, 0.18) !important;
+  color: #c4b5fd !important;
+  border-color: rgba(124, 58, 237, 0.35) !important;
+}
+
+.key-action-btn.reveal-btn:hover {
+  background: rgba(124, 58, 237, 0.35) !important;
+  color: #ffffff !important;
+  border-color: rgba(124, 58, 237, 0.6) !important;
+  transform: translateY(-1px) !important;
+}
+
+.key-action-btn.reveal-btn.active {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #94a3b8 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.key-action-btn.copy-btn {
+  background: rgba(6, 182, 212, 0.18) !important;
+  color: #67e8f9 !important;
+  border-color: rgba(6, 182, 212, 0.35) !important;
+}
+
+.key-action-btn.copy-btn:hover:not([disabled]) {
+  background: rgba(6, 182, 212, 0.35) !important;
+  color: #ffffff !important;
+  border-color: rgba(6, 182, 212, 0.6) !important;
+  transform: translateY(-1px) !important;
+}
+
+.key-action-btn.copy-btn.copied {
+  background: rgba(16, 185, 129, 0.25) !important;
+  color: #34d399 !important;
+  border-color: rgba(16, 185, 129, 0.5) !important;
+}
+
+.key-action-btn[disabled] {
+  opacity: 0.45 !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+}
+
+.digital-key-help {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  line-height: 1.5;
+  margin: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  padding-top: 10px;
+}
+
+.digital-key-help strong {
+  color: #e2e8f0;
+}
+

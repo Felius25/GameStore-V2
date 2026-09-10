@@ -251,7 +251,8 @@ const generateInvoice = async (purchase) => {
         const itemSubtotal = Number(item.subtotal || item.unit_price * item.quantity || 0);
         calculatedTotal += itemSubtotal;
 
-        const rowHeight = 28;
+        const hasKey = Boolean(item.digitalKey);
+        const rowHeight = hasKey ? 36 : 28;
 
         // Si se acerca al final de la página, agregar nueva página con encabezado de tabla
         if (currentY + rowHeight > 700) {
@@ -276,10 +277,19 @@ const generateInvoice = async (purchase) => {
            .stroke();
 
         // Título del juego
+        const titleY = hasKey ? currentY + 6 : currentY + 9;
         doc.font("Helvetica-Bold")
            .fontSize(9)
            .fillColor(colors.textMain)
-           .text(item.title || "Juego Digital", 52, currentY + 9, { width: 210, ellipsis: true });
+           .text(item.title || "Juego Digital", 52, titleY, { width: 210, ellipsis: true });
+
+        // Si tiene clave digital, mostrarla bajo el título
+        if (hasKey) {
+            doc.font("Courier-Bold")
+               .fontSize(7.5)
+               .fillColor("#4F46E5")
+               .text(`KEY: ${item.digitalKey}`, 52, currentY + 20, { width: 210, ellipsis: true });
+        }
 
         // Plataforma
         const platformText = item.platform || "Digital";
@@ -321,9 +331,10 @@ const generateInvoice = async (purchase) => {
 
     const summaryY = Math.max(currentY + 16, currentY < 320 ? 430 : currentY + 16);
 
-    // Generar Código QR de verificación
+    // Generar Código QR que apunta directamente a las claves en la orden del cliente
     try {
-        const qrPayload = `GameStore Factura #${purchase.id} | Cliente: ${purchase.username} | Total: ${formatCurrency(calculatedTotal)} | Fecha: ${purchaseDate}`;
+        const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+        const qrPayload = `${frontendUrl}/purchases/${purchase.id}`;
         const qrBuffer = await QRCode.toBuffer(qrPayload, {
             width: 160,
             margin: 1,
@@ -348,13 +359,13 @@ const generateInvoice = async (purchase) => {
         doc.font("Helvetica-Bold")
            .fontSize(8.5)
            .fillColor(colors.textMain)
-           .text("Comprobante Digital Seguro", 136, summaryY + 14);
+           .text("Tus Claves Digitales", 136, summaryY + 14);
 
         doc.font("Helvetica")
            .fontSize(7.5)
            .fillColor(colors.textMuted)
            .text(
-               "Escanea este código QR para validar la autenticidad de esta transacción en los servidores oficiales de GameStore.",
+               "Escanea este código QR con tu móvil para ver, revelar y canjear tus claves de activación en GameStore.",
                136,
                summaryY + 28,
                { width: 154, lineGap: 1.5 }
@@ -363,7 +374,7 @@ const generateInvoice = async (purchase) => {
         doc.font("Helvetica-Bold")
            .fontSize(7)
            .fillColor(colors.primary)
-           .text("✓ Licencia digital verificada", 136, summaryY + 74);
+           .text("✓ Ver claves de activación", 136, summaryY + 74);
 
         doc.restore();
     } catch (qrErr) {

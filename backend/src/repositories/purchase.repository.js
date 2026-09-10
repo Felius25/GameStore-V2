@@ -8,11 +8,11 @@ const createPurchase = async (connection, userId, total) => {
     return result.insertId;
 };
 
-const createPurchaseItem = async (connection, purchaseId, gamePlatformId, quantity, unitPrice, subtotal) => {
+const createPurchaseItem = async (connection, purchaseId, gamePlatformId, quantity, unitPrice, subtotal, digitalKey = null) => {
     await connection.query(
-        `INSERT INTO purchase_items (purchase_id, game_platform_id, quantity, unit_price, subtotal)
-         VALUES (?, ?, ?, ?, ?)`,
-        [purchaseId, gamePlatformId, quantity, unitPrice, subtotal]
+        `INSERT INTO purchase_items (purchase_id, game_platform_id, quantity, unit_price, subtotal, digital_key)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [purchaseId, gamePlatformId, quantity, unitPrice, subtotal, digitalKey]
     );
 };
 
@@ -58,6 +58,7 @@ const findPurchaseDetail = async (purchaseId, userId) => {
             pi.quantity,
             pi.unit_price,
             pi.subtotal,
+            pi.digital_key AS digitalKey,
             p.purchase_date,
             p.total AS orderTotal
         FROM purchase_items pi
@@ -90,7 +91,8 @@ const findPurchaseInvoice = async (purchaseId, userId) => {
             p.name AS platform,
             pi.quantity,
             pi.unit_price,
-            pi.subtotal
+            pi.subtotal,
+            pi.digital_key AS digitalKey
         FROM purchase_items pi
         INNER JOIN game_platforms gp ON gp.id = pi.game_platform_id
         INNER JOIN games g ON g.id = gp.game_id

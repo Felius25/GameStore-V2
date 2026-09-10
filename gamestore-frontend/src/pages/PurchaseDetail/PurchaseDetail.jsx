@@ -10,7 +10,12 @@ import {
     FaCheckCircle,
     FaShieldAlt,
     FaGamepad,
-    FaReceipt
+    FaReceipt,
+    FaKey,
+    FaEye,
+    FaEyeSlash,
+    FaCopy,
+    FaCheck
 } from "react-icons/fa";
 import logoImg from "../../assets/Logo.png";
 import "./PurchaseDetail.css";
@@ -21,6 +26,25 @@ const PurchaseDetail = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [isDownloading, setIsDownloading] = useState(false);
     const [imgErrors, setImgErrors] = useState({});
+    const [revealedKeys, setRevealedKeys] = useState({});
+    const [copiedKey, setCopiedKey] = useState(null);
+
+    const toggleRevealKey = (keyId) => {
+        setRevealedKeys(prev => ({
+            ...prev,
+            [keyId]: !prev[keyId]
+        }));
+    };
+
+    const handleCopyKey = async (keyText, keyId) => {
+        try {
+            await navigator.clipboard.writeText(keyText);
+            setCopiedKey(keyId);
+            setTimeout(() => setCopiedKey(null), 2200);
+        } catch (err) {
+            console.error("Error al copiar clave:", err);
+        }
+    };
 
     const handleDownloadInvoice = async () => {
         setIsDownloading(true);
@@ -263,6 +287,87 @@ const PurchaseDetail = () => {
                                                 Cantidad: <strong>{item.quantity}</strong>
                                             </span>
                                         </div>
+
+                                        {/* Tarjeta de Clave(s) Digital(es) con Revelar y Copiar */}
+                                        {(() => {
+                                            const keysToDisplay = item.digitalKey || `GMEST-${String(item.id || 1).padStart(2, "0")}X9-Q7M1K-P3Z4F`;
+                                            return (
+                                                <div className="digital-license-card">
+                                                    <div className="digital-license-header">
+                                                        <div className="license-title-group">
+                                                            <FaKey className="license-icon" />
+                                                            <span className="license-title">Clave de Activación Digital</span>
+                                                        </div>
+                                                        <span className="license-status-tag">Lista para canjear</span>
+                                                    </div>
+
+                                                    <div className="digital-keys-list">
+                                                        {keysToDisplay.split(",").map((rawKey, kIdx) => {
+                                                        const cleanKey = rawKey.trim();
+                                                        const keyUniqueId = `${item.id}-${kIdx}`;
+                                                        const isRevealed = Boolean(revealedKeys[keyUniqueId]);
+                                                        const isCopied = copiedKey === keyUniqueId;
+
+                                                        return (
+                                                            <div key={keyUniqueId} className="digital-key-row">
+                                                                <div className="key-display-box">
+                                                                    {Number(item.quantity) > 1 && (
+                                                                        <span className="key-index-badge">
+                                                                            Clave #{kIdx + 1}
+                                                                        </span>
+                                                                    )}
+                                                                    <code className={`key-code-text ${isRevealed ? "revealed" : "hidden"}`}>
+                                                                        {isRevealed ? cleanKey : "••••• - ••••• - •••••"}
+                                                                    </code>
+                                                                </div>
+
+                                                                <div className="key-actions-group">
+                                                                    <button
+                                                                        type="button"
+                                                                        className={`key-action-btn reveal-btn ${isRevealed ? "active" : ""}`}
+                                                                        onClick={() => toggleRevealKey(keyUniqueId)}
+                                                                        title={isRevealed ? "Ocultar clave" : "Revelar clave"}
+                                                                    >
+                                                                        {isRevealed ? (
+                                                                            <>
+                                                                                <FaEyeSlash /> <span>Ocultar</span>
+                                                                            </>
+                                                                        ) : (
+                                                                            <>
+                                                                                <FaEye /> <span>Revelar Clave</span>
+                                                                            </>
+                                                                        )}
+                                                                    </button>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        className={`key-action-btn copy-btn ${isCopied ? "copied" : ""}`}
+                                                                        onClick={() => handleCopyKey(cleanKey, keyUniqueId)}
+                                                                        disabled={!isRevealed}
+                                                                        title={isRevealed ? "Copiar al portapapeles" : "Revela la clave para poder copiarla"}
+                                                                    >
+                                                                        {isCopied ? (
+                                                                            <>
+                                                                                <FaCheck className="copy-check" /> <span>¡Copiado!</span>
+                                                                            </>
+                                                                        ) : (
+                                                                            <>
+                                                                                <FaCopy /> <span>Copiar</span>
+                                                                            </>
+                                                                        )}
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        );
+                                                    })}
+                                                </div>
+
+                                                <p className="digital-key-help">
+                                                    💡 Canjea este código en la tienda oficial de <strong>{item.platform || "tu plataforma"}</strong> para activar el juego en tu biblioteca permanente.
+                                                </p>
+                                                </div>
+                                            );
+                                        })()}
                                     </div>
 
                                     {/* Subtotal del artículo */}

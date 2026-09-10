@@ -10,7 +10,28 @@ require("../repositories/cart.repository");
 const gameRepository =
 require("../repositories/game.repository");
 
-const invoiceService = require('./facture.service')
+const invoiceService = require('./facture.service');
+
+const generateSingleKey = () => {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    const seg = () => {
+        let s = "";
+        for (let i = 0; i < 5; i++) {
+            s += chars[Math.floor(Math.random() * chars.length)];
+        }
+        return s;
+    };
+    return `${seg()}-${seg()}-${seg()}`;
+};
+
+const generateDigitalKeys = (quantity = 1) => {
+    const count = Math.max(1, Number(quantity) || 1);
+    const keys = [];
+    for (let i = 0; i < count; i++) {
+        keys.push(generateSingleKey());
+    }
+    return keys.join(", ");
+};
 
 const createPurchase = async (
     userId
@@ -87,13 +108,16 @@ const createPurchase = async (
                 );
             }
 
+            const digitalKey = generateDigitalKeys(item.quantity);
+
             await purchaseRepository.createPurchaseItem(
                 connection,
                 purchaseId,
                 item.game_platform_id,
                 item.quantity,
                 item.unit_price,
-                item.subtotal
+                item.subtotal,
+                digitalKey
             );
 
             const newStock =
