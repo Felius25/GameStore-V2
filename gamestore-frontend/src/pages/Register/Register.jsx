@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { registerUser } from "../../api/auth.api";
+import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
 import AlertBanner from "../../components/Alert/AlertBanner";
 import ValidationBubble from "../../components/ValidationBubble/ValidationBubble";
+import SocialAuthButtons from "../../components/SocialAuth/SocialAuthButtons";
 import faviconImg from "../../assets/Favicon.png";
 import "./Register.css";
 
@@ -11,6 +13,7 @@ import { FaEye, FaEyeSlash } from 'react-icons/fa';
 
 const Register = () => {
     const navigate = useNavigate();
+    const { login } = useAuth();
     const { success: notifySuccess, error: notifyError } = useAlert();
 
     const [error, setError] = useState("");
@@ -130,6 +133,17 @@ const Register = () => {
         }
     };
 
+    const handleSocialSuccess = (result, providerName) => {
+        login(result.user, result.token);
+        notifySuccess(`¡Bienvenido, ${result.user?.username || ""}!`, `Cuenta vinculada con ${providerName}`);
+        navigate("/");
+    };
+
+    const handleSocialError = (message) => {
+        setError(message);
+        notifyError(message, "Error de Registro");
+    };
+
     return (
         <div className="auth-page-container">
             <div className="auth-card glass-panel">
@@ -229,6 +243,11 @@ const Register = () => {
                         Registrarse
                     </button>
                 </form>
+
+                <SocialAuthButtons
+                    onSuccess={handleSocialSuccess}
+                    onError={handleSocialError}
+                />
 
                 <div className="auth-footer">
                     <span>¿Ya tienes una cuenta? </span>

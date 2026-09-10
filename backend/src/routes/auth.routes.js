@@ -19,6 +19,10 @@ router.post(
     "/login",
     authController.login
 );
+router.post(
+    "/google",
+    authController.googleAuth
+);
 router.get(
     "/profile",
     authenticate,

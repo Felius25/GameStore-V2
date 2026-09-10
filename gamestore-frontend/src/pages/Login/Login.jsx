@@ -8,6 +8,7 @@ import ValidationBubble from "../../components/ValidationBubble/ValidationBubble
 import faviconImg from "../../assets/Favicon.png";
 import "./Login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
+import SocialAuthButtons from "../../components/SocialAuth/SocialAuthButtons";
 
 const Login = () => {
     const navigate = useNavigate();
@@ -93,6 +94,17 @@ const Login = () => {
         }
     };
 
+    const handleSocialSuccess = (result, providerName) => {
+        login(result.user, result.token);
+        notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, `Sesión Iniciada con ${providerName}`);
+        navigate("/");
+    };
+
+    const handleSocialError = (message) => {
+        setAuthError(message);
+        notifyError(message, "Error de Acceso");
+    };
+
     return (
         <div className="auth-page-container">
             <div className="auth-card glass-panel">
@@ -157,6 +169,11 @@ const Login = () => {
                         Ingresar
                     </button>
                 </form>
+
+                <SocialAuthButtons
+                    onSuccess={handleSocialSuccess}
+                    onError={handleSocialError}
+                />
 
                 <div className="auth-footer">
                     <span>¿No tienes una cuenta? </span>

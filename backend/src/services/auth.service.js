@@ -127,6 +127,73 @@ const login = async (
     };
 };
 
+const { OAuth2Client } = require("google-auth-library");
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+
+const loginWithGoogle = async (credential) => {
+    if (!credential) {
+        throw new Error("Token de Google no proporcionado");
+    }
+
+    const ticket = await googleClient.verifyIdToken({
+        idToken: credential,
+        audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+    if (!payload || !payload.email) {
+        throw new Error("No se pudo obtener información del usuario de Google");
+    }
+
+    const { sub: googleId, email, name, picture } = payload;
+
+    let user = await userRepository.findByProvider("GOOGLE", googleId);
+
+    if (!user) {
+        const existingUserByEmail = await userRepository.findByEmail(email);
+
+        if (existingUserByEmail) {
+            await userRepository.linkSocialProvider(existingUserByEmail.id, "GOOGLE", googleId, picture);
+            user = await userRepository.findById(existingUserByEmail.id);
+        } else {
+            const baseUsername = (name ? name.replace(/\s+/g, "_") : email.split("@")[0]).slice(0, 40);
+            const finalUsername = `${baseUsername}_${Math.floor(1000 + Math.random() * 9000)}`;
+
+            const newUserId = await userRepository.createSocialUser({
+                username: finalUsername,
+                email,
+                provider: "GOOGLE",
+                providerId: googleId,
+                avatarUrl: picture
+            });
+
+            user = await userRepository.findById(newUserId);
+        }
+    }
+
+    const token = jwt.sign(
+        {
+            id: user.id,
+            role: user.role
+        },
+        process.env.JWT_SECRET,
+        {
+            expiresIn: "2h"
+        }
+    );
+
+    return {
+        token,
+        user: {
+            id: user.id,
+            username: user.username,
+            email: user.email,
+            role: user.role,
+            avatar_url: user.avatar_url
+        }
+    };
+};
+
 const getProfile = async (
     userId
 ) => {
@@ -139,5 +206,6 @@ const getProfile = async (
 module.exports = {
     register,
     login,
+    loginWithGoogle,
     getProfile
 };

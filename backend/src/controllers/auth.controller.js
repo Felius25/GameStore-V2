@@ -65,6 +65,21 @@ const login = async (
     }
 };
 
+const googleAuth = async (req, res) => {
+    try {
+        console.log("--> [BACKEND] Petición /api/auth/google recibida");
+        const { credential } = req.body;
+        const result = await authService.loginWithGoogle(credential);
+        console.log("--> [BACKEND] Google Auth exitoso para:", result.user?.email);
+        res.status(200).json(result);
+    } catch (error) {
+        console.error("--> [BACKEND] Error en Google Auth:", error.message);
+        res.status(400).json({
+            message: error.message || "Error al autenticar con Google"
+        });
+    }
+};
+
 const getProfile = async (
     req,
     res
@@ -91,5 +106,6 @@ const getProfile = async (
 module.exports = {
     register,
     login,
+    googleAuth,
     getProfile
 };

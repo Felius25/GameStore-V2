@@ -123,6 +123,7 @@ const Footer = () => {
                             <li><Link to="/purchases">Historial de Compras</Link></li>
                             <li><Link to="/login">Iniciar Sesión</Link></li>
                             <li><Link to="/register">Crear Cuenta</Link></li>
+                            <li><Link to="/privacy-policy">Políticas de Privacidad</Link></li>
                         </ul>
                     </div>
 
@@ -207,6 +208,9 @@ const Footer = () => {
                         © 2026 <span className="brand-accent">GAMESTORE</span>. Todos los derechos reservados.
                     </p>
                     <div className="footer-legal-links">
+                        <Link to="/privacy-policy" style={{ color: '#94a3b8', textDecoration: 'none', marginRight: '15px' }}>
+                            Políticas de Privacidad
+                        </Link>
                         <span className="made-with-tag">
                             Hecho con <span className="bolt">⚡</span> para la comunidad gamer
                         </span>
