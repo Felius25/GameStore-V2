@@ -128,15 +128,30 @@ const login = async (
 };
 
 const { OAuth2Client } = require("google-auth-library");
-const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(
+    process.env.GOOGLE_CLIENT_ID,
+    process.env.GOOGLE_CLIENT_SECRET
+);
 
-const loginWithGoogle = async (credential) => {
-    if (!credential) {
-        throw new Error("Token de Google no proporcionado");
+const loginWithGoogle = async ({ credential, code, redirectUri }) => {
+    let idToken = credential;
+
+    if (code) {
+        const { tokens } = await googleClient.getToken({
+            code,
+            client_id: process.env.GOOGLE_CLIENT_ID,
+            client_secret: process.env.GOOGLE_CLIENT_SECRET,
+            redirect_uri: redirectUri
+        });
+        idToken = tokens.id_token;
+    }
+
+    if (!idToken) {
+        throw new Error("Token o código de autorización de Google no proporcionado");
     }
 
     const ticket = await googleClient.verifyIdToken({
-        idToken: credential,
+        idToken: idToken,
         audience: process.env.GOOGLE_CLIENT_ID
     });
 

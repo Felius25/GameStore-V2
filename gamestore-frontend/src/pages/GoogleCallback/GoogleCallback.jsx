@@ -1,0 +1,65 @@
+import { useEffect, useRef } from "react";
+import { useNavigate } from "react-router-dom";
+import { loginWithGoogleApi } from "../../api/auth.api";
+import { useAuth } from "../../context/AuthContext";
+import { useAlert } from "../../context/AlertContext";
+import "./GoogleCallback.css";
+
+const GoogleCallback = () => {
+    const navigate = useNavigate();
+    const { login } = useAuth();
+    const { success: notifySuccess, error: notifyError } = useAlert();
+    const processedRef = useRef(false);
+
+    useEffect(() => {
+        if (processedRef.current) return;
+        processedRef.current = true;
+
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        const error = params.get("error");
+
+        if (error) {
+            notifyError("Inicio de sesión con Google cancelado o denegado", "Acceso Cancelado");
+            navigate("/login");
+            return;
+        }
+
+        if (!code) {
+            notifyError("No se recibió el código de autorización de Google", "Error de Acceso");
+            navigate("/login");
+            return;
+        }
+
+        const handleExchange = async () => {
+            try {
+                const redirectUri = `${window.location.origin}/auth/google/callback`;
+                const result = await loginWithGoogleApi({ code, redirectUri });
+
+                login(result.user, result.token);
+                notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, "Sesión Iniciada con Google");
+                navigate("/");
+            } catch (err) {
+                const msg = err.response?.data?.message || "Error al autenticar con Google";
+                notifyError(msg, "Error de Acceso");
+                navigate("/login");
+            }
+        };
+
+        handleExchange();
+    }, [login, navigate, notifyError, notifySuccess]);
+
+    return (
+        <div className="google-callback-container">
+            <div className="google-callback-card">
+                <div className="google-spinner" />
+                <h2 className="google-callback-title">Conectando con Google...</h2>
+                <p className="google-callback-desc">
+                    Estamos verificando tus credenciales y configurando tu sesión de GameStore.
+                </p>
+            </div>
+        </div>
+    );
+};
+
+export default GoogleCallback;

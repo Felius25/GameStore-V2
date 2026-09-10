@@ -39,6 +39,7 @@ from "../pages/AdminPanel/AdminPanel";
 import ForgotPassword from "../components/ForgotPassword/ForgotPassword";
 import ResetPassword from "../pages/ResetPassword/ResetPassword";
 import PrivacyPolicy from "../pages/PrivacyPolicy/PrivacyPolicy";
+import GoogleCallback from "../pages/GoogleCallback/GoogleCallback";
 
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AdminRoute from "../components/AdminRoute/AdminRoute";
@@ -58,6 +59,11 @@ const AppRoutes = () => {
                 <Route
                     path="/register"
                     element={<Register />}
+                />
+
+                <Route
+                    path="/auth/google/callback"
+                    element={<GoogleCallback />}
                 />
 
                 <Route

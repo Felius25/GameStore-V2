@@ -1,31 +1,26 @@
 import { useState } from "react";
-import { GoogleLogin } from "@react-oauth/google";
-import { loginWithGoogleApi } from "../../api/auth.api";
+import { FcGoogle } from "react-icons/fc";
 import "./SocialAuthButtons.css";
 
-const SocialAuthButtons = ({ onSuccess, onError }) => {
-    const [isLoading, setIsLoading] = useState(false);
+const SocialAuthButtons = ({ disabled = false }) => {
+    const [isRedirecting, setIsRedirecting] = useState(false);
 
-    const handleGoogleSuccess = async (credentialResponse) => {
-        if (!credentialResponse?.credential) {
-            if (onError) onError("No se recibió credencial de Google");
-            return;
-        }
+    const handleGoogleLoginRedirect = () => {
+        setIsRedirecting(true);
 
-        try {
-            setIsLoading(true);
-            const result = await loginWithGoogleApi(credentialResponse.credential);
-            if (onSuccess) onSuccess(result, "Google");
-        } catch (error) {
-            const msg = error.response?.data?.message || "Error al iniciar sesión con Google";
-            if (onError) onError(msg);
-        } finally {
-            setIsLoading(false);
-        }
-    };
+        const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+        const redirectUri = `${window.location.origin}/auth/google/callback`;
 
-    const handleGoogleError = () => {
-        if (onError) onError("Error o cancelación al conectar con Google");
+        const params = new URLSearchParams({
+            client_id: clientId,
+            redirect_uri: redirectUri,
+            response_type: "code",
+            scope: "openid email profile",
+            access_type: "offline",
+            prompt: "select_account"
+        });
+
+        window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`;
     };
 
     return (
@@ -35,18 +30,17 @@ const SocialAuthButtons = ({ onSuccess, onError }) => {
             </div>
 
             <div className="social-buttons-wrapper">
-                <div className="google-btn-container">
-                    <GoogleLogin
-                        onSuccess={handleGoogleSuccess}
-                        onError={handleGoogleError}
-                        theme="filled_blue"
-                        size="large"
-                        shape="rectangular"
-                        text="continue_with"
-                        width="100%"
-                        locale="es"
-                    />
-                </div>
+                <button
+                    type="button"
+                    className="social-btn-google"
+                    onClick={handleGoogleLoginRedirect}
+                    disabled={disabled || isRedirecting}
+                >
+                    <FcGoogle className="social-btn-icon" />
+                    <span>
+                        {isRedirecting ? "Redirigiendo a Google..." : "Continuar con Google"}
+                    </span>
+                </button>
             </div>
         </div>
     );

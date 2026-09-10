@@ -68,8 +68,8 @@ const login = async (
 const googleAuth = async (req, res) => {
     try {
         console.log("--> [BACKEND] Petición /api/auth/google recibida");
-        const { credential } = req.body;
-        const result = await authService.loginWithGoogle(credential);
+        const { credential, code, redirectUri } = req.body;
+        const result = await authService.loginWithGoogle({ credential, code, redirectUri });
         console.log("--> [BACKEND] Google Auth exitoso para:", result.user?.email);
         res.status(200).json(result);
     } catch (error) {

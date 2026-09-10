@@ -24,7 +24,8 @@ async (credentials) => {
     return response.data;
 };
 
-export const loginWithGoogleApi = async (credential) => {
-    const response = await api.post("/auth/google", { credential });
+export const loginWithGoogleApi = async (data) => {
+    const payload = typeof data === "string" ? { credential: data } : data;
+    const response = await api.post("/auth/google", payload);
     return response.data;
 };
