@@ -40,6 +40,7 @@ import ForgotPassword from "../components/ForgotPassword/ForgotPassword";
 import ResetPassword from "../pages/ResetPassword/ResetPassword";
 import PrivacyPolicy from "../pages/PrivacyPolicy/PrivacyPolicy";
 import GoogleCallback from "../pages/GoogleCallback/GoogleCallback";
+import NotFound from "../pages/NotFound/NotFound";
 
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AdminRoute from "../components/AdminRoute/AdminRoute";
@@ -157,6 +158,12 @@ const AppRoutes = () => {
 
                         </AdminRoute>
                     }
+                />
+
+                {/* Ruta 404 para cualquier URL desconocida o errónea */}
+                <Route
+                    path="*"
+                    element={<NotFound />}
                 />
 
             </Routes>

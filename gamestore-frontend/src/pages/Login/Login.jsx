@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import { loginUser } from "../../api/auth.api";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
@@ -12,8 +12,15 @@ import SocialAuthButtons from "../../components/SocialAuth/SocialAuthButtons";
 
 const Login = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { login } = useAuth();
     const { error: notifyError, success: notifySuccess } = useAlert();
+
+    useEffect(() => {
+        if (location.state?.from?.pathname) {
+            sessionStorage.setItem("redirect_after_login", location.state.from.pathname);
+        }
+    }, [location]);
 
     const [showPassword, setShowPassword] = useState(false);
     const [authError, setAuthError] = useState("");
@@ -84,7 +91,9 @@ const Login = () => {
             const result = await loginUser(formData);
             login(result.user, result.token);
             notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, "Sesión Iniciada");
-            navigate("/");
+            const destination = sessionStorage.getItem("redirect_after_login") || location.state?.from?.pathname || "/";
+            sessionStorage.removeItem("redirect_after_login");
+            navigate(destination, { replace: true });
         } catch (error) {
             const message =
                 error.response?.data?.message ||
@@ -97,7 +106,9 @@ const Login = () => {
     const handleSocialSuccess = (result, providerName) => {
         login(result.user, result.token);
         notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, `Sesión Iniciada con ${providerName}`);
-        navigate("/");
+        const destination = sessionStorage.getItem("redirect_after_login") || location.state?.from?.pathname || "/";
+        sessionStorage.removeItem("redirect_after_login");
+        navigate(destination, { replace: true });
     };
 
     const handleSocialError = (message) => {

@@ -38,7 +38,9 @@ const GoogleCallback = () => {
 
                 login(result.user, result.token);
                 notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, "Sesión Iniciada con Google");
-                navigate("/");
+                const destination = sessionStorage.getItem("redirect_after_login") || "/";
+                sessionStorage.removeItem("redirect_after_login");
+                navigate(destination, { replace: true });
             } catch (err) {
                 const msg = err.response?.data?.message || "Error al autenticar con Google";
                 notifyError(msg, "Error de Acceso");
