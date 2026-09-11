@@ -333,8 +333,9 @@ const generateInvoice = async (purchase) => {
 
     // Generar Código QR que apunta directamente a las claves en la orden del cliente
     try {
-        const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
-        const qrPayload = `${frontendUrl}/purchases/${purchase.id}`;
+        const rawFrontendUrl = process.env.FRONTEND_URL || (process.env.NODE_ENV === "production" ? "https://gamestore-v2.vercel.app" : "http://localhost:5173");
+        const frontendUrl = rawFrontendUrl.replace(/\/+$/, "");
+        const qrPayload = `${frontendUrl}/purchases/${purchase.id}?qr=1`;
         const qrBuffer = await QRCode.toBuffer(qrPayload, {
             width: 160,
             margin: 1,
