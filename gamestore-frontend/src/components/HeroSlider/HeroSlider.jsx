@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { IoChevronBack, IoChevronForward, IoFlame, IoSparkles } from "react-icons/io5";
+import { IoFlame, IoSparkles } from "react-icons/io5";
+import { FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import LoadingBar from "../LoadingBar/LoadingBar";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -156,7 +157,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
               </span>
             </div>
 
-            <div className="hero-arrows-group">
+            <div className="hero-arrows-group hero-arrow-group">
               <button 
                 type="button"
                 className="hero-nav-arrow" 
@@ -164,7 +165,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
                 aria-label="Juego anterior"
                 title="Juego anterior"
               >
-                <IoChevronBack />
+                <FaChevronLeft size={16} />
               </button>
               <button 
                 type="button"
@@ -173,7 +174,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
                 aria-label="Siguiente juego"
                 title="Siguiente juego"
               >
-                <IoChevronForward />
+                <FaChevronRight size={16} />
               </button>
             </div>
           </div>

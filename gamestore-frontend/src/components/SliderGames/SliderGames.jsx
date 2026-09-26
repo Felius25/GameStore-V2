@@ -67,7 +67,7 @@ const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando j
         disabled={!canScrollLeft}
         aria-label="Juego anterior"
       >
-        <FaChevronLeft />
+        <FaChevronLeft size={18} />
       </button>
 
       <div className="slider-games-track" ref={sliderRef}>
@@ -122,7 +122,7 @@ const SliderGames = ({ games = [], loading = false, loadingMessage = "Cargando j
         disabled={!canScrollRight}
         aria-label="Juego siguiente"
       >
-        <FaChevronRight />
+        <FaChevronRight size={18} />
       </button>
     </div>
   );

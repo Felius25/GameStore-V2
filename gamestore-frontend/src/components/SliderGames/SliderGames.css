@@ -218,17 +218,19 @@
 }
 
 /* Navigation Buttons */
+button.slider-nav-btn,
 .slider-nav-btn {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
   width: 46px;
   height: 46px;
+  padding: 0 !important;
   border-radius: 50%;
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.9) !important;
   border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #eee;
-  display: flex;
+  color: #eee !important;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
@@ -236,6 +238,17 @@
   transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(8px);
+  line-height: 1;
+}
+
+button.slider-nav-btn svg,
+.slider-nav-btn svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  flex-shrink: 0;
+  fill: currentColor;
+  pointer-events: none;
 }
 
 .slider-nav-btn:hover {

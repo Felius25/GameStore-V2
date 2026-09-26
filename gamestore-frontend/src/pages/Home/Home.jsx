@@ -67,35 +67,82 @@ const Home = () => {
         <>
         <div className="home-container">
             <HeroSlider games={games} loading={loadingHero} />
-            {/* Platform Badges Bar */}
-            <header className="platforms-bar-section">
-                <div className="platforms-strip glass-panel">
-                    <div className="platform-strip-item">
-                        <FaWindows className="platform-strip-icon" />
-                        <span className="platform-strip-text">Windows</span>
+            {/* Platform Badges Bar (Decorative Compatibility Showcase) */}
+            <section className="platforms-bar-section" aria-label="Plataformas compatibles">
+                <div className="platforms-strip">
+                    <div className="platforms-strip-header">
+                        <div className="platforms-strip-badge">
+                            <span className="platforms-badge-pulse" />
+                            <span>COMPATIBILIDAD OFICIAL</span>
+                        </div>
+                        <span className="platforms-strip-tagline">
+                            Activación instantánea y licencias digitales para tus plataformas favoritas
+                        </span>
                     </div>
-                    <div className="platform-strip-item">
-                        <FaSteam className="platform-strip-icon" />
-                        <span className="platform-strip-text">Steam</span>
-                    </div>
-                    <div className="platform-strip-item">
-                        <FaXbox className="platform-strip-icon" />
-                        <span className="platform-strip-text">Xbox</span>
-                    </div>
-                    <div className="platform-strip-item">
-                        <IoLogoPlaystation className="platform-strip-icon" />
-                        <span className="platform-strip-text">PlayStation</span>
-                    </div>
-                    <div className="platform-strip-item">
-                        <SiEpicgames className="platform-strip-icon" />
-                        <span className="platform-strip-text">Epic Games</span>
-                    </div>
-                    <div className="platform-strip-item">
-                        <FaAndroid className="platform-strip-icon" />
-                        <span className="platform-strip-text">Android</span>
+
+                    <div className="platforms-badges-track">
+                        <Link to="/games" className="platform-badge-card platform-windows" title="Explorar catálogo de juegos para Windows">
+                            <div className="platform-badge-icon-box">
+                                <FaWindows className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">Windows</span>
+                                <span className="platform-badge-sub">PC Digital</span>
+                            </div>
+                        </Link>
+
+                        <Link to="/games" className="platform-badge-card platform-steam" title="Explorar catálogo de juegos para Steam">
+                            <div className="platform-badge-icon-box">
+                                <FaSteam className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">Steam</span>
+                                <span className="platform-badge-sub">Steam Key</span>
+                            </div>
+                        </Link>
+
+                        <Link to="/games" className="platform-badge-card platform-xbox" title="Explorar catálogo de juegos para Xbox">
+                            <div className="platform-badge-icon-box">
+                                <FaXbox className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">Xbox</span>
+                                <span className="platform-badge-sub">Series X|S & One</span>
+                            </div>
+                        </Link>
+
+                        <Link to="/games" className="platform-badge-card platform-playstation" title="Explorar catálogo de juegos para PlayStation">
+                            <div className="platform-badge-icon-box">
+                                <IoLogoPlaystation className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">PlayStation</span>
+                                <span className="platform-badge-sub">PS5 & PS4</span>
+                            </div>
+                        </Link>
+
+                        <Link to="/games" className="platform-badge-card platform-epic" title="Explorar catálogo de juegos para Epic Games">
+                            <div className="platform-badge-icon-box">
+                                <SiEpicgames className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">Epic Games</span>
+                                <span className="platform-badge-sub">Store & Launcher</span>
+                            </div>
+                        </Link>
+
+                        <Link to="/games" className="platform-badge-card platform-android" title="Explorar catálogo de juegos para Android">
+                            <div className="platform-badge-icon-box">
+                                <FaAndroid className="platform-badge-icon" />
+                            </div>
+                            <div className="platform-badge-info">
+                                <span className="platform-badge-name">Android</span>
+                                <span className="platform-badge-sub">Mobile Gaming</span>
+                            </div>
+                        </Link>
                     </div>
                 </div>
-            </header>
+            </section>
 
             {/* Popular Games Slider */}
             <section id="popular-games" className="games-section">
