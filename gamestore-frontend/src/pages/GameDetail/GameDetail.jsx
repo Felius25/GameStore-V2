@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getGameById, getRecommendedGames } from "../../api/game.api";
-import { addToCart } from "../../api/cart.api";
+import { useCart } from "../../context/CartContext";
 import { useAlert } from "../../context/AlertContext";
 import PlatformIcon from "../../components/PlatformIcon/PlatformIcon";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -11,6 +11,7 @@ import "./GameDetail.css";
 
 const GameDetail = () => {
     const { id } = useParams();
+    const { addToCartItem } = useCart();
     const { success: notifySuccess, error: notifyError } = useAlert();
     const [game, setGame] = useState(null);
     const [recommendedGames, setRecommendedGames] = useState([]);
@@ -39,13 +40,27 @@ const GameDetail = () => {
         loadGame();
     }, [id]);
 
-    const handleAddToCart = async (platformId) => {
+    const handleAddToCart = async () => {
+        if (!selectedPlatform) return;
         try {
-            await addToCart(platformId, 1);
+            await addToCartItem({
+                gamePlatformId: selectedPlatform.gamePlatformId,
+                quantity: 1,
+                gameId: game.id,
+                title: game.title,
+                coverImage: selectedPlatform.coverImage || game.coverImage,
+                stock: selectedPlatform.stock,
+                platformId: selectedPlatform.id,
+                platformName: selectedPlatform.platformName,
+                unit_price: selectedPlatform.price,
+                genres: Array.isArray(game.genres) 
+                    ? game.genres.map(g => (typeof g === "object" ? g.name : g)).join(", ") 
+                    : (game.genres || "")
+            });
             notifySuccess(`"${game?.title || 'Juego'}" fue añadido a tu carrito`, "¡Añadido al Carrito!");
         } catch (error) {
             notifyError(
-                error.response?.data?.message || "No se pudo agregar el juego al carrito",
+                error.message || error.response?.data?.message || "No se pudo agregar el juego al carrito",
                 "Error al Agregar"
             );
         }
@@ -134,7 +149,7 @@ const GameDetail = () => {
                     <div className="detail-actions">
                         <button
                             className="add-to-cart-btn"
-                            onClick={() => handleAddToCart(selectedPlatform?.gamePlatformId)}
+                            onClick={handleAddToCart}
                             disabled={selectedPlatform?.stock <= 0}
                         >
                             {selectedPlatform?.stock <= 0 ? 'No disponible' : 'Agregar al carrito'}

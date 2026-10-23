@@ -1,16 +1,28 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { 
     getStats, 
     getRecentPurchases, 
     getTopGames, 
     getAllUsers, 
     searchUser,
-    updateUserRole 
+    updateUserRole,
+    getLowStockGames
 } from "../../api/admin.api";
 import { useAlert } from "../../context/AlertContext";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
-import { FaSearch, FaUserShield, FaUser, FaCrown, FaUsers } from "react-icons/fa";
+import PlatformIcon from "../../components/PlatformIcon/PlatformIcon";
+import { 
+    FaSearch, 
+    FaUser, 
+    FaCrown, 
+    FaUsers, 
+    FaExclamationTriangle, 
+    FaBoxes, 
+    FaArrowRight,
+    FaCheckCircle
+} from "react-icons/fa";
 
 import "./AdminDashboard.css";
 
@@ -22,11 +34,13 @@ const AdminDashboard = () => {
         users: 0,
         games: 0,
         purchases: 0,
-        revenue: 0
+        revenue: 0,
+        lowStock: 0
     });
 
     const [recentPurchases, setRecentPurchases] = useState([]);
     const [topGames, setTopGames] = useState([]);
+    const [lowStockGames, setLowStockGames] = useState([]);
     const [allUsers, setAllUsers] = useState([]);
     const [email, setEmail] = useState("");
     const [updatingUserId, setUpdatingUserId] = useState(null);
@@ -78,17 +92,19 @@ const AdminDashboard = () => {
     useEffect(() => {
         const loadDashboardData = async () => {
             try {
-                const [statsData, purchasesData, topGamesData, usersData] = await Promise.all([
+                const [statsData, purchasesData, topGamesData, usersData, lowStockData] = await Promise.all([
                     getStats(),
                     getRecentPurchases(),
                     getTopGames(),
-                    getAllUsers()
+                    getAllUsers(),
+                    getLowStockGames(5)
                 ]);
 
                 if (statsData) setStats(statsData);
                 if (purchasesData) setRecentPurchases(purchasesData);
                 if (topGamesData) setTopGames(topGamesData);
                 if (usersData) setAllUsers(usersData);
+                if (lowStockData) setLowStockGames(lowStockData);
             } catch (error) {
                 console.error("Error al cargar datos del dashboard:", error);
             }
@@ -113,17 +129,71 @@ const AdminDashboard = () => {
         return () => clearTimeout(timer);
     }, [email]);
 
+    // Conteo detallado de niveles de urgencia de stock
+    const outOfStockCount = lowStockGames.filter(g => Number(g.stock) === 0).length;
+    const criticalStockCount = lowStockGames.filter(g => Number(g.stock) > 0 && Number(g.stock) <= 2).length;
+    const moderateLowCount = lowStockGames.filter(g => Number(g.stock) > 2 && Number(g.stock) <= 5).length;
+
     return (
         <div className="admin-dashboard-container">
             <div className="dashboard-header">
                 <div>
                     <h1 className="dashboard-title">Dashboard Analítico</h1>
-                    <p className="dashboard-subtitle">Control de ventas, catálogo y gestión de roles de usuarios.</p>
+                    <p className="dashboard-subtitle">Control de ventas, catálogo, inventario y gestión de usuarios.</p>
                 </div>
-                <button className="secondary-btn back-panel-btn" onClick={() => window.history.back()}>
-                    Volver al Panel
-                </button>
+                <div style={{ display: 'flex', gap: '12px' }}>
+                    <Link to="/admin/games" className="secondary-btn manage-games-nav-btn">
+                        <FaBoxes /> Gestionar Juegos
+                    </Link>
+                    <button className="secondary-btn back-panel-btn" onClick={() => window.history.back()}>
+                        Volver al Panel
+                    </button>
+                </div>
             </div>
+
+            {/* ALERTA / ALARMA VISUAL DE STOCK BAJO */}
+            {lowStockGames.length > 0 && (
+                <div className="admin-low-stock-banner glass-panel">
+                    <div className="alarm-beacon-box">
+                        <span className="beacon-pulse"></span>
+                        <FaExclamationTriangle className="alarm-icon" />
+                    </div>
+
+                    <div className="alarm-content">
+                        <div className="alarm-headline">
+                            <h3 className="alarm-title">
+                                ¡Alerta de Inventario Crítico! ({lowStockGames.length} {lowStockGames.length === 1 ? 'juego en riesgo' : 'juegos en riesgo'})
+                            </h3>
+                            <div className="alarm-badges-row">
+                                {outOfStockCount > 0 && (
+                                    <span className="alarm-badge out-of-stock">
+                                        🔴 {outOfStockCount} Agotado{outOfStockCount > 1 ? 's' : ''}
+                                    </span>
+                                )}
+                                {criticalStockCount > 0 && (
+                                    <span className="alarm-badge critical-stock">
+                                        🟠 {criticalStockCount} Crítico (1-2 unid.)
+                                    </span>
+                                )}
+                                {moderateLowCount > 0 && (
+                                    <span className="alarm-badge moderate-stock">
+                                        🟡 {moderateLowCount} Bajo (3-5 unid.)
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                        <p className="alarm-description">
+                            Detectamos títulos con existencias mínimas o agotadas. Actualiza las unidades disponibles para evitar que los clientes se queden sin licencias digitales.
+                        </p>
+                    </div>
+
+                    <div className="alarm-actions">
+                        <Link to="/admin/games" className="alarm-action-btn primary-alarm-btn">
+                            <FaBoxes /> Reponer Stock Ahora
+                        </Link>
+                    </div>
+                </div>
+            )}
 
             {/* Stats Indicators Grid */}
             <div className="stats-grid">
@@ -158,6 +228,123 @@ const AdminDashboard = () => {
                         <h3 className="stat-value">{formatCurrency(stats.revenue)}</h3>
                     </div>
                 </div>
+
+                {/* Stat Card de Alerta de Stock */}
+                <div className={`stat-card glass-panel ${lowStockGames.length > 0 ? 'stock-warning-card' : 'stock-safe-card'}`}>
+                    <div className={`stat-icon-wrapper ${lowStockGames.length > 0 ? 'stock-alarm-icon' : 'stock-safe-icon'}`}>
+                        {lowStockGames.length > 0 ? '⚠️' : '📦'}
+                    </div>
+                    <div className="stat-info">
+                        <span className="stat-label">Stock en Riesgo</span>
+                        <h3 className="stat-value" style={{ color: lowStockGames.length > 0 ? '#fb7185' : '#34d399' }}>
+                            {lowStockGames.length}
+                        </h3>
+                        <span className="stat-sublabel">
+                            {lowStockGames.length > 0 ? 'Requieren reposición' : 'Inventario óptimo'}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            {/* SECCIÓN DEDICADA: ALERTA DE STOCK CRÍTICO */}
+            <div className="recent-purchases-section glass-panel low-stock-section">
+                <div className="users-section-topbar">
+                    <div className="users-title-block">
+                        <div className="title-with-badge">
+                            <FaExclamationTriangle className="section-icon-warning" />
+                            <h2>Alertas de Inventario: Stock Bajo o Agotado</h2>
+                            <span className={`count-pill ${lowStockGames.length > 0 ? 'warning-pill' : 'safe-pill'}`}>
+                                {lowStockGames.length}
+                            </span>
+                        </div>
+                        <p className="users-hint">
+                            Monitor en tiempo real de títulos con existencias iguales o menores a 5 unidades.
+                        </p>
+                    </div>
+
+                    <Link to="/admin/games" className="secondary-btn manage-inventory-top-btn">
+                        <FaBoxes /> Administrar Catálogo
+                    </Link>
+                </div>
+
+                {lowStockGames.length === 0 ? (
+                    <div className="safe-inventory-box">
+                        <FaCheckCircle className="safe-inventory-icon" />
+                        <div>
+                            <h4>¡Inventario en estado excelente!</h4>
+                            <p>No hay juegos con stock crítico en este momento. Todos los títulos cuentan con más de 5 unidades disponibles.</p>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="table-responsive">
+                        <table className="dashboard-table low-stock-table">
+                            <thead>
+                                <tr>
+                                    <th>Juego</th>
+                                    <th className="text-center">Plataforma</th>
+                                    <th className="text-center">Estado del Stock</th>
+                                    <th className="text-right">Precio</th>
+                                    <th className="text-right">Acción</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {lowStockGames.map((game) => {
+                                    const isZero = Number(game.stock) === 0;
+                                    const isCritical = Number(game.stock) > 0 && Number(game.stock) <= 2;
+
+                                    return (
+                                        <tr key={`${game.gamePlatformId}-${game.platform_name}`} className={isZero ? "out-of-stock-row" : ""}>
+                                            <td className="username-cell">
+                                                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                                                    {game.coverImage && (
+                                                        <img 
+                                                            src={game.coverImage} 
+                                                            alt={game.title} 
+                                                            className="game-thumbnail" 
+                                                        />
+                                                    )}
+                                                    <div>
+                                                        <span style={{ fontWeight: 600, display: 'block', color: 'var(--text-main)' }}>
+                                                            {game.title}
+                                                        </span>
+                                                        <span style={{ fontSize: '0.78rem', color: '#94a3b8' }}>
+                                                            ID Juego: #{game.gameId} | Plataforma ID: #{game.gamePlatformId}
+                                                        </span>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td className="text-center">
+                                                <span className="platform-tag-pill">
+                                                    <PlatformIcon platform={game.platform_name} />
+                                                    <span style={{ marginLeft: '6px' }}>{game.platform_name}</span>
+                                                </span>
+                                            </td>
+
+                                            <td className="text-center">
+                                                <span className={`stock-status-badge ${isZero ? 'badge-danger' : isCritical ? 'badge-critical' : 'badge-warning'}`}>
+                                                    <span className="badge-pulse-dot"></span>
+                                                    {isZero ? 'Agotado (0 unid.)' : `${game.stock} unid. restantes`}
+                                                </span>
+                                            </td>
+
+                                            <td className="text-right purchase-total">
+                                                {formatCurrency(game.price)}
+                                            </td>
+
+                                            <td className="text-right">
+                                                <Link to="/admin/games" className="reponer-btn" title="Ir a editar este juego">
+                                                    <span>Reponer</span>
+                                                    <FaArrowRight />
+                                                </Link>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
+                            </tbody>
+                        </table>
+                    </div>
+                )}
             </div>
 
             {/* Gestión de Usuarios Registrados y Roles */}

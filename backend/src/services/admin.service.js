@@ -17,6 +17,10 @@ class AdminService {
         adminRepository.getTopGames();
     }
 
+    async getLowStockGames(threshold) {
+        return await adminRepository.getLowStockGames(threshold);
+    }
+
     async getRecentPurchases() {
 
         return await

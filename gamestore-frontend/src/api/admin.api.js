@@ -22,6 +22,13 @@ async () => {
     return response.data;
 };
 
+export const getLowStockGames = async (threshold = 5) => {
+    const response = await api.get(
+        `/admin/low-stock?threshold=${threshold}`
+    );
+    return response.data;
+};
+
 export const getRecentPurchases =
 async () => {
 

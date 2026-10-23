@@ -1,7 +1,7 @@
 import { formatCurrency } from "../../utils/formatCurrency";
 import { FaShieldAlt, FaBolt, FaLock } from "react-icons/fa";
 
-const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false }) => {
+const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false, isLoggedIn = true }) => {
     return (
         <aside className="cart-summary-sidebar">
             <div className="summary-card glass-panel">
@@ -17,7 +17,6 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false }) =>
                     </div>
 
                     <div className="summary-row">
-                        <span className="summary-label">Entrega</span>
                         <span className="free-shipping">
                             <FaBolt className="bolt-icon" /> Inmediata (Digital)
                         </span>
@@ -45,6 +44,11 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false }) =>
                             <span className="btn-spinner"></span>
                             <span>Procesando orden...</span>
                         </>
+                    ) : !isLoggedIn ? (
+                        <>
+                            <FaLock className="checkout-lock-icon" />
+                            <span>Iniciar Sesión para Comprar</span>
+                        </>
                     ) : (
                         <>
                             <FaLock className="checkout-lock-icon" />
@@ -52,6 +56,12 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false }) =>
                         </>
                     )}
                 </button>
+
+                {!isLoggedIn && (
+                    <p className="summary-guest-hint" style={{ marginTop: '12px', fontSize: '0.85rem', color: '#94a3b8', textAlign: 'center', lineHeight: '1.4' }}>
+                        🔒 Inicia sesión o regístrate para procesar tu orden y recibir tus licencias.
+                    </p>
+                )}
 
                 {/* Sellos de confianza y seguridad gamer */}
                 <div className="summary-trust-badges">

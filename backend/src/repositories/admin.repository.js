@@ -6,13 +6,34 @@ class AdminRepository {
         const [[games]] = await pool.query("SELECT COUNT(*) AS total FROM games");
         const [[purchases]] = await pool.query("SELECT COUNT(*) AS total FROM purchases");
         const [[revenue]] = await pool.query("SELECT COALESCE(SUM(total), 0) AS total FROM purchases");
+        const [[lowStock]] = await pool.query("SELECT COUNT(*) AS total FROM game_platforms WHERE stock <= 5");
 
         return {
             users: users.total,
             games: games.total,
             purchases: purchases.total,
-            revenue: revenue.total
+            revenue: revenue.total,
+            lowStock: lowStock.total
         };
+    }
+
+    async getLowStockGames(threshold = 5) {
+        const [rows] = await pool.query(`
+            SELECT
+                gp.id AS gamePlatformId,
+                g.id AS gameId,
+                g.title,
+                p.name AS platform_name,
+                gp.stock,
+                gp.price,
+                gp.cover_image_url AS coverImage
+            FROM game_platforms gp
+            INNER JOIN games g ON gp.game_id = g.id
+            INNER JOIN platforms p ON gp.platform_id = p.id
+            WHERE gp.stock <= ?
+            ORDER BY gp.stock ASC, g.title ASC
+        `, [Number(threshold) || 5]);
+        return rows;
     }
 
     async getTopGames() {

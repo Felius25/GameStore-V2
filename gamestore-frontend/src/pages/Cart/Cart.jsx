@@ -1,45 +1,35 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { getCart, deleteCartItem, updateCartItem } from "../../api/cart.api";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { createPurchase } from "../../api/purchase.api";
+import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../context/CartContext";
 import { useAlert } from "../../context/AlertContext";
 import CartItem from "../../components/Cart/CartItem";
 import CartSummary from "../../components/Cart/CartSummary";
-import { FaGamepad, FaArrowLeft, FaShoppingCart } from "react-icons/fa";
+import { FaGamepad, FaArrowLeft, FaShoppingCart, FaUserLock } from "react-icons/fa";
 import "./Cart.css";
 
 const Cart = () => {
-    const { success: notifySuccess, error: notifyError } = useAlert();
-    const [cart, setCart] = useState({
-        items: [],
-        total: 0
-    });
-    const [isLoading, setIsLoading] = useState(true);
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const {
+        cart,
+        isLoading,
+        deleteCartItemById,
+        updateCartItemQty,
+        clearCart,
+        loadCart,
+        totalQuantity
+    } = useCart();
+    const { success: notifySuccess, error: notifyError, info: notifyInfo } = useAlert();
+
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [updatingItemId, setUpdatingItemId] = useState(null);
 
-    const loadCart = async (showLoading = false) => {
-        if (showLoading) setIsLoading(true);
-        try {
-            const data = await getCart();
-            setCart(data || { items: [], total: 0 });
-        } catch (error) {
-            console.error("Error al cargar carrito:", error);
-            notifyError("No se pudo cargar tu carrito", "Error");
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadCart(true);
-    }, []);
-
     const handleDelete = async (itemId) => {
         try {
-            await deleteCartItem(itemId);
+            await deleteCartItemById(itemId);
             notifySuccess("Producto eliminado del carrito", "Carrito Actualizado");
-            await loadCart();
         } catch (error) {
             console.error(error);
             notifyError("No se pudo eliminar el producto", "Error");
@@ -50,12 +40,11 @@ const Cart = () => {
         if (quantity < 1) return;
         setUpdatingItemId(itemId);
         try {
-            await updateCartItem(itemId, quantity);
-            await loadCart();
+            await updateCartItemQty(itemId, quantity);
         } catch (error) {
             console.error(error);
             notifyError(
-                error.response?.data?.message || "No se pudo actualizar la cantidad",
+                error.message || error.response?.data?.message || "No se pudo actualizar la cantidad",
                 "Error"
             );
         } finally {
@@ -64,21 +53,28 @@ const Cart = () => {
     };
 
     const handlePurchase = async () => {
+        // Si no está registrado o logueado, redirigir al login guardando la intención de compra
+        if (!user) {
+            notifyInfo(
+                "Debes iniciar sesión para realizar la compra. Tus productos están a salvo en tu carrito.",
+                "Iniciar Sesión Requerido"
+            );
+            sessionStorage.setItem("redirect_after_login", "/cart");
+            navigate("/login", { state: { from: { pathname: "/cart" } } });
+            return;
+        }
+
         setIsCheckingOut(true);
         try {
             const paymentResult = await createPurchase();
             if (paymentResult === "SUCCESS") {
-                setCart({
-                    items: [],
-                    total: 0
-                });
+                await clearCart();
                 notifySuccess("¡Tu orden ha sido procesada con éxito!", "¡Compra Exitosa!");
             }
         } catch (error) {
             console.error(error);
             notifyError(
-                error.response?.data?.message ||
-                "Error al procesar la compra",
+                error.response?.data?.message || "Error al procesar la compra",
                 "Fallo al Comprar"
             );
             await loadCart();
@@ -86,8 +82,6 @@ const Cart = () => {
             setIsCheckingOut(false);
         }
     };
-
-    const totalQuantity = cart.items.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
     if (isLoading) {
         return (
@@ -122,6 +116,26 @@ const Cart = () => {
                 </Link>
             </div>
 
+            {/* Aviso informativo para usuarios no logueados */}
+            {!user && cart.items.length > 0 && (
+                <div className="cart-guest-banner glass-panel">
+                    <div className="cart-guest-banner-info">
+                        <FaUserLock className="cart-guest-banner-icon" />
+                        <div>
+                            <strong>Modo Invitado Activo:</strong> Puedes gestionar tu carrito libremente. Al hacer clic en <em>Iniciar Sesión para Comprar</em>, ingresarás a tu cuenta y tus juegos se sincronizarán al instante.
+                        </div>
+                    </div>
+                    <Link
+                        to="/login"
+                        state={{ from: { pathname: "/cart" } }}
+                        onClick={() => sessionStorage.setItem("redirect_after_login", "/cart")}
+                        className="cart-guest-banner-btn"
+                    >
+                        Iniciar Sesión
+                    </Link>
+                </div>
+            )}
+
             {/* Contenido: Vacío o Lista con Resumen */}
             {cart.items.length === 0 ? (
                 <div className="empty-cart-message glass-panel">
@@ -155,6 +169,7 @@ const Cart = () => {
                         total={cart.total}
                         onPurchase={handlePurchase}
                         isCheckingOut={isCheckingOut}
+                        isLoggedIn={Boolean(user)}
                     />
                 </div>
             )}

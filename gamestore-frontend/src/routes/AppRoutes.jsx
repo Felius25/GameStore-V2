@@ -104,11 +104,7 @@ const AppRoutes = () => {
 
                 <Route
                     path="/cart"
-                    element={
-                        <ProtectedRoute>
-                            <Cart />
-                        </ProtectedRoute>
-                    }
+                    element={<Cart />}
                 />
 
                 <Route

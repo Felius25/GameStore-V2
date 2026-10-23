@@ -136,7 +136,9 @@ const Register = () => {
     const handleSocialSuccess = (result, providerName) => {
         login(result.user, result.token);
         notifySuccess(`¡Bienvenido, ${result.user?.username || ""}!`, `Cuenta vinculada con ${providerName}`);
-        navigate("/");
+        const destination = sessionStorage.getItem("redirect_after_login") || "/";
+        sessionStorage.removeItem("redirect_after_login");
+        navigate(destination, { replace: true });
     };
 
     const handleSocialError = (message) => {

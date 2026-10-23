@@ -53,6 +53,19 @@ class AdminController {
         }
     }
 
+    async getLowStockGames(req, res) {
+        try {
+            const threshold = req.query.threshold || 5;
+            const games = await adminService.getLowStockGames(threshold);
+            res.json(games);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({
+                message: "Error obteniendo juegos con bajo stock"
+            });
+        }
+    }
+
     async getRecentPurchases(
         req,
         res

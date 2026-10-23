@@ -34,6 +34,13 @@ router.get(
 );
 
 router.get(
+    "/low-stock",
+    authenticate,
+    requireRole("ADMIN"),
+    adminController.getLowStockGames
+);
+
+router.get(
     "/recent-purchases",
     authenticate,
     requireRole("ADMIN"),

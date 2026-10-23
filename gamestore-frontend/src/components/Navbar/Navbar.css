@@ -341,3 +341,27 @@
     text-align: center;
   }
 }
+
+/* Cart Badge in Navbar */
+.cart-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.nav-cart-badge {
+  background: linear-gradient(135deg, var(--primary) 0%, #06b6d4 100%);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  box-shadow: 0 2px 8px var(--primary-glow);
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}

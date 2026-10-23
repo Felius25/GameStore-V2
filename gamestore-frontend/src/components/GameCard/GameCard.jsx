@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
-import { addToCart } from "../../api/cart.api";
+import { useCart } from "../../context/CartContext";
 import { useAlert } from "../../context/AlertContext";
 import "./GameCard.css";
 
@@ -9,16 +9,26 @@ const GameCard = ({
     game,
     index = 0
 }) => {
+    const { addToCartItem } = useCart();
     const { success: notifySuccess, error: notifyError } = useAlert();
     const isOutOfStock = game.stock <= 0;
 
     const handleAddToCart = async () => {
         try {
-            await addToCart(game.id, 1);
+            await addToCartItem({
+                gamePlatformId: game.id,
+                quantity: 1,
+                gameId: game.id,
+                title: game.title,
+                coverImage: game.coverImage,
+                stock: game.stock,
+                unit_price: game.price,
+                genres: game.genres || ""
+            });
             notifySuccess(`"${game.title}" agregado al carrito`, "¡Añadido al Carrito!");
         } catch (error) {
             notifyError(
-                error.response?.data?.message || "Error al agregar al carrito",
+                error.message || error.response?.data?.message || "Error al agregar al carrito",
                 "Error al Agregar"
             );
         }
