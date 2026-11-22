@@ -8,7 +8,8 @@ const BASE_GAME_SELECT = `
         g.slug,
         ANY_VALUE(gp.id) AS gamePlatformId,
         MIN(gp.price) AS price, 
-        ANY_VALUE(gp.stock) AS stock, 
+        SUM(gp.stock) AS stock, 
+        MIN(gp.stock) AS minPlatformStock,
         ANY_VALUE(gp.cover_image_url) AS coverImage,
         (
             SELECT GROUP_CONCAT(DISTINCT p.name ORDER BY gp_sub.display_order SEPARATOR ', ')
@@ -16,6 +17,12 @@ const BASE_GAME_SELECT = `
             INNER JOIN platforms p ON p.id = gp_sub.platform_id
             WHERE gp_sub.game_id = g.id
         ) AS platforms,
+        (
+            SELECT GROUP_CONCAT(CONCAT(p.name, ':', gp_sub.stock) ORDER BY gp_sub.display_order SEPARATOR ' | ')
+            FROM game_platforms gp_sub
+            INNER JOIN platforms p ON p.id = gp_sub.platform_id
+            WHERE gp_sub.game_id = g.id
+        ) AS platformStocks,
         (
             SELECT GROUP_CONCAT(DISTINCT gen.name SEPARATOR ', ')
             FROM game_genres gg_sub
@@ -434,6 +441,25 @@ const remove = async (id) => {
     return result;
 };
 
+const addStockToGame = async (gameId, amount, platformId = null) => {
+    const qty = Number(amount);
+    if (!qty || qty <= 0) {
+        throw new Error("La cantidad de stock a agregar debe ser mayor a 0");
+    }
+
+    if (platformId) {
+        await pool.query(
+            "UPDATE game_platforms SET stock = stock + ? WHERE game_id = ? AND platform_id = ?",
+            [qty, gameId, Number(platformId)]
+        );
+    } else {
+        await pool.query(
+            "UPDATE game_platforms SET stock = stock + ? WHERE game_id = ?",
+            [qty, gameId]
+        );
+    }
+};
+
 const updateStock = async (connection, gamePlatformId, newStock) => {
     if (newStock < 0) {
         throw new Error("Stock cannot be negative");
@@ -471,6 +497,22 @@ const getGenres = async () => {
     return rows;
 };
 
+const createGenre = async ({ name, slug }) => {
+    const [existing] = await pool.query(
+        "SELECT id, name, slug FROM genres WHERE LOWER(name) = LOWER(?) OR slug = ? LIMIT 1",
+        [name, slug]
+    );
+    if (existing.length > 0) {
+        return existing[0];
+    }
+
+    const [result] = await pool.query(
+        "INSERT INTO genres (name, slug, is_active) VALUES (?, ?, TRUE)",
+        [name, slug]
+    );
+    return { id: result.insertId, name, slug };
+};
+
 const getPlatforms = async () => {
     const [rows] = await pool.query(
         "SELECT id, name, slug FROM platforms WHERE is_active = TRUE ORDER BY display_order"
@@ -483,6 +525,22 @@ const getPublishers = async () => {
         "SELECT id, name, slug FROM publishers WHERE is_active = TRUE ORDER BY name"
     );
     return rows;
+};
+
+const createPublisher = async ({ name, slug }) => {
+    const [existing] = await pool.query(
+        "SELECT id, name, slug FROM publishers WHERE LOWER(name) = LOWER(?) OR slug = ? LIMIT 1",
+        [name, slug]
+    );
+    if (existing.length > 0) {
+        return existing[0];
+    }
+
+    const [result] = await pool.query(
+        "INSERT INTO publishers (name, slug, is_active) VALUES (?, ?, TRUE)",
+        [name, slug]
+    );
+    return { id: result.insertId, name, slug };
 };
 
 const getReleaseYears = async () => {
@@ -585,11 +643,14 @@ module.exports = {
     create,
     update,
     remove,
+    addStockToGame,
     updateStock,
     searchGames,
     getGenres,
+    createGenre,
     getPlatforms,
     getPublishers,
+    createPublisher,
     getReleaseYears,
     getRequirements,
     getPopularGames,

@@ -12,6 +12,7 @@ const storage = new CloudinaryStorage({
   cloudinary,
   folder: "uploads",
   allowedFormats: ["jpg", "png", "jpeg", "webp"],
+  transformation: [{ quality: "auto", fetch_format: "auto" }],
   filename: (req, file, cb) => {
     cb(null, Date.now() + "-" + file.originalname.split(".")[0]);
   }

@@ -15,10 +15,12 @@ const getGameById = async (id) => {
     }
 
     // 2. Traemos todas las relaciones en paralelo de forma segura
-    const images = await gameRepository.getImages(id);
-    const trailers = await gameRepository.getTrailers(id);
-    const platforms = await gameRepository.getPlatformsByGameId(id);
-    const genreIds = await gameRepository.getGenreIdsByGameId(id);
+    const [images, trailers, platforms, genreIds] = await Promise.all([
+        gameRepository.getImages(id),
+        gameRepository.getTrailers(id),
+        gameRepository.getPlatformsByGameId(id),
+        gameRepository.getGenreIdsByGameId(id)
+    ]);
 
     // 3. Calculamos datos agregados heredados
     const coverImage = platforms[0]?.coverImage || game.imageUrl || null;
@@ -92,6 +94,14 @@ const deleteGame = async (
     await gameRepository.remove(id);
 };
 
+const addGameStock = async (id, amount, platformId = null) => {
+    const game = await gameRepository.findFullById(id);
+    if (!game) {
+        throw new Error("Juego no encontrado");
+    }
+    await gameRepository.addStockToGame(id, amount, platformId);
+};
+
 const searchGames = async (
     search
 ) => {
@@ -106,6 +116,10 @@ const getGenres = async () => {
     return await gameRepository.getGenres();
 };
 
+const createGenre = async (data) => {
+    return await gameRepository.createGenre(data);
+};
+
 const getPlatforms = async () => {
     return await gameRepository.getPlatforms();
 }
@@ -113,6 +127,10 @@ const getPlatforms = async () => {
 const getPublishers = async () => {
     return await gameRepository.getPublishers();
 }
+
+const createPublisher = async (data) => {
+    return await gameRepository.createPublisher(data);
+};
 
 const getReleaseYears = async () => {
     return await gameRepository.getReleaseYears();
@@ -140,10 +158,13 @@ module.exports = {
     createGame,
     updateGame,
     deleteGame,
+    addGameStock,
     searchGames,
     getGenres,
+    createGenre,
     getPlatforms,
     getPublishers,
+    createPublisher,
     getReleaseYears,
     getRequirements,
     getPopularGames,

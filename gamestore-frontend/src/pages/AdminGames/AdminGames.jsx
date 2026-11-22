@@ -5,10 +5,15 @@ import {
   createGame,
   updateGame,
   deleteGame,
+  addGameStock,
   getGenres,
+  createGenre,
   getPlatforms,
   getPublishers,
+  createPublisher,
   getRequirements,
+  searchExternalGames,
+  getExternalGameDetails,
 } from "../../api/game.api";
 
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -62,6 +67,59 @@ const extractYoutubeVideoId = (input) => {
   return value;
 };
 
+const compressImageToWebP = (file, maxWidth = 1600, quality = 0.82) => {
+  return new Promise((resolve) => {
+    if (!file || !file.type.startsWith("image/") || file.type === "image/webp") {
+      resolve(file);
+      return;
+    }
+
+    const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
+
+    img.onload = () => {
+      URL.revokeObjectURL(objectUrl);
+      let { width, height } = img;
+
+      if (width > maxWidth) {
+        height = Math.round((height * maxWidth) / width);
+        width = maxWidth;
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            resolve(file);
+            return;
+          }
+          const baseName = file.name ? file.name.replace(/\.[^/.]+$/, "") : `img-${Date.now()}`;
+          const compressedFile = new File([blob], `${baseName}.webp`, {
+            type: "image/webp",
+            lastModified: Date.now(),
+          });
+          resolve(compressedFile);
+        },
+        "image/webp",
+        quality
+      );
+    };
+
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      resolve(file);
+    };
+
+    img.src = objectUrl;
+  });
+};
+
 const slugify = (text) =>
   text
     .toLowerCase()
@@ -83,21 +141,59 @@ const AdminGames = () => {
   });
 
   const [mainCoverFile, setMainCoverFile] = useState(null);
+  const [mainCoverUrl, setMainCoverUrl] = useState("");
   const [mainCoverPreview, setMainCoverPreview] = useState("");
   const [platformCoverFiles, setPlatformCoverFiles] = useState({});
   const [existingGalleryImages, setExistingGalleryImages] = useState([]);
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [galleryPreviews, setGalleryPreviews] = useState([]);
+  const [galleryUrlInput, setGalleryUrlInput] = useState("");
+  const [bulkPrice, setBulkPrice] = useState("");
+  const [bulkStock, setBulkStock] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [loadingEdit, setLoadingEdit] = useState(false);
   const [formError, setFormError] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
+  const [externalQuery, setExternalQuery] = useState("");
+  const [externalResults, setExternalResults] = useState([]);
+  const [searchingExternal, setSearchingExternal] = useState(false);
+  const [importingExternal, setImportingExternal] = useState(false);
+  const [showNewPublisherInput, setShowNewPublisherInput] = useState(false);
+  const [newPublisherName, setNewPublisherName] = useState("");
+  const [creatingPublisher, setCreatingPublisher] = useState(false);
+  const [newGenreName, setNewGenreName] = useState("");
+  const [creatingGenre, setCreatingGenre] = useState(false);
+  const [stockFilter, setStockFilter] = useState("all"); // all | low | out
+  const [restockGameId, setRestockGameId] = useState(null);
+  const [restockAmount, setRestockAmount] = useState("10");
+  const [restocking, setRestocking] = useState(false);
 
-    const filteredGames = games.filter((game) => {
-    const titleMatches = game.title.toLowerCase().includes(searchTerm.toLowerCase().trim());
-    const genreMatches = (game.genres || "").toLowerCase().includes(searchTerm.toLowerCase().trim());
-    
-    return titleMatches || genreMatches; // Busca por título o por género
+  const LOW_STOCK_THRESHOLD = 5;
+
+  const isGameOutOfStock = (game) => Number(game.stock) <= 0;
+  const isGameLowStock = (game) => {
+    const total = Number(game.stock);
+    const minPlat =
+      game.minPlatformStock !== undefined && game.minPlatformStock !== null
+        ? Number(game.minPlatformStock)
+        : total;
+    return total > 0 && (total <= LOW_STOCK_THRESHOLD || minPlat <= LOW_STOCK_THRESHOLD);
+  };
+
+  const outOfStockCount = games.filter(isGameOutOfStock).length;
+  const lowStockCount = games.filter(isGameLowStock).length;
+
+  const filteredGames = games.filter((game) => {
+    const query = searchTerm.toLowerCase().trim();
+    const titleMatches = (game.title || "").toLowerCase().includes(query);
+    const genreMatches = (game.genres || "").toLowerCase().includes(query);
+    const platformMatches = (game.platforms || "").toLowerCase().includes(query);
+    const matchesSearch = !query || titleMatches || genreMatches || platformMatches;
+
+    if (!matchesSearch) return false;
+    if (stockFilter === "out") return isGameOutOfStock(game);
+    if (stockFilter === "low") return isGameLowStock(game) || isGameOutOfStock(game);
+    return true;
   });
 
   const handleChange = (e) => {
@@ -156,32 +252,106 @@ const AdminGames = () => {
     });
   };
 
-  const handlePlatformFileChange = (index, file) => {
+  const handlePlatformFileChange = async (index, file) => {
     if (!file) return;
 
+    const compressed = await compressImageToWebP(file);
     setPlatformCoverFiles((prev) => ({
       ...prev,
-      [index]: file,
+      [index]: compressed,
     }));
 
     handlePlatformFieldChange(index, "cover_image_url", "");
   };
 
-  const handleMainCoverChange = (file) => {
+  const handleMainCoverChange = async (file) => {
     if (!file) return;
 
-    setMainCoverFile(file);
-    setMainCoverPreview(URL.createObjectURL(file));
+    const compressed = await compressImageToWebP(file);
+    setMainCoverFile(compressed);
+    setMainCoverUrl("");
+    setMainCoverPreview(URL.createObjectURL(compressed));
   };
 
-  const handleGalleryChange = (files) => {
-    const selected = Array.from(files || []);
+  const handleMainCoverUrlChange = (url) => {
+    const cleanUrl = url.trim();
+    setMainCoverUrl(url);
+    setMainCoverFile(null);
+    setMainCoverPreview(cleanUrl);
+  };
 
-    setGalleryFiles((prev) => [...prev, ...selected]);
+  const handleGalleryChange = async (files) => {
+    const selected = Array.from(files || []);
+    if (!selected.length) return;
+
+    const compressedFiles = await Promise.all(
+      selected.map((file) => compressImageToWebP(file))
+    );
+
+    setGalleryFiles((prev) => [...prev, ...compressedFiles]);
     setGalleryPreviews((prev) => [
       ...prev,
-      ...selected.map((file) => URL.createObjectURL(file)),
+      ...compressedFiles.map((file) => URL.createObjectURL(file)),
     ]);
+  };
+
+  const handleAddGalleryUrls = () => {
+    if (!galleryUrlInput.trim()) return;
+
+    const urls = galleryUrlInput
+      .split(/[\n,]+/)
+      .map((u) => u.trim())
+      .filter((u) => u.startsWith("http://") || u.startsWith("https://"));
+
+    if (urls.length > 0) {
+      setExistingGalleryImages((prev) => [...prev, ...urls]);
+      setGalleryUrlInput("");
+    }
+  };
+
+  const handleGalleryPaste = async (e) => {
+    const items = Array.from(e.clipboardData?.items || []);
+    const imageFiles = items
+      .filter((item) => item.type.startsWith("image/"))
+      .map((item) => item.getAsFile())
+      .filter(Boolean);
+
+    if (imageFiles.length > 0) {
+      e.preventDefault();
+      await handleGalleryChange(imageFiles);
+    }
+  };
+
+  const applyBulkPriceAndStock = () => {
+    setFormData((prev) => ({
+      ...prev,
+      platforms: prev.platforms.map((p) => ({
+        ...p,
+        price: bulkPrice !== "" ? bulkPrice : p.price,
+        stock: bulkStock !== "" ? bulkStock : p.stock,
+      })),
+    }));
+  };
+
+  const addAllCatalogPlatforms = () => {
+    if (!catalog.platforms.length) return;
+    setFormData((prev) => {
+      const existingIds = new Set(prev.platforms.map((p) => Number(p.platform_id)).filter(Boolean));
+      const newRows = catalog.platforms
+        .filter((cp) => !existingIds.has(Number(cp.id)))
+        .map((cp) => ({
+          platform_id: cp.id,
+          price: bulkPrice || prev.platforms[0]?.price || "",
+          stock: bulkStock || prev.platforms[0]?.stock || "",
+          cover_image_url: "",
+        }));
+
+      const cleanedCurrent = prev.platforms.filter((p) => p.platform_id);
+      return {
+        ...prev,
+        platforms: [...cleanedCurrent, ...newRows],
+      };
+    });
   };
 
   const removeGalleryPreview = (index) => {
@@ -221,11 +391,15 @@ const AdminGames = () => {
     setEditingId(null);
     setFormData(INITIAL_FORM);
     setMainCoverFile(null);
+    setMainCoverUrl("");
     setMainCoverPreview("");
     setPlatformCoverFiles({});
     setExistingGalleryImages([]);
     setGalleryFiles([]);
     setGalleryPreviews([]);
+    setGalleryUrlInput("");
+    setBulkPrice("");
+    setBulkStock("");
     setFormError("");
   };
 
@@ -289,6 +463,10 @@ const AdminGames = () => {
 
       if (mainCoverFile) {
         gamePayload.append("image", mainCoverFile);
+      } else if (mainCoverUrl.trim()) {
+        gamePayload.append("cover_image_url", mainCoverUrl.trim());
+      } else if (mainCoverPreview && mainCoverPreview.startsWith("http")) {
+        gamePayload.append("cover_image_url", mainCoverPreview);
       }
 
       Object.entries(platformCoverFiles).forEach(([index, file]) => {
@@ -347,14 +525,14 @@ const AdminGames = () => {
     }
   };
 
-  const handleEditClick = async (game) => {
+  const populateFormFromGame = async (game, isDuplicate = false) => {
     setLoadingEdit(true);
     setFormError("");
 
     try {
       const fullGame = await getGameById(game.id);
 
-      setEditingId(fullGame.id);
+      setEditingId(isDuplicate ? null : fullGame.id);
       setMainCoverFile(null);
       setPlatformCoverFiles({});
       setGalleryFiles([]);
@@ -363,13 +541,15 @@ const AdminGames = () => {
       // 1. CORRECCIÓN GÉNEROS: Soporta tanto Arrays nativos como Strings separados por comas
       let parsedGenres = [];
       if (Array.isArray(fullGame.genreIds)) {
-        parsedGenres = fullGame.genreIds.map(Number);
+        parsedGenres = fullGame.genreIds.map((g) => (typeof g === "object" ? Number(g.id) : Number(g)));
       } else if (Array.isArray(fullGame.genres)) {
-        parsedGenres = fullGame.genres.map(g => typeof g === 'object' ? Number(g.id) : Number(g));
+        parsedGenres = fullGame.genres.map((g) => (typeof g === "object" ? Number(g.id) : Number(g)));
       } else if (fullGame.genre_ids || fullGame.genreIds) {
-        // Por si viene como un String crudo "1,2,3" desde la BD
         const rawIds = fullGame.genre_ids || fullGame.genreIds;
-        parsedGenres = String(rawIds).split(',').map(id => Number(id.trim())).filter(Boolean);
+        parsedGenres = String(rawIds)
+          .split(",")
+          .map((id) => Number(id.trim()))
+          .filter(Boolean);
       }
 
       // 2. CORRECCIÓN PLATAFORMAS: Forzamos que se guarden como Números para que hagan match con el selector
@@ -393,8 +573,12 @@ const AdminGames = () => {
             }))
           : [{ ...EMPTY_TRAILER }];
 
+      const nextTitle = isDuplicate ? `${fullGame.title || ""} (Copia)` : fullGame.title || "";
+      const nextSlug = isDuplicate ? slugify(nextTitle) : fullGame.slug || "";
+      const coverUrl = fullGame.imageUrl || fullGame.coverImage || "";
+
       setFormData({
-        title: fullGame.title || "",
+        title: nextTitle,
         description: fullGame.description || "",
         age_rating: fullGame.age_rating || fullGame.ageRating || "",
         developer: fullGame.developer || "",
@@ -403,24 +587,52 @@ const AdminGames = () => {
           fullGame.requirements_level_id || fullGame.requirementsLevelId || ""
         ),
         release_year: fullGame.release_year || fullGame.releaseYear || "",
-        slug: fullGame.slug || "",
+        slug: nextSlug,
         genres: parsedGenres,
         platforms: parsedPlatforms,
         trailers: parsedTrailers,
       });
 
-      setMainCoverPreview(fullGame.imageUrl || fullGame.coverImage || "");
-      
+      setMainCoverUrl(coverUrl);
+      setMainCoverPreview(coverUrl);
+
       // 4. GALERÍA: Se extrae la propiedad de forma segura validando si es un array de objetos o strings
       setExistingGalleryImages(
-        (fullGame.images || []).map((img) => typeof img === 'object' ? img.image_url : img).filter(Boolean)
+        (fullGame.images || [])
+          .map((img) => (typeof img === "object" ? img.image_url : img))
+          .filter(Boolean)
       );
-      
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (error) {
-      console.error("Error al cargar juego para edición:", error);
+      console.error("Error al cargar juego:", error);
       setFormError("No se pudo cargar la información del juego.");
     } finally {
       setLoadingEdit(false);
+    }
+  };
+
+  const handleEditClick = (game) => populateFormFromGame(game, false);
+  const handleDuplicateClick = (game) => populateFormFromGame(game, true);
+
+  const handleQuickRestock = async (gameId, customAmount = null) => {
+    const amount = Number(customAmount ?? restockAmount);
+    if (!amount || amount <= 0) return;
+
+    setRestocking(true);
+    try {
+      await addGameStock(gameId, amount);
+      notifySuccess(
+        `Se agregaron +${amount} unidades de stock a todas las plataformas del juego.`,
+        "Stock Actualizado"
+      );
+      setRestockGameId(null);
+      await loadGames();
+    } catch (error) {
+      notifyError("No se pudo actualizar el stock del juego.", "Error de Stock");
+      console.error("Error en restock:", error);
+    } finally {
+      setRestocking(false);
     }
   };
 
@@ -447,6 +659,185 @@ const AdminGames = () => {
     } catch (error) {
       notifyError("No se pudo eliminar el juego.", "Error al Eliminar");
       console.error("Error al eliminar el juego:", error);
+    }
+  };
+
+  const handleCreateQuickPublisher = async () => {
+    const trimmed = newPublisherName.trim();
+    if (!trimmed) return;
+
+    setCreatingPublisher(true);
+    try {
+      const created = await createPublisher(trimmed);
+      setCatalog((prev) => {
+        const exists = prev.publishers.some((p) => Number(p.id) === Number(created.id));
+        const nextPublishers = exists
+          ? prev.publishers
+          : [...prev.publishers, created].sort((a, b) => a.name.localeCompare(b.name));
+        return { ...prev, publishers: nextPublishers };
+      });
+      setFormData((prev) => ({ ...prev, publisher_id: String(created.id) }));
+      setNewPublisherName("");
+      setShowNewPublisherInput(false);
+      notifySuccess(`Editor "${created.name}" agregado y seleccionado.`, "Editor Creado");
+    } catch (error) {
+      notifyError("No se pudo crear el editor.", "Error");
+      console.error("Error creando publisher:", error);
+    } finally {
+      setCreatingPublisher(false);
+    }
+  };
+
+  const handleCreateQuickGenre = async () => {
+    const trimmed = newGenreName.trim();
+    if (!trimmed) return;
+
+    setCreatingGenre(true);
+    try {
+      const created = await createGenre(trimmed);
+      const numericId = Number(created.id);
+      setCatalog((prev) => {
+        const exists = prev.genres.some((g) => Number(g.id) === numericId);
+        const nextGenres = exists
+          ? prev.genres
+          : [...prev.genres, created].sort((a, b) => a.name.localeCompare(b.name));
+        return { ...prev, genres: nextGenres };
+      });
+      setFormData((prev) => ({
+        ...prev,
+        genres: prev.genres.includes(numericId)
+          ? prev.genres
+          : [...prev.genres, numericId],
+      }));
+      setNewGenreName("");
+      notifySuccess(`Género "${created.name}" agregado y marcado.`, "Género Creado");
+    } catch (error) {
+      notifyError("No se pudo crear el género.", "Error");
+      console.error("Error creando género:", error);
+    } finally {
+      setCreatingGenre(false);
+    }
+  };
+
+  const handleExternalSearch = async () => {
+    const query = externalQuery.trim();
+    if (!query) return;
+
+    setSearchingExternal(true);
+    try {
+      const results = await searchExternalGames(query);
+      setExternalResults(results || []);
+    } catch (error) {
+      notifyError("No se pudo buscar en el catálogo de Steam.", "Error de Búsqueda");
+      console.error("Error buscando en Steam:", error);
+    } finally {
+      setSearchingExternal(false);
+    }
+  };
+
+  const handleImportExternalGame = async (appId) => {
+    setImportingExternal(true);
+    try {
+      const details = await getExternalGameDetails(appId);
+
+      let matchedPublisher = catalog.publishers.find(
+        (p) =>
+          p.name.toLowerCase().includes((details.publisherName || "").toLowerCase()) ||
+          (details.publisherName || "").toLowerCase().includes(p.name.toLowerCase())
+      );
+
+      if (!matchedPublisher && details.publisherName) {
+        try {
+          const createdPub = await createPublisher(details.publisherName);
+          matchedPublisher = createdPub;
+          setCatalog((prev) => {
+            const exists = prev.publishers.some((p) => Number(p.id) === Number(createdPub.id));
+            return {
+              ...prev,
+              publishers: exists
+                ? prev.publishers
+                : [...prev.publishers, createdPub].sort((a, b) => a.name.localeCompare(b.name)),
+            };
+          });
+        } catch (e) {
+          console.error("No se pudo auto-crear el editor de Steam:", e);
+        }
+      }
+
+      const genreMap = {
+        acción: "action",
+        action: "action",
+        aventura: "adventure",
+        adventure: "adventure",
+        rol: "rpg",
+        rpg: "rpg",
+        estrategia: "strategy",
+        strategy: "strategy",
+        simulación: "simulation",
+        simulation: "simulation",
+        deportes: "sports",
+        sports: "sports",
+        carreras: "racing",
+        racing: "racing",
+        indie: "indie",
+      };
+
+      const matchedGenres = [];
+      (details.genres || []).forEach((gName) => {
+        const lower = gName.toLowerCase();
+        const targetSlug = genreMap[lower] || slugify(lower);
+        const found = catalog.genres.find(
+          (cg) => cg.slug === targetSlug || cg.name.toLowerCase() === lower
+        );
+        if (found && !matchedGenres.includes(found.id)) {
+          matchedGenres.push(found.id);
+        }
+      });
+
+      // Limpiamos modo edición y cualquier residuo del juego anterior antes de cargar el nuevo de Steam
+      setEditingId(null);
+      setMainCoverFile(null);
+      setPlatformCoverFiles({});
+      setGalleryFiles([]);
+      setGalleryPreviews([]);
+      setGalleryUrlInput("");
+      setBulkPrice("");
+      setBulkStock("");
+      setFormError("");
+
+      setFormData({
+        ...INITIAL_FORM,
+        title: details.title || "",
+        slug: slugify(details.title || ""),
+        description: details.description || "",
+        developer: details.developer || "",
+        release_year: details.releaseYear || "",
+        age_rating: details.ageRating || "12+",
+        publisher_id: matchedPublisher ? String(matchedPublisher.id) : "",
+        requirements_level_id: "",
+        genres: matchedGenres,
+        platforms: [{ ...EMPTY_PLATFORM }],
+        trailers: [{ ...EMPTY_TRAILER }],
+      });
+
+      const nextCover = details.coverImage || "";
+      setMainCoverUrl(nextCover);
+      setMainCoverPreview(nextCover);
+      setExistingGalleryImages(
+        Array.isArray(details.screenshots) ? details.screenshots : []
+      );
+
+      setExternalResults([]);
+      setExternalQuery("");
+      notifySuccess(
+        `Datos e imágenes de "${details.title}" cargados automáticamente. Solo asigna Editor, Requisitos y Precio/Stock.`,
+        "Juego Importado"
+      );
+    } catch (error) {
+      notifyError("No se pudieron importar los detalles del juego.", "Error al Importar");
+      console.error("Error importando desde Steam:", error);
+    } finally {
+      setImportingExternal(false);
     }
   };
 
@@ -479,6 +870,59 @@ const AdminGames = () => {
             message={formError}
             onClose={() => setFormError("")}
           />
+
+          <div className="external-import-box glass-panel">
+            <label className="form-label external-import-title">
+              Autocompletar datos e imágenes desde Steam (Opcional)
+            </label>
+            <div className="external-search-bar">
+              <input
+                type="text"
+                value={externalQuery}
+                onChange={(e) => setExternalQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    handleExternalSearch();
+                  }
+                }}
+                placeholder="Escribe el nombre del juego (ej. Cyberpunk 2077, God of War...)"
+                className="input-text-area"
+              />
+              <button
+                type="button"
+                className="secondary-btn quick-action-btn"
+                onClick={handleExternalSearch}
+                disabled={searchingExternal || importingExternal}
+              >
+                {searchingExternal ? "Buscando..." : "Buscar en Steam"}
+              </button>
+            </div>
+
+            {externalResults.length > 0 && (
+              <div className="external-results-list">
+                {externalResults.map((item) => (
+                  <div
+                    key={item.appId}
+                    className="external-result-item"
+                    onClick={() => handleImportExternalGame(item.appId)}
+                  >
+                    {item.tinyImage && (
+                      <img src={item.tinyImage} alt={item.title} />
+                    )}
+                    <span className="external-result-title">{item.title}</span>
+                    <button
+                      type="button"
+                      className="secondary-btn quick-action-btn"
+                      disabled={importingExternal}
+                    >
+                      {importingExternal ? "Importando..." : "Importar datos y fotos"}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
 
           <form onSubmit={handleSubmit} className="admin-game-form">
             <div className="form-group">
@@ -537,7 +981,16 @@ const AdminGames = () => {
 
             <div className="form-row">
               <div className="form-group">
-                <label className="form-label">Editor (Publisher)</label>
+                <div className="label-with-action">
+                  <label className="form-label">Editor (Publisher)</label>
+                  <button
+                    type="button"
+                    className="inline-link-btn"
+                    onClick={() => setShowNewPublisherInput((prev) => !prev)}
+                  >
+                    {showNewPublisherInput ? "Cancelar" : "+ Nuevo editor"}
+                  </button>
+                </div>
                 <select
                   name="publisher_id"
                   value={formData.publisher_id}
@@ -552,6 +1005,32 @@ const AdminGames = () => {
                     </option>
                   ))}
                 </select>
+
+                {showNewPublisherInput && (
+                  <div className="quick-inline-create">
+                    <input
+                      type="text"
+                      value={newPublisherName}
+                      onChange={(e) => setNewPublisherName(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter") {
+                          e.preventDefault();
+                          handleCreateQuickPublisher();
+                        }
+                      }}
+                      placeholder="Nombre del nuevo editor (ej. Sega, Sony...)"
+                      className="input-text-area"
+                    />
+                    <button
+                      type="button"
+                      className="secondary-btn quick-action-btn"
+                      onClick={handleCreateQuickPublisher}
+                      disabled={creatingPublisher}
+                    >
+                      {creatingPublisher ? "..." : "Guardar"}
+                    </button>
+                  </div>
+                )}
               </div>
 
               <div className="form-group">
@@ -606,15 +1085,24 @@ const AdminGames = () => {
             </div>
 
             <div className="form-group">
-              <label className="form-label">Portada principal (Cloudinary)</label>
-              <input
-                type="file"
-                accept="image/*"
-                className="file-input"
-                onChange={(e) =>
-                  handleMainCoverChange(e.target.files?.[0] || null)
-                }
-              />
+              <label className="form-label">Portada principal (Archivo o URL directa)</label>
+              <div className="cover-input-group">
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="file-input"
+                  onChange={(e) =>
+                    handleMainCoverChange(e.target.files?.[0] || null)
+                  }
+                />
+                <input
+                  type="url"
+                  value={mainCoverUrl}
+                  placeholder="O pega aquí la URL directa de la portada (https://...)"
+                  onChange={(e) => handleMainCoverUrlChange(e.target.value)}
+                  className="input-text-area"
+                />
+              </div>
               {mainCoverPreview && (
                 <img
                   src={mainCoverPreview}
@@ -638,12 +1126,73 @@ const AdminGames = () => {
                   </label>
                 ))}
               </div>
+
+              <div className="quick-inline-create genre-inline-create">
+                <input
+                  type="text"
+                  value={newGenreName}
+                  onChange={(e) => setNewGenreName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") {
+                      e.preventDefault();
+                      handleCreateQuickGenre();
+                    }
+                  }}
+                  placeholder="¿Falta un género o categoría? Escríbelo aquí (ej. Metroidvania, Cooperativo...)"
+                  className="input-text-area"
+                />
+                <button
+                  type="button"
+                  className="secondary-btn quick-action-btn"
+                  onClick={handleCreateQuickGenre}
+                  disabled={creatingGenre}
+                >
+                  {creatingGenre ? "Creando..." : "+ Crear y marcar"}
+                </button>
+              </div>
             </div>
 
             <div className="form-group-separator">
-              <label className="form-label section-title-label">
-                Configuración por Plataforma
-              </label>
+              <div className="section-header-flex">
+                <label className="form-label section-title-label">
+                  Configuración por Plataforma
+                </label>
+                <button
+                  type="button"
+                  className="secondary-btn quick-action-btn"
+                  onClick={addAllCatalogPlatforms}
+                >
+                  + Agregar todas las plataformas
+                </button>
+              </div>
+
+              <div className="bulk-platform-bar glass-panel">
+                <span className="bulk-bar-label">Llenado rápido:</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="100"
+                  value={bulkPrice}
+                  onChange={(e) => setBulkPrice(e.target.value)}
+                  placeholder="Precio base ($)"
+                  className="input-text-area"
+                />
+                <input
+                  type="number"
+                  min="0"
+                  value={bulkStock}
+                  onChange={(e) => setBulkStock(e.target.value)}
+                  placeholder="Stock base"
+                  className="input-text-area"
+                />
+                <button
+                  type="button"
+                  className="secondary-btn quick-action-btn"
+                  onClick={applyBulkPriceAndStock}
+                >
+                  Aplicar a todas
+                </button>
+              </div>
 
               {formData.platforms.map((plat, index) => (
                 <div key={index} className="platform-dynamic-row glass-panel">
@@ -711,19 +1260,34 @@ const AdminGames = () => {
 
                   <div className="form-group">
                     <label className="form-label">
-                      Portada específica de esta plataforma
+                      Portada específica (Opcional: si se deja vacío usa la portada principal)
                     </label>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="file-input"
-                      onChange={(e) =>
-                        handlePlatformFileChange(
-                          index,
-                          e.target.files?.[0] || null
-                        )
-                      }
-                    />
+                    <div className="cover-input-group">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="file-input"
+                        onChange={(e) =>
+                          handlePlatformFileChange(
+                            index,
+                            e.target.files?.[0] || null
+                          )
+                        }
+                      />
+                      <input
+                        type="url"
+                        value={plat.cover_image_url || ""}
+                        placeholder="O pega URL de portada específica..."
+                        onChange={(e) =>
+                          handlePlatformFieldChange(
+                            index,
+                            "cover_image_url",
+                            e.target.value
+                          )
+                        }
+                        className="input-text-area"
+                      />
+                    </div>
                     {plat.cover_image_url && !platformCoverFiles[index] && (
                       <img
                         src={plat.cover_image_url}
@@ -754,10 +1318,27 @@ const AdminGames = () => {
               </button>
             </div>
 
-            <div className="form-group-separator">
+            <div className="form-group-separator" onPaste={handleGalleryPaste}>
               <label className="form-label section-title-label">
-                Galería de imágenes (Cloudinary)
+                Galería de imágenes (Archivos, URLs o pegar con Ctrl+V)
               </label>
+
+              <div className="gallery-url-bar">
+                <input
+                  type="text"
+                  value={galleryUrlInput}
+                  onChange={(e) => setGalleryUrlInput(e.target.value)}
+                  placeholder="Pega una o varias URLs de imágenes separadas por coma..."
+                  className="input-text-area"
+                />
+                <button
+                  type="button"
+                  className="secondary-btn quick-action-btn"
+                  onClick={handleAddGalleryUrls}
+                >
+                  + Añadir URL(s)
+                </button>
+              </div>
 
               {existingGalleryImages.length > 0 && (
                 <div className="gallery-preview-grid">
@@ -807,26 +1388,42 @@ const AdminGames = () => {
                 Trailers de YouTube
               </label>
 
-              {formData.trailers.map((trailer, index) => (
-                <div key={index} className="trailer-row">
-                  <input
-                    type="url"
-                    value={trailer.url}
-                    placeholder="https://www.youtube.com/watch?v=..."
-                    onChange={(e) => handleTrailerChange(index, e.target.value)}
-                    className="input-text-area"
-                  />
-                  {formData.trailers.length > 1 && (
-                    <button
-                      type="button"
-                      className="danger-btn delete-btn"
-                      onClick={() => removeTrailerRow(index)}
-                    >
-                      Quitar
-                    </button>
-                  )}
-                </div>
-              ))}
+              {formData.trailers.map((trailer, index) => {
+                const videoId = extractYoutubeVideoId(trailer.url);
+                const isValidId = videoId && videoId.length === 11;
+
+                return (
+                  <div key={index} className="trailer-item-block">
+                    <div className="trailer-row">
+                      <input
+                        type="text"
+                        value={trailer.url}
+                        placeholder="Pega enlace de YouTube, Shorts o ID del video..."
+                        onChange={(e) => handleTrailerChange(index, e.target.value)}
+                        className="input-text-area"
+                      />
+                      {formData.trailers.length > 1 && (
+                        <button
+                          type="button"
+                          className="danger-btn delete-btn"
+                          onClick={() => removeTrailerRow(index)}
+                        >
+                          Quitar
+                        </button>
+                      )}
+                    </div>
+                    {isValidId && (
+                      <div className="trailer-thumbnail-preview">
+                        <img
+                          src={`https://img.youtube.com/vi/${videoId}/mqdefault.jpg`}
+                          alt="Vista previa de YouTube"
+                        />
+                        <span>ID detectado: {videoId}</span>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
 
               <button
                 type="button"
@@ -864,69 +1461,213 @@ const AdminGames = () => {
         </div>
 
         <div className="admin-games-list-section glass-panel">
-          <h2>Videojuegos Registrados</h2>
-
-          {/* 1. Input del buscador */}
-          <div className="admin-search-container">
-            <input
-              type="text"
-              placeholder="Buscar juego por título o género..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="admin-search-input"
-            />
+          <div className="list-header-row">
+            <h2>Videojuegos Registrados ({games.length})</h2>
           </div>
 
-          {/* 2. Tu lista adaptada */}
+          {(outOfStockCount > 0 || lowStockCount > 0) && (
+            <div className="stock-alert-banner">
+              <div className="stock-alert-info">
+                <strong>Alerta de Inventario:</strong>{" "}
+                {outOfStockCount > 0 && (
+                  <span className="alert-tag danger">
+                    {outOfStockCount} agotado{outOfStockCount > 1 ? "s" : ""}
+                  </span>
+                )}
+                {lowStockCount > 0 && (
+                  <span className="alert-tag warning">
+                    {lowStockCount} con poco stock (≤ {LOW_STOCK_THRESHOLD} unid.)
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                className="secondary-btn quick-action-btn"
+                onClick={() =>
+                  setStockFilter((prev) => (prev === "low" ? "all" : "low"))
+                }
+              >
+                {stockFilter === "low" ? "Ver todos" : "Ver afectados"}
+              </button>
+            </div>
+          )}
+
+          <div className="admin-list-toolbar">
+            <div className="admin-search-container">
+              <input
+                type="text"
+                placeholder="Buscar por título, género o plataforma..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="admin-search-input input-text-area"
+              />
+            </div>
+
+            <div className="stock-filter-pills">
+              <button
+                type="button"
+                className={`filter-pill ${stockFilter === "all" ? "active" : ""}`}
+                onClick={() => setStockFilter("all")}
+              >
+                Todos ({games.length})
+              </button>
+              <button
+                type="button"
+                className={`filter-pill warning ${stockFilter === "low" ? "active" : ""}`}
+                onClick={() => setStockFilter("low")}
+              >
+                Poco Stock / Crítico ({lowStockCount + outOfStockCount})
+              </button>
+              <button
+                type="button"
+                className={`filter-pill danger ${stockFilter === "out" ? "active" : ""}`}
+                onClick={() => setStockFilter("out")}
+              >
+                Agotados ({outOfStockCount})
+              </button>
+            </div>
+          </div>
+
           <div className="admin-games-list">
             {filteredGames.length === 0 ? (
               <p className="no-games-alert">
-                {games.length === 0 
-                  ? "No hay juegos registrados en el catálogo." 
-                  : "No se encontraron juegos que coincidan con la búsqueda."}
+                {games.length === 0
+                  ? "No hay juegos registrados en el catálogo."
+                  : "No se encontraron juegos que coincidan con el filtro actual."}
               </p>
             ) : (
-              filteredGames.map((game) => (
-                <div key={game.id} className="admin-game-card">
-                  <div className="admin-game-card-info">
-                    <span className="admin-game-genre">
-                      {game.genres || "Sin género"}
-                    </span>
-                    <h3>{game.title}</h3>
-                    <div className="admin-game-meta">
-                      <span className="price">
-                        {formatCurrency(game.price || 0)}
-                      </span>
-                      <span
-                        className={`stock ${Number(game.stock) <= 0 ? "out" : ""}`}
-                      >
-                        {Number(game.stock) <= 0
-                          ? "Sin stock"
-                          : `${game.stock} unid.`}
-                      </span>
-                    </div>
-                    <div className="admin-game-platforms">
-                      Plataformas: {game.platforms || "Ninguna"}
-                    </div>
-                  </div>
+              filteredGames.map((game) => {
+                const isOut = isGameOutOfStock(game);
+                const isLow = isGameLowStock(game);
+                const isRestockingThis = restockGameId === game.id;
 
-                  <div className="admin-game-card-actions">
-                    <button
-                      className="secondary-btn edit-btn"
-                      onClick={() => handleEditClick(game)}
-                      disabled={loadingEdit}
-                    >
-                      Editar
-                    </button>
-                    <button
-                      className="danger-btn delete-btn"
-                      onClick={() => handleDelete(game.id)}
-                    >
-                      Eliminar
-                    </button>
+                return (
+                  <div
+                    key={game.id}
+                    className={`admin-game-card ${isOut ? "card-out-stock" : isLow ? "card-low-stock" : ""}`}
+                  >
+                    <div className="admin-game-card-main">
+                      {game.coverImage && (
+                        <img
+                          src={game.coverImage}
+                          alt={game.title}
+                          className="admin-game-thumb"
+                        />
+                      )}
+
+                      <div className="admin-game-card-info">
+                        <div className="admin-game-badges">
+                          <span className="admin-game-genre">
+                            {game.genres || "Sin género"}
+                          </span>
+                          {isOut && (
+                            <span className="stock-badge out">AGOTADO</span>
+                          )}
+                          {!isOut && isLow && (
+                            <span className="stock-badge low">POCO STOCK</span>
+                          )}
+                        </div>
+
+                        <h3>{game.title}</h3>
+
+                        <div className="admin-game-meta">
+                          <span className="price">
+                            {formatCurrency(game.price || 0)}
+                          </span>
+                          <span
+                            className={`stock ${isOut ? "out" : isLow ? "low" : ""}`}
+                          >
+                            {isOut
+                              ? "0 unid. (Sin stock)"
+                              : `${game.stock} unid. totales`}
+                          </span>
+                        </div>
+
+                        <div className="admin-game-platforms">
+                          {game.platformStocks
+                            ? `Stock por plataforma: ${game.platformStocks}`
+                            : `Plataformas: ${game.platforms || "Ninguna"}`}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="admin-game-card-right">
+                      <div className="admin-game-card-actions">
+                        <button
+                          type="button"
+                          className="secondary-btn restock-btn"
+                          onClick={() =>
+                            setRestockGameId(isRestockingThis ? null : game.id)
+                          }
+                          title="Agregar unidades de stock rápidamente"
+                        >
+                          + Stock
+                        </button>
+                        <button
+                          className="secondary-btn edit-btn"
+                          onClick={() => handleEditClick(game)}
+                          disabled={loadingEdit}
+                        >
+                          Editar
+                        </button>
+                        <button
+                          className="secondary-btn edit-btn"
+                          onClick={() => handleDuplicateClick(game)}
+                          disabled={loadingEdit}
+                          title="Clonar datos de este juego para crear otro rápido"
+                        >
+                          Duplicar
+                        </button>
+                        <button
+                          className="danger-btn delete-btn"
+                          onClick={() => handleDelete(game.id)}
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+
+                      {isRestockingThis && (
+                        <div className="quick-restock-popover">
+                          <span className="restock-label">Sumar a cada plataforma:</span>
+                          <div className="restock-controls">
+                            <button
+                              type="button"
+                              className="secondary-btn mini-stock-btn"
+                              onClick={() => handleQuickRestock(game.id, 5)}
+                              disabled={restocking}
+                            >
+                              +5
+                            </button>
+                            <button
+                              type="button"
+                              className="secondary-btn mini-stock-btn"
+                              onClick={() => handleQuickRestock(game.id, 10)}
+                              disabled={restocking}
+                            >
+                              +10
+                            </button>
+                            <input
+                              type="number"
+                              min="1"
+                              value={restockAmount}
+                              onChange={(e) => setRestockAmount(e.target.value)}
+                              className="input-text-area restock-input"
+                            />
+                            <button
+                              type="button"
+                              className="submit-btn mini-stock-btn"
+                              onClick={() => handleQuickRestock(game.id)}
+                              disabled={restocking}
+                            >
+                              {restocking ? "..." : "Aplicar"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))
+                );
+              })
             )}
           </div>
         </div>

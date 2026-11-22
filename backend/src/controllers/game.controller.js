@@ -110,6 +110,7 @@ const normalizeGamePayload = (body) => {
             body.requirementsLevelId ||
             body.requirements_level_id
         ),
+        coverImage: body.coverImage || body.cover_image_url || null,
         genres,
         platforms,
         existingImages,
@@ -173,14 +174,26 @@ const getUploadedUrl = (file) =>
         }
     
         // Fallbacks automáticos de portadas
+        if (!gameData.coverImage && payload.coverImage) {
+            gameData.coverImage = payload.coverImage;
+        }
+
         if (!gameData.coverImage && gameData.platforms[0]?.coverImageUrl) {
             gameData.coverImage = gameData.platforms[0].coverImageUrl;
         }
-    
+
         if (!gameData.coverImage && gameData.images.length) {
             gameData.coverImage = gameData.images[0];
         }
-    
+
+        // Si se subió una portada principal pero las plataformas no tienen portada propia, la heredan
+        if (gameData.coverImage) {
+            gameData.platforms = gameData.platforms.map((platform) => ({
+                ...platform,
+                coverImageUrl: platform.coverImageUrl || gameData.coverImage
+            }));
+        }
+
         // Mapeo final para que coincida exactamente con la columna de tu tabla GAMES (image_url)
         gameData.imageUrl = gameData.coverImage;
     
@@ -327,6 +340,19 @@ async (req, res) => {
     }
 };
 
+const addGameStock = async (req, res) => {
+    try {
+        const gameId = Number(req.params.id);
+        const amount = Number(req.body.amount);
+        const platformId = req.body.platformId ? Number(req.body.platformId) : null;
+
+        await gameService.addGameStock(gameId, amount, platformId);
+        res.status(200).json({ message: "Stock actualizado correctamente" });
+    } catch (error) {
+        res.status(400).json({ message: error.message });
+    }
+};
+
 const searchGames = async (
     req,
     res
@@ -378,6 +404,29 @@ const getGenres = async (req, res) => {
     }
 };
 
+const slugifyText = (text = "") =>
+    String(text)
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+
+const createGenre = async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        if (!name) {
+            return res.status(400).json({ message: "El nombre del género es obligatorio." });
+        }
+
+        const slug = slugifyText(req.body.slug || name);
+        const genre = await gameService.createGenre({ name, slug });
+        res.status(201).json(genre);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
 const getPlatforms = async (req, res) => {
     try {
 
@@ -403,6 +452,21 @@ const getPublishers = async (req, res) => {
         res.status(500).json({
             message: error.message
         });
+    }
+};
+
+const createPublisher = async (req, res) => {
+    try {
+        const name = String(req.body.name || "").trim();
+        if (!name) {
+            return res.status(400).json({ message: "El nombre del editor es obligatorio." });
+        }
+
+        const slug = slugifyText(req.body.slug || name);
+        const publisher = await gameService.createPublisher({ name, slug });
+        res.status(201).json(publisher);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
     }
 };
 
@@ -476,19 +540,100 @@ const getRecommendedGames = async (req, res) => {
     }
 };
 
+const searchExternalGames = async (req, res) => {
+    try {
+        const term = String(req.query.q || "").trim();
+        if (!term) {
+            return res.json([]);
+        }
+
+        const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&l=spanish&cc=US`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const items = (data.items || []).slice(0, 8).map((item) => ({
+            appId: item.id,
+            title: item.name,
+            tinyImage: item.tiny_image,
+        }));
+
+        res.json(items);
+    } catch (error) {
+        console.error("Error buscando en Steam:", error);
+        res.status(500).json({ message: "No se pudo consultar el catálogo externo." });
+    }
+};
+
+const getExternalGameDetails = async (req, res) => {
+    try {
+        const { appId } = req.params;
+        const url = `https://store.steampowered.com/api/appdetails?appids=${encodeURIComponent(appId)}&l=spanish`;
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const entry = data?.[appId];
+        if (!entry || !entry.success || !entry.data) {
+            return res.status(404).json({ message: "No se encontraron detalles para este juego." });
+        }
+
+        const info = entry.data;
+
+        const yearMatch = (info.release_date?.date || "").match(/\b(19\d{2}|20\d{2})\b/);
+        const releaseYear = yearMatch ? Number(yearMatch[1]) : new Date().getFullYear();
+
+        const requiredAge = Number(info.required_age) || 0;
+        let ageRating = "12+";
+        if (requiredAge >= 18) ageRating = "18+";
+        else if (requiredAge >= 16) ageRating = "16+";
+        else if (requiredAge >= 12) ageRating = "12+";
+        else if (requiredAge >= 7) ageRating = "7+";
+        else if (requiredAge > 0) ageRating = "3+";
+
+        const screenshots = (info.screenshots || [])
+            .slice(0, 6)
+            .map((s) => s.path_full || s.path_thumbnail)
+            .filter(Boolean);
+
+        const cleanDescription = (info.short_description || info.detailed_description || "")
+            .replace(/<[^>]*>/g, "")
+            .trim();
+
+        res.json({
+            appId: info.steam_appid,
+            title: info.name || "",
+            description: cleanDescription,
+            developer: (info.developers || [])[0] || "",
+            publisherName: (info.publishers || [])[0] || "",
+            releaseYear,
+            ageRating,
+            coverImage: info.header_image || screenshots[0] || "",
+            screenshots,
+            genres: (info.genres || []).map((g) => g.description),
+        });
+    } catch (error) {
+        console.error("Error obteniendo detalles de Steam:", error);
+        res.status(500).json({ message: "Error al importar datos del juego." });
+    }
+};
+
 module.exports = {
     getGames,
     getGameById,
     createGame,
     updateGame,
     deleteGame,
+    addGameStock,
     searchGames,
     getGenres,
+    createGenre,
     getPlatforms,
     getPublishers,
+    createPublisher,
     getReleaseYears,
     getRequirements,
     getPopularGames,
     getRecentGames,
-    getRecommendedGames
+    getRecommendedGames,
+    searchExternalGames,
+    getExternalGameDetails
 }

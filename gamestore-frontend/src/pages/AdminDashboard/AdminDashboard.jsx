@@ -9,6 +9,7 @@ import {
     updateUserRole,
     getLowStockGames
 } from "../../api/admin.api";
+import { addGameStock } from "../../api/game.api";
 import { useAlert } from "../../context/AlertContext";
 import { useAuth } from "../../context/AuthContext";
 import { formatCurrency } from "../../utils/formatCurrency";
@@ -44,6 +45,29 @@ const AdminDashboard = () => {
     const [allUsers, setAllUsers] = useState([]);
     const [email, setEmail] = useState("");
     const [updatingUserId, setUpdatingUserId] = useState(null);
+    const [restockingRowId, setRestockingRowId] = useState(null);
+
+    const handleQuickDashboardRestock = async (game, amount = 10) => {
+        setRestockingRowId(game.gamePlatformId);
+        try {
+            await addGameStock(game.gameId, amount, game.platformId || null);
+            notifySuccess(
+                `Se agregaron +${amount} unidades a "${game.title}" (${game.platform_name}).`,
+                "Stock Repuesto"
+            );
+            const [statsData, lowStockData] = await Promise.all([
+                getStats(),
+                getLowStockGames(5)
+            ]);
+            if (statsData) setStats(statsData);
+            if (lowStockData) setLowStockGames(lowStockData);
+        } catch (error) {
+            console.error("Error al reponer stock desde dashboard:", error);
+            notifyError("No se pudo reponer el stock.", "Error");
+        } finally {
+            setRestockingRowId(null);
+        }
+    };
 
     const handleSearch = async () => {
         try {
@@ -333,10 +357,21 @@ const AdminDashboard = () => {
                                             </td>
 
                                             <td className="text-right">
-                                                <Link to="/admin/games" className="reponer-btn" title="Ir a editar este juego">
-                                                    <span>Reponer</span>
-                                                    <FaArrowRight />
-                                                </Link>
+                                                <div style={{ display: 'inline-flex', gap: '8px', alignItems: 'center', justifyContent: 'flex-end' }}>
+                                                    <button
+                                                        type="button"
+                                                        className="reponer-btn"
+                                                        onClick={() => handleQuickDashboardRestock(game, 10)}
+                                                        disabled={restockingRowId === game.gamePlatformId}
+                                                        title="Sumar +10 unidades inmediatamente"
+                                                    >
+                                                        <span>{restockingRowId === game.gamePlatformId ? "..." : "+10 Stock"}</span>
+                                                    </button>
+                                                    <Link to="/admin/games" className="reponer-btn" title="Ir al catálogo de juegos">
+                                                        <span>Ir</span>
+                                                        <FaArrowRight />
+                                                    </Link>
+                                                </div>
                                             </td>
                                         </tr>
                                     );

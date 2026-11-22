@@ -21,17 +21,41 @@ const upload =
 require("../middlewares/upload.middleware");
 
 router.get(
+    "/external/search",
+    authenticate,
+    requireRole("ADMIN"),
+    gameController.searchExternalGames
+);
+router.get(
+    "/external/:appId",
+    authenticate,
+    requireRole("ADMIN"),
+    gameController.getExternalGameDetails
+);
+router.get(
     "/search",
     gameController.searchGames
 );
 router.get("/genres",
     gameController.getGenres
 );
+router.post(
+    "/genres",
+    authenticate,
+    requireRole("ADMIN"),
+    gameController.createGenre
+);
 router.get("/platforms",
     gameController.getPlatforms
 )
 router.get("/publishers",
     gameController.getPublishers
+);
+router.post(
+    "/publishers",
+    authenticate,
+    requireRole("ADMIN"),
+    gameController.createPublisher
 );
 router.get(
     "/release-years",
@@ -87,6 +111,12 @@ router.put(
         });
     },
     gameController.updateGame
+);
+router.patch(
+    "/:id/stock",
+    authenticate,
+    requireRole("ADMIN"),
+    gameController.addGameStock
 );
 router.delete(
     "/:id",

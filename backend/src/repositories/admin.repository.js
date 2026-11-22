@@ -21,6 +21,7 @@ class AdminRepository {
         const [rows] = await pool.query(`
             SELECT
                 gp.id AS gamePlatformId,
+                gp.platform_id AS platformId,
                 g.id AS gameId,
                 g.title,
                 p.name AS platform_name,

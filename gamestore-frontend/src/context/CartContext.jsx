@@ -89,7 +89,7 @@ export const CartProvider = ({ children }) => {
                     setIsSyncing(false);
                 }
                 if (isMounted) {
-                    await fetchCart();
+                    await fetchCart();;
                 }
             } else {
                 if (isMounted) {
