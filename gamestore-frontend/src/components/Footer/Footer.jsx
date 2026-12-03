@@ -1,3 +1,10 @@
+/**
+ * @file Footer.jsx
+ * @description Pie de página global de GameStore. Incluye formulario de suscripción
+ * al boletín de ofertas, información de marca, enlaces de navegación/cuenta,
+ * canales de contacto, redes sociales y barra legal.
+ */
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { 
@@ -19,11 +26,23 @@ import { useAlert } from "../../context/AlertContext";
 import logoImg from "../../assets/Logo.png";
 import "./Footer.css";
 
+/**
+ * Renderiza el pie de página principal de la tienda con suscripción interactiva
+ * al newsletter respaldada por notificaciones de `AlertContext`.
+ *
+ * @returns {JSX.Element}
+ */
 const Footer = () => {
     const [newsletterEmail, setNewsletterEmail] = useState("");
     const [isSubscribed, setIsSubscribed] = useState(false);
     const { success: notifySuccess, warning: notifyWarning } = useAlert();
 
+    /**
+     * Valida el correo ingresado para el boletín, marca la suscripción local
+     * y muestra una alerta de confirmación o advertencia.
+     *
+     * @param {React.FormEvent<HTMLFormElement>} e - Evento de envío del formulario.
+     */
     const handleNewsletterSubmit = (e) => {
         e.preventDefault();
         if (!newsletterEmail.trim()) {
@@ -38,7 +57,7 @@ const Footer = () => {
 
     return (
         <footer className="footer-container">
-            {/* Top Newsletter / Gaming Perks Strip */}
+            {/* Franja superior de suscripción al newsletter y beneficios */}
             <div className="footer-newsletter-wrapper">
                 <div className="footer-newsletter glass-panel">
                     <div className="newsletter-info">
@@ -78,10 +97,10 @@ const Footer = () => {
                 </div>
             </div>
 
-            {/* Main Footer Grid */}
+            {/* Cuadrícula principal del pie de página */}
             <div className="footer-main">
                 <div className="footer-grid">
-                    {/* Column 1: Brand & Trust */}
+                    {/* Columna 1: Identidad de marca y sellos de pago seguro */}
                     <div className="footer-col footer-col-brand">
                         <Link to="/" className="footer-logo" aria-label="GameStore Inicio">
                             <img src={logoImg} alt="GameStore" className="footer-logo-img" />
@@ -90,7 +109,7 @@ const Footer = () => {
                             Tu plataforma definitiva para la adquisición instantánea de licencias digitales de videojuegos para PC y consolas. Códigos 100% verificados y soporte garantizado.
                         </p>
                         
-                        {/* Safe payments trust badges */}
+                        {/* Distintivos de métodos de pago seguros */}
                         <div className="footer-payments-block">
                             <span className="footer-payments-title">
                                 <IoShieldCheckmarkOutline className="shield-icon" /> Pagos 100% Seguros
@@ -103,7 +122,7 @@ const Footer = () => {
                         </div>
                     </div>
 
-                    {/* Column 2: Navigation Links */}
+                    {/* Columna 2: Enlaces de exploración del catálogo */}
                     <div className="footer-col">
                         <h4 className="footer-col-title">Explorar</h4>
                         <ul className="footer-links-list">
@@ -115,7 +134,7 @@ const Footer = () => {
                         </ul>
                     </div>
 
-                    {/* Column 3: Account & Support */}
+                    {/* Columna 3: Accesos de cuenta y privacidad */}
                     <div className="footer-col">
                         <h4 className="footer-col-title">Tu Cuenta</h4>
                         <ul className="footer-links-list">
@@ -127,11 +146,11 @@ const Footer = () => {
                         </ul>
                     </div>
 
-                    {/* Column 4: Contact & Social Gamer */}
+                    {/* Columna 4: Estado del servicio, contacto y redes sociales */}
                     <div className="footer-col footer-col-contact">
                         <h4 className="footer-col-title">Contacto & Redes</h4>
                         
-                        {/* Status Chip */}
+                        {/* Indicador visual de disponibilidad de servidores */}
                         <div className="footer-status-pill">
                             <span className="status-pulse-dot" />
                             <span>Servidores Operativos 24/7</span>
@@ -201,7 +220,7 @@ const Footer = () => {
                 </div>
             </div>
 
-            {/* Bottom Bar: Copyright & Legal */}
+            {/* Barra inferior: derechos de autor y enlaces legales */}
             <div className="footer-bottom-bar">
                 <div className="footer-bottom-content">
                     <p className="footer-copyright">

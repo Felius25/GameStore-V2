@@ -1,3 +1,8 @@
+/**
+ * Controlador de administración (AdminController).
+ * Gestiona las peticiones HTTP del panel administrativo: estadísticas,
+ * reportes de ventas/stock, listado/búsqueda de usuarios y cambio de roles.
+ */
 const adminService =
 require(
     "../services/admin.service"
@@ -5,6 +10,11 @@ require(
 
 class AdminController {
 
+    /**
+     * Obtiene las estadísticas generales del dashboard administrativo.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async getStats(
         req,
         res
@@ -32,6 +42,11 @@ class AdminController {
         }
     }
 
+    /**
+     * Devuelve el ranking de los videojuegos más vendidos.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async getTopGames(req, res) {
 
         try {
@@ -53,6 +68,12 @@ class AdminController {
         }
     }
 
+    /**
+     * Obtiene los juegos cuyo inventario está por debajo del umbral indicado
+     * mediante query param `threshold` (por defecto 5 unidades).
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async getLowStockGames(req, res) {
         try {
             const threshold = req.query.threshold || 5;
@@ -66,6 +87,11 @@ class AdminController {
         }
     }
 
+    /**
+     * Lista las compras más recientes realizadas en la plataforma.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async getRecentPurchases(
         req,
         res
@@ -93,6 +119,11 @@ class AdminController {
         }
     }
 
+    /**
+     * Obtiene el listado completo de usuarios registrados.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async getAllUsers(
         req, res
     ) {
@@ -113,6 +144,11 @@ class AdminController {
         }
     }
 
+    /**
+     * Busca usuarios a partir del término `q` recibido por query string.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async searchUser(req, res) {
         try {
             const { q } = req.query;
@@ -136,6 +172,12 @@ class AdminController {
         }
     }
 
+    /**
+     * Actualiza el rol de un usuario específico.
+     * Pasa `req.user.id` para evitar que el administrador en sesión se degrade a sí mismo.
+     * @param {import("express").Request} req
+     * @param {import("express").Response} res
+     */
     async updateUserRole(req, res) {
         try {
             const { id } = req.params;

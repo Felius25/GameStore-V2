@@ -1,6 +1,15 @@
+/**
+ * Controlador del carrito de compras.
+ * Gestiona las operaciones HTTP sobre el carrito del usuario autenticado:
+ * agregar productos, consultar contenido, actualizar cantidades y eliminar ítems.
+ */
 const cartService =
 require("../services/cart.service");
 
+/**
+ * Agrega una variante de juego/plataforma (`gamePlatformId`) con la cantidad indicada
+ * al carrito del usuario autenticado.
+ */
 const addToCart = async (
     req,
     res
@@ -34,6 +43,9 @@ const addToCart = async (
     }
 };
 
+/**
+ * Obtiene los ítems y el total acumulado del carrito del usuario autenticado.
+ */
 const getCart = async (
     req,
     res
@@ -57,6 +69,9 @@ const getCart = async (
     }
 };
 
+/**
+ * Actualiza la cantidad de un ítem específico del carrito (`req.params.id`).
+ */
 const updateCartItem =
 async (req, res) => {
 
@@ -82,6 +97,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Elimina un ítem específico del carrito según su ID (`req.params.id`).
+ */
 const removeCartItem =
 async (req, res) => {
 

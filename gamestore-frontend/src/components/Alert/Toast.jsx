@@ -1,3 +1,9 @@
+/**
+ * @file Toast.jsx
+ * @description Componente de notificación flotante individual (toast) con cierre
+ * automático, barra de progreso animada y pausa inteligente al pasar el cursor.
+ */
+
 import { useEffect, useState, useRef } from "react";
 import {
   FaCheckCircle,
@@ -7,6 +13,7 @@ import {
   FaTimes,
 } from "react-icons/fa";
 
+// Íconos asociados a cada nivel de notificación
 const ICONS = {
   success: FaCheckCircle,
   error: FaExclamationCircle,
@@ -14,6 +21,7 @@ const ICONS = {
   info: FaInfoCircle,
 };
 
+// Títulos por defecto cuando el toast no especifica un título personalizado
 const DEFAULT_TITLES = {
   success: "Éxito",
   error: "Error",
@@ -21,12 +29,21 @@ const DEFAULT_TITLES = {
   info: "Información",
 };
 
+/**
+ * Renderiza una notificación flotante con temporizador pausable y animación de salida.
+ *
+ * @param {Object} props
+ * @param {Object} props.toast - Datos del toast (`id`, `type`, `title`, `message`, `duration`).
+ * @param {Function} props.onClose - Callback que elimina el toast de la cola global por su `id`.
+ * @returns {JSX.Element}
+ */
 export default function Toast({ toast, onClose }) {
   const { id, type = "info", title, message, duration = 4000 } = toast;
   const [isLeaving, setIsLeaving] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
   const [progress, setProgress] = useState(100);
 
+  // Referencias mutables para llevar el control exacto del tiempo restante y los timers activos
   const remainingTimeRef = useRef(duration);
   const startTimeRef = useRef(Date.now());
   const timerRef = useRef(null);
@@ -35,6 +52,9 @@ export default function Toast({ toast, onClose }) {
   const IconComponent = ICONS[type] || FaInfoCircle;
   const displayTitle = title || DEFAULT_TITLES[type];
 
+  /**
+   * Inicia la transición CSS de salida y espera 280 ms antes de desmontar el toast.
+   */
   const handleClose = () => {
     setIsLeaving(true);
     setTimeout(() => {
@@ -42,6 +62,7 @@ export default function Toast({ toast, onClose }) {
     }, 280);
   };
 
+  // Controla el cierre automático y actualiza suavemente la barra de progreso cada 25 ms
   useEffect(() => {
     if (duration <= 0) return;
 
@@ -70,6 +91,9 @@ export default function Toast({ toast, onClose }) {
     };
   }, [isPaused, duration]);
 
+  /**
+   * Pausa la cuenta regresiva al pasar el ratón y guarda el tiempo restante exacto.
+   */
   const handleMouseEnter = () => {
     if (duration <= 0) return;
     setIsPaused(true);
@@ -79,6 +103,9 @@ export default function Toast({ toast, onClose }) {
     clearInterval(progressIntervalRef.current);
   };
 
+  /**
+   * Reanuda la cuenta regresiva cuando el cursor sale de la notificación.
+   */
   const handleMouseLeave = () => {
     if (duration <= 0) return;
     setIsPaused(false);

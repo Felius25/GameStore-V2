@@ -1,6 +1,16 @@
+/**
+ * Controlador de videojuegos y catálogos.
+ * Gestiona el CRUD de juegos, normalización de formularios multipart/form-data,
+ * asociación de imágenes subidas a Cloudinary, administración de stock,
+ * catálogos auxiliares (géneros, plataformas, editores, requisitos) e importación desde Steam.
+ */
 const gameService =
 require("../services/game.service");
 
+/**
+ * Parsea de forma segura un campo que puede llegar como JSON serializado (desde FormData)
+ * o como arreglo ya deserializado. Devuelve `fallback` si viene vacío o indefinido.
+ */
 const parseJsonField = (value, fallback = []) => {
 
     if (value === undefined || value === null || value === "") {
@@ -18,6 +28,10 @@ const parseJsonField = (value, fallback = []) => {
     return fallback;
 };
 
+/**
+ * Extrae el identificador de 11 caracteres de un video de YouTube a partir de URLs
+ * estándar (`watch?v=`, `youtu.be/`, `embed/`, `shorts/`) o retorna el ID si ya viene limpio.
+ */
 const extractYoutubeVideoId = (input) => {
 
     if (!input) {
@@ -46,6 +60,10 @@ const extractYoutubeVideoId = (input) => {
     return value;
 };
 
+/**
+ * Normaliza la lista de variantes por plataforma aceptando tanto camelCase como snake_case
+ * y convirtiendo `platformId`, `price` y `stock` a valores numéricos.
+ */
 const normalizePlatforms = (platforms = []) =>
     platforms.map((platform) => ({
         platformId: Number(
@@ -60,6 +78,9 @@ const normalizePlatforms = (platforms = []) =>
             null
     }));
 
+/**
+ * Normaliza los tráilers recibidos (URLs o objetos) a un arreglo limpio de IDs de YouTube.
+ */
 const normalizeTrailers = (trailers = []) =>
     trailers
         .map((trailer) => {
@@ -76,6 +97,10 @@ const normalizeTrailers = (trailers = []) =>
         })
         .filter(Boolean);
 
+/**
+ * Unifica y tipa el cuerpo (`req.body`) al crear o actualizar un juego.
+ * Soporta nombres de campos en camelCase y snake_case enviados desde formularios multipart.
+ */
 const normalizeGamePayload = (body) => {
 
     const genres = parseJsonField(body.genres, [])
@@ -119,11 +144,19 @@ const normalizeGamePayload = (body) => {
     };
 };
 
+/**
+ * Obtiene la URL final de un archivo procesado por Multer/Cloudinary (`secure_url` o `path`).
+ */
 const getUploadedUrl = (file) =>
     file?.secure_url ||
     file?.path ||
     null;
 
+    /**
+     * Combina los metadatos normalizados del juego con los archivos recién subidos (`req.files`).
+     * Clasifica cada archivo según su `fieldname` (portada global, portada por plataforma o galería)
+     * y aplica una cadena de fallbacks para asegurar que tanto el juego como sus plataformas tengan portada.
+     */
     const applyUploadedFiles = (payload, files = []) => {
 
         const gameData = {
@@ -200,6 +233,10 @@ const getUploadedUrl = (file) =>
         return gameData;
     };
 
+/**
+ * Lista videojuegos aplicando filtros opcionales de catálogo, rango de precios,
+ * ordenamiento y paginación recibidos en `req.query`.
+ */
 const getGames =
 async (req, res) => {
 
@@ -235,6 +272,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el detalle completo de un videojuego (imágenes, tráilers, plataformas y géneros) por su ID.
+ */
 const getGameById =
 async (req, res) => {
 
@@ -256,6 +296,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Crea un nuevo videojuego normalizando el formulario y asociando los archivos subidos.
+ */
 const createGame =
 async (req, res) => {
 
@@ -287,6 +330,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Actualiza los datos, relaciones e imágenes de un videojuego existente por su ID.
+ */
 const updateGame =
 async (req, res) => {
 
@@ -317,6 +363,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Elimina un videojuego del catálogo según su ID (`req.params.id`).
+ */
 const deleteGame =
 async (req, res) => {
 
@@ -340,6 +389,10 @@ async (req, res) => {
     }
 };
 
+/**
+ * Incrementa el stock de un videojuego en una plataforma específica o en todas sus plataformas
+ * cuando `platformId` no se envía.
+ */
 const addGameStock = async (req, res) => {
     try {
         const gameId = Number(req.params.id);
@@ -353,6 +406,9 @@ const addGameStock = async (req, res) => {
     }
 };
 
+/**
+ * Busca videojuegos en el catálogo local a partir del término `q` enviado en query params.
+ */
 const searchGames = async (
     req,
     res
@@ -390,6 +446,9 @@ const searchGames = async (
     }
 };
 
+/**
+ * Obtiene el catálogo completo de géneros disponibles.
+ */
 const getGenres = async (req, res) => {
     try {
 
@@ -404,6 +463,9 @@ const getGenres = async (req, res) => {
     }
 };
 
+/**
+ * Convierte un texto libre en un slug URL-friendly en minúsculas, sin tildes ni caracteres especiales.
+ */
 const slugifyText = (text = "") =>
     String(text)
         .toLowerCase()
@@ -412,6 +474,9 @@ const slugifyText = (text = "") =>
         .replace(/[^a-z0-9]+/g, "-")
         .replace(/^-+|-+$/g, "");
 
+/**
+ * Crea un nuevo género generando automáticamente su `slug` si no se proporciona.
+ */
 const createGenre = async (req, res) => {
     try {
         const name = String(req.body.name || "").trim();
@@ -427,6 +492,9 @@ const createGenre = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el catálogo completo de plataformas disponibles.
+ */
 const getPlatforms = async (req, res) => {
     try {
 
@@ -441,6 +509,9 @@ const getPlatforms = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el catálogo completo de editores (publishers).
+ */
 const getPublishers = async (req, res) => {
     try {
 
@@ -455,6 +526,9 @@ const getPublishers = async (req, res) => {
     }
 };
 
+/**
+ * Crea un nuevo editor (publisher) validando su nombre y normalizando el `slug`.
+ */
 const createPublisher = async (req, res) => {
     try {
         const name = String(req.body.name || "").trim();
@@ -470,6 +544,9 @@ const createPublisher = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene la lista de años de lanzamiento presentes en el catálogo para poblar filtros.
+ */
 const getReleaseYears = async (req, res) => {
     try {
 
@@ -484,6 +561,9 @@ const getReleaseYears = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene los niveles de requisitos de sistema disponibles.
+ */
 const getRequirements = async (req, res) => {
     try {
 
@@ -498,6 +578,9 @@ const getRequirements = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene los videojuegos destacados/populares para la portada de la tienda.
+ */
 const getPopularGames = async (req, res) => {
     try {
 
@@ -511,6 +594,9 @@ const getPopularGames = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene los videojuegos agregados o lanzados más recientemente.
+ */
 const getRecentGames = async (req, res) => {
     try {
 
@@ -524,6 +610,9 @@ const getRecentGames = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene juegos recomendados relacionados con el juego indicado por `req.params.id`.
+ */
 const getRecommendedGames = async (req, res) => {
     try {
 
@@ -540,6 +629,10 @@ const getRecommendedGames = async (req, res) => {
     }
 };
 
+/**
+ * Actúa como proxy hacia la API pública de búsqueda de Steam (`storesearch`).
+ * Devuelve hasta 8 coincidencias resumidas (`appId`, `title`, `tinyImage`) para autocompletado en el panel admin.
+ */
 const searchExternalGames = async (req, res) => {
     try {
         const term = String(req.query.q || "").trim();
@@ -547,6 +640,7 @@ const searchExternalGames = async (req, res) => {
             return res.json([]);
         }
 
+        // Consulta en español el catálogo de la tienda de Steam evitando CORS desde el navegador
         const url = `https://store.steampowered.com/api/storesearch/?term=${encodeURIComponent(term)}&l=spanish&cc=US`;
         const response = await fetch(url);
         const data = await response.json();
@@ -564,6 +658,11 @@ const searchExternalGames = async (req, res) => {
     }
 };
 
+/**
+ * Consulta los detalles completos de un título en Steam (`appdetails`) mediante su `appId`
+ * y transforma la respuesta (año, clasificación PEGI, capturas, descripción sin HTML y géneros)
+ * al formato esperado por el formulario de creación de juegos.
+ */
 const getExternalGameDetails = async (req, res) => {
     try {
         const { appId } = req.params;
@@ -578,9 +677,11 @@ const getExternalGameDetails = async (req, res) => {
 
         const info = entry.data;
 
+        // Extrae el primer año de 4 dígitos de la fecha textual de Steam; si falla usa el año actual
         const yearMatch = (info.release_date?.date || "").match(/\b(19\d{2}|20\d{2})\b/);
         const releaseYear = yearMatch ? Number(yearMatch[1]) : new Date().getFullYear();
 
+        // Mapea la edad mínima reportada por Steam a las etiquetas de clasificación soportadas por la tienda
         const requiredAge = Number(info.required_age) || 0;
         let ageRating = "12+";
         if (requiredAge >= 18) ageRating = "18+";
@@ -589,6 +690,7 @@ const getExternalGameDetails = async (req, res) => {
         else if (requiredAge >= 7) ageRating = "7+";
         else if (requiredAge > 0) ageRating = "3+";
 
+        // Toma hasta 6 capturas de pantalla y limpia etiquetas HTML de la descripción
         const screenshots = (info.screenshots || [])
             .slice(0, 6)
             .map((s) => s.path_full || s.path_thumbnail)

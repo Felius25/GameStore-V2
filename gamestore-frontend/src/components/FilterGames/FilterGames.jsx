@@ -1,5 +1,26 @@
+/**
+ * @file FilterGames.jsx
+ * @description Panel de filtros y ordenamiento para el catálogo de videojuegos.
+ * Permite filtrar por género, plataforma, precio máximo, editorial, año de lanzamiento
+ * y nivel de requisitos, además de restablecer todos los criterios.
+ */
+
 import "./FilterGames.css";
 
+/**
+ * Renderiza los controles de filtrado y ordenamiento del catálogo.
+ *
+ * @param {Object} props
+ * @param {Object} props.filters - Estado actual de los filtros seleccionados.
+ * @param {Function} props.onFilterChange - Callback `(key, value)` al modificar cualquier filtro.
+ * @param {Array<Object>} [props.genres=[]] - Lista de géneros disponibles (`{ id, slug, name }`).
+ * @param {Array<Object>} [props.platforms=[]] - Lista de plataformas disponibles (`{ id, slug, name }`).
+ * @param {Array<Object>} [props.publishers=[]] - Lista de editoriales disponibles (`{ id, slug, name }`).
+ * @param {Array<number|string>} [props.releaseYears=[]] - Años de lanzamiento disponibles.
+ * @param {Array<Object>} [props.requirementsLevels=[]] - Niveles de requisitos disponibles (`{ id, slug, name }`).
+ * @param {Function} props.onClear - Callback para restablecer todos los filtros a su estado inicial.
+ * @returns {JSX.Element}
+ */
 const Filters = ({
     filters,
     onFilterChange,
@@ -12,6 +33,7 @@ const Filters = ({
 }) => {
     return (
         <div className="filters-container">
+            {/* Selector de criterio de ordenamiento */}
             <div className="filter-group">
                 <label className="filter-label">Ordenar por</label>
                 <div className="select-wrapper">
@@ -30,6 +52,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Filtro por género */}
             <div className="filter-group">
                 <label className="filter-label">Géneros</label>
                 <div className="select-wrapper">
@@ -48,6 +71,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Filtro por plataforma */}
             <div className="filter-group">
                 <label className="filter-label">Plataformas</label>
                 <div className="select-wrapper">
@@ -66,6 +90,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Control deslizante para tope de precio máximo */}
             <div className="filter-group">
                 <div className="filter-label-wrapper">
                     <label className="filter-label">Precio Máximo</label>
@@ -87,6 +112,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Filtro por editorial */}
             <div className="filter-group">
                 <label className="filter-label">Editorial</label>
                 <div className="select-wrapper">
@@ -105,6 +131,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Filtro por año de lanzamiento */}
             <div className="filter-group">
                 <label className="filter-label">Año de Lanzamiento</label>
                 <div className="select-wrapper">
@@ -123,6 +150,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Filtro por nivel de requisitos del sistema */}
             <div className="filter-group">
                 <label className="filter-label">Requisitos</label>
                 <div className="select-wrapper">
@@ -141,6 +169,7 @@ const Filters = ({
                 </div>
             </div>
 
+            {/* Botón para reiniciar todos los filtros */}
             <button type="button" onClick={onClear} className="clear-filters-btn">
                 Limpiar Filtros
             </button>

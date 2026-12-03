@@ -1,11 +1,25 @@
+/**
+ * Servicio de videojuegos y catálogos (`game.service`).
+ * Coordina la capa de repositorio para consultas filtradas, ensamblado completo de fichas de juegos,
+ * operaciones CRUD, ajustes de stock y acceso a catálogos auxiliares (géneros, plataformas, editores, etc.).
+ */
 const gameRepository =
 require("../repositories/game.repository");
 
+/**
+ * Obtiene el listado paginado y filtrado de videojuegos.
+ * @param {Object} filters - Criterios de filtro, orden y paginación.
+ */
 const getGames = async (filters) => {
 
     return await gameRepository.getGames(filters);
 };
 
+/**
+ * Ensambla la ficha detallada de un juego consultando en paralelo sus imágenes, tráilers,
+ * plataformas y géneros, además de calcular precio mínimo, stock total y portada de respaldo.
+ * @param {number|string} id - ID del videojuego.
+ */
 const getGameById = async (id) => {
     // 1. Buscamos el juego base en la tabla games
     const game = await gameRepository.findFullById(id);
@@ -56,6 +70,10 @@ const getGameById = async (id) => {
     };
 };
 
+/**
+ * Crea un nuevo videojuego garantizando que `imageUrl` tome la portada disponible o `null`.
+ * @param {Object} gameData - Datos normalizados del juego y sus relaciones.
+ */
 const createGame = async (gameData) => {
     return await gameRepository.create({
         ...gameData,
@@ -63,6 +81,12 @@ const createGame = async (gameData) => {
     });
 };
 
+/**
+ * Actualiza un videojuego existente verificando primero su existencia y conservando
+ * la portada previa si no se envió una nueva.
+ * @param {number} id - ID del videojuego.
+ * @param {Object} gameData - Nuevos datos del videojuego.
+ */
 const updateGame = async (id, gameData) => {
     const game = await gameRepository.findFullById(id);
 
@@ -77,6 +101,10 @@ const updateGame = async (id, gameData) => {
     });
 };
 
+/**
+ * Elimina un videojuego del catálogo tras confirmar que existe.
+ * @param {number|string} id - ID del videojuego.
+ */
 const deleteGame = async (
     id
 ) => {
@@ -94,6 +122,12 @@ const deleteGame = async (
     await gameRepository.remove(id);
 };
 
+/**
+ * Incrementa el stock de un videojuego para una plataforma específica o para todas sus plataformas.
+ * @param {number} id - ID del videojuego.
+ * @param {number} amount - Unidades a sumar.
+ * @param {number|null} platformId - ID de plataforma opcional.
+ */
 const addGameStock = async (id, amount, platformId = null) => {
     const game = await gameRepository.findFullById(id);
     if (!game) {
@@ -102,6 +136,10 @@ const addGameStock = async (id, amount, platformId = null) => {
     await gameRepository.addStockToGame(id, amount, platformId);
 };
 
+/**
+ * Busca videojuegos por término de texto.
+ * @param {string} search - Texto de búsqueda.
+ */
 const searchGames = async (
     search
 ) => {
@@ -112,42 +150,75 @@ const searchGames = async (
     );
 };
 
+/**
+ * Obtiene el catálogo completo de géneros.
+ */
 const getGenres = async () => {
     return await gameRepository.getGenres();
 };
 
+/**
+ * Crea un nuevo género en el catálogo.
+ * @param {{name: string, slug: string}} data
+ */
 const createGenre = async (data) => {
     return await gameRepository.createGenre(data);
 };
 
+/**
+ * Obtiene el catálogo completo de plataformas.
+ */
 const getPlatforms = async () => {
     return await gameRepository.getPlatforms();
 }
 
+/**
+ * Obtiene el catálogo completo de editores (publishers).
+ */
 const getPublishers = async () => {
     return await gameRepository.getPublishers();
 }
 
+/**
+ * Crea un nuevo editor (publisher) en el catálogo.
+ * @param {{name: string, slug: string}} data
+ */
 const createPublisher = async (data) => {
     return await gameRepository.createPublisher(data);
 };
 
+/**
+ * Obtiene los distintos años de lanzamiento disponibles en la tienda.
+ */
 const getReleaseYears = async () => {
     return await gameRepository.getReleaseYears();
 }
 
+/**
+ * Obtiene los niveles de requisitos de hardware disponibles.
+ */
 const getRequirements = async () => {
     return await gameRepository.getRequirements();
 }
 
+/**
+ * Obtiene los videojuegos más populares del catálogo.
+ */
 const getPopularGames = async () => {
     return await gameRepository.getPopularGames();
 }
 
+/**
+ * Obtiene los lanzamientos o ingresos más recientes.
+ */
 const getRecentGames = async () => {
     return await gameRepository.getRecentGames();
 }
 
+/**
+ * Obtiene videojuegos recomendados similares al juego indicado.
+ * @param {number|string} gameId - ID del videojuego de referencia.
+ */
 const getRecommendedGames = async (gameId) => {
     return await gameRepository.getRecommendedGames(gameId);
 }

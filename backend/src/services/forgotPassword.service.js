@@ -1,8 +1,20 @@
+/**
+ * Servicio de recuperación de contraseña (`ForgotPasswordService`).
+ * Genera enlaces de restablecimiento de un solo uso firmados con JWT dinámico
+ * (`JWT_SECRET + password_hash`), envía el correo transaccional mediante la API de Brevo
+ * y valida el token antes de actualizar el hash de la nueva contraseña en MySQL.
+ */
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const db = require('../config/database');// Ajusta a tu conexión real de MySQL
 
 class ForgotPasswordService {
+  /**
+   * Genera un enlace temporal (15 min) para restablecer la contraseña y lo envía por correo con Brevo.
+   * Al incluir `user.password_hash` dentro del secreto JWT, el enlace se invalida automáticamente
+   * en cuanto la contraseña cambia (comportamiento de un solo uso sin tabla extra).
+   * @param {string} email - Correo electrónico registrado del usuario.
+   */
   async generateResetLink(email) {
 
   const [rows] = await db.query(
@@ -16,6 +28,7 @@ class ForgotPasswordService {
 
   const user = rows[0];
 
+  // Secreto dinámico dependiente del hash actual para invalidar el token tras cambiar la clave
   const secret = process.env.JWT_SECRET + user.password_hash;
 
   const token = jwt.sign(
@@ -32,6 +45,7 @@ class ForgotPasswordService {
   const link =
     `${process.env.FRONTEND_URL}/reset-password/${user.id}/${token}`;
 
+  // Envío del correo transaccional con el enlace de restablecimiento usando Brevo API v3
   try {
 
     const response = await fetch(
@@ -94,6 +108,13 @@ class ForgotPasswordService {
 }
 
 
+  /**
+   * Verifica el token firmado dinámicamente con la contraseña actual del usuario,
+   * valida la longitud mínima y guarda el nuevo hash en la base de datos.
+   * @param {number|string} id - ID del usuario.
+   * @param {string} token - Token JWT recibido en el enlace de recuperación.
+   * @param {string} newPassword - Nueva contraseña en texto plano.
+   */
   async updatePassword(id, token, newPassword) {
 
     const userId = parseInt(id, 10)

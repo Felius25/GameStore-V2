@@ -1,3 +1,10 @@
+/**
+ * @file GameDetail.jsx
+ * @description Página de detalle de un videojuego individual.
+ * Muestra galería multimedia (portada, capturas y trailers), géneros, selección de plataforma
+ * con precio y stock dinámicos, botón para añadir al carrito y carrusel de juegos recomendados.
+ */
+
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { getGameById, getRecommendedGames } from "../../api/game.api";
@@ -9,6 +16,9 @@ import SliderGames from "../../components/SliderGames/SliderGames";
 import MediaSlider from "../../components/MediaSlider/MediaSlider";
 import "./GameDetail.css";
 
+/**
+ * Componente de vista detallada del videojuego identificado por el parámetro `:id` de la ruta.
+ */
 const GameDetail = () => {
     const { id } = useParams();
     const { addToCartItem } = useCart();
@@ -17,12 +27,14 @@ const GameDetail = () => {
     const [recommendedGames, setRecommendedGames] = useState([]);
     const [selectedPlatform, setSelectedPlatform] = useState(null);
 
+    // Selecciona automáticamente la primera plataforma disponible al cargar los datos del juego
     useEffect(() => {
         if (game?.platforms?.length > 0 && !selectedPlatform) {
             setSelectedPlatform(game.platforms[0]);
         }
     }, [game]);
 
+    // Carga la información completa del juego y sus recomendaciones cada vez que cambia el ID en la URL
     useEffect(() => {
         const loadGame = async () => {
             try {
@@ -40,6 +52,10 @@ const GameDetail = () => {
         loadGame();
     }, [id]);
 
+    /**
+     * Agrega al carrito una unidad del juego para la plataforma actualmente seleccionada.
+     * Incluye metadatos visuales y de stock para soportar también el carrito en modo invitado.
+     */
     const handleAddToCart = async () => {
         if (!selectedPlatform) return;
         try {
@@ -80,8 +96,10 @@ const GameDetail = () => {
     return (
         <>
         <div className="game-detail-main">
+            {/* Panel principal: visor multimedia a la izquierda e información/compra a la derecha */}
             <div className="game-detail-container glass-panel">
                 <div className="detail-left">
+                    {/* Se usa `key` por plataforma para reiniciar el slider al cambiar de portada */}
                     <MediaSlider
                         key={selectedPlatform?.id || selectedPlatform?.name}
                         coverImage={selectedPlatform?.coverImage || game.coverImage}
@@ -111,6 +129,7 @@ const GameDetail = () => {
                         {game.description}
                     </p>
 
+                    {/* Selector de plataforma y clasificación de edad */}
                     <div className="game-meta">
                         <div className="platform-container">
                             <div style={{ display: 'flex', flexDirection: 'row', gap: '8px' }}>
@@ -132,6 +151,7 @@ const GameDetail = () => {
                         </div>
                     </div>
 
+                    {/* Precio y disponibilidad correspondientes a la plataforma activa */}
                     <div className="detail-meta">
                         <div className="meta-item">
                             <span className="meta-label">Precio</span>
@@ -158,6 +178,7 @@ const GameDetail = () => {
                 </div>
             </div>
 
+                {/* Carrusel de títulos recomendados relacionados */}
                 <section id="popular-games" className="games-section">
                     <h2 className="section-title">JUEGOS RECOMENDADOS</h2>
                     <SliderGames games={recommendedGames} />

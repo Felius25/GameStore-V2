@@ -1,3 +1,9 @@
+/**
+ * Contexto global del carrito de compras de GameStore.
+ * Soporta un modo híbrido: persiste el carrito en `localStorage` para usuarios invitados,
+ * sincroniza automáticamente esos ítems con el backend al iniciar sesión y realiza
+ * operaciones contra la API cuando existe un usuario autenticado.
+ */
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { useAuth } from "./AuthContext";
 import {
@@ -9,8 +15,13 @@ import {
 
 const CartContext = createContext();
 
+// Clave de localStorage utilizada para almacenar el carrito en modo invitado
 const GUEST_CART_STORAGE_KEY = "gamestore_guest_cart";
 
+/**
+ * Lee y valida el carrito de invitado desde `localStorage`, recalculando su total.
+ * @returns {{ items: Array, total: number }} Estructura normalizada del carrito local.
+ */
 const getGuestCartFromStorage = () => {
     try {
         const raw = localStorage.getItem(GUEST_CART_STORAGE_KEY);
@@ -29,6 +40,11 @@ const getGuestCartFromStorage = () => {
     return { items: [], total: 0 };
 };
 
+/**
+ * Recalcula el total y persiste el carrito de invitado actualizado en `localStorage`.
+ * @param {{ items: Array }} cartData - Datos del carrito a guardar.
+ * @returns {{ items: Array, total: number }} Carrito limpio y sincronizado con el total.
+ */
 const saveGuestCartToStorage = (cartData) => {
     try {
         const total = (cartData.items || []).reduce(
@@ -44,12 +60,20 @@ const saveGuestCartToStorage = (cartData) => {
     }
 };
 
+/**
+ * Proveedor que centraliza el estado y las operaciones del carrito de compras
+ * (agregar, actualizar cantidad, eliminar, vaciar y recargar) para invitados y usuarios autenticados.
+ */
 export const CartProvider = ({ children }) => {
     const { token, user } = useAuth();
     const [cart, setCart] = useState({ items: [], total: 0 });
     const [isLoading, setIsLoading] = useState(true);
     const [isSyncing, setIsSyncing] = useState(false);
 
+    /**
+     * Obtiene el carrito actualizado desde el backend (si hay sesión) o desde `localStorage` (invitado).
+     * @returns {Promise<{ items: Array, total: number }>} Estado actualizado del carrito.
+     */
     const fetchCart = useCallback(async () => {
         if (token && user) {
             try {
@@ -68,13 +92,14 @@ export const CartProvider = ({ children }) => {
         }
     }, [token, user]);
 
-    // Sincronizar carrito de invitado al iniciar sesión o cargar según corresponda
+    // Sincronizar carrito de invitado al iniciar sesión o cargar el carrito según el estado de autenticación
     useEffect(() => {
         let isMounted = true;
 
         const initializeCart = async () => {
             setIsLoading(true);
             if (token && user) {
+                // Si el usuario tenía ítems guardados como invitado, se transfieren uno a uno al backend
                 const guest = getGuestCartFromStorage();
                 if (guest.items && guest.items.length > 0) {
                     setIsSyncing(true);
@@ -85,6 +110,7 @@ export const CartProvider = ({ children }) => {
                             console.warn("No se pudo sincronizar el item al carrito del usuario:", item, err);
                         }
                     }
+                    // Limpia el carrito local una vez intentada la migración para evitar duplicados
                     localStorage.removeItem(GUEST_CART_STORAGE_KEY);
                     setIsSyncing(false);
                 }
@@ -104,11 +130,18 @@ export const CartProvider = ({ children }) => {
 
         initializeCart();
 
+        // Bandera de limpieza para evitar actualizaciones de estado tras desmontar el proveedor
         return () => {
             isMounted = false;
         };
     }, [token, user?.id, fetchCart]);
 
+    /**
+     * Agrega un juego/plataforma al carrito.
+     * En usuarios autenticados delega al backend; en modo invitado valida stock,
+     * normaliza metadatos (como géneros) y persiste el ítem en `localStorage`.
+     * @param {Object} itemData - Datos del videojuego y plataforma a agregar.
+     */
     const addToCartItem = async (itemData) => {
         const {
             gamePlatformId,
@@ -135,6 +168,7 @@ export const CartProvider = ({ children }) => {
             const priceNum = Number(unit_price) || 0;
 
             if (existingIdx >= 0) {
+                // Si ya existe en el carrito local, acumula cantidad verificando el límite de stock
                 const existing = current.items[existingIdx];
                 const newQty = existing.quantity + quantity;
                 if (existing.stock && newQty > existing.stock) {
@@ -146,6 +180,7 @@ export const CartProvider = ({ children }) => {
                 if (stock && quantity > stock) {
                     throw new Error(`Stock insuficiente. Stock disponible: ${stock}`);
                 }
+                // Convierte los géneros a una cadena legible sin importar si vienen como string o arreglo
                 const formattedGenres = typeof genres === "string" 
                     ? genres 
                     : Array.isArray(genres) 
@@ -173,6 +208,11 @@ export const CartProvider = ({ children }) => {
         }
     };
 
+    /**
+     * Actualiza la cantidad de un ítem existente en el carrito validando mínimo (1) y stock disponible.
+     * @param {number|string} itemId - ID del ítem o `game_platform_id` en modo invitado.
+     * @param {number} quantity - Nueva cantidad deseada.
+     */
     const updateCartItemQty = async (itemId, quantity) => {
         if (quantity < 1) return;
 
@@ -198,6 +238,10 @@ export const CartProvider = ({ children }) => {
         }
     };
 
+    /**
+     * Elimina un ítem específico del carrito (en backend si está autenticado o en `localStorage` si es invitado).
+     * @param {number|string} itemId - ID del ítem a eliminar.
+     */
     const deleteCartItemById = async (itemId) => {
         if (token && user) {
             await deleteCartItemApi(itemId);
@@ -212,6 +256,10 @@ export const CartProvider = ({ children }) => {
         }
     };
 
+    /**
+     * Limpia el estado local del carrito y el almacenamiento de invitado;
+     * si hay sesión activa, vuelve a sincronizar con el backend.
+     */
     const clearCart = async () => {
         localStorage.removeItem(GUEST_CART_STORAGE_KEY);
         setCart({ items: [], total: 0 });
@@ -220,6 +268,7 @@ export const CartProvider = ({ children }) => {
         }
     };
 
+    // Total acumulado de unidades en el carrito (usado en indicadores como el badge del Navbar)
     const totalQuantity = (cart.items || []).reduce(
         (sum, item) => sum + (item.quantity || 1),
         0
@@ -244,6 +293,10 @@ export const CartProvider = ({ children }) => {
     );
 };
 
+/**
+ * Hook personalizado para consumir el contexto del carrito de compras.
+ * Lanza un error si se utiliza fuera de un `CartProvider`.
+ */
 export const useCart = () => {
     const context = useContext(CartContext);
     if (!context) {

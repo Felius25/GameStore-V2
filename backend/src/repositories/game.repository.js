@@ -1,5 +1,16 @@
+/**
+ * Repositorio del catálogo de videojuegos (acceso a MySQL).
+ * Gestiona consultas paginadas con filtros dinámicos, lectura de relaciones del juego
+ * (plataformas, géneros, galería e información multimedia), CRUD transaccional,
+ * control de stock y catálogos auxiliares (géneros, distribuidoras, años y requerimientos).
+ */
 const pool = require("../config/database");
 
+/**
+ * Proyección SQL base reutilizada en listados, búsquedas y rankings.
+ * Agrupa métricas de precio/stock entre plataformas y usa subconsultas `GROUP_CONCAT`
+ * para devolver plataformas, stock por plataforma y géneros sin multiplicar filas.
+ */
 const BASE_GAME_SELECT = `
     SELECT
         g.id,
@@ -33,16 +44,23 @@ const BASE_GAME_SELECT = `
     INNER JOIN game_platforms gp ON gp.game_id = g.id
 `;
 
+/**
+ * Consulta paginada del catálogo de juegos con filtros dinámicos y ordenamiento configurable.
+ * @param {Object} filters - Filtros de búsqueda (`page`, `limit`, `platform`, `genre`, `publisher`, `releaseYear`, `requirement`, `maxPrice`, `sort`).
+ * @returns {Promise<{games: Array<Object>, total: number, totalPages: number, page: number, limit: number}>}
+ */
 const getGames = async (filters) => {
     const page = Number(filters.page) || 1;
     const limit = Number(filters.limit) || 12;
     const offset = (page - 1) * limit;
 
+    // Acumuladores para construir dinámicamente la cláusula WHERE y JOINs opcionales
     const params = [];
     const conditions = ["1=1"];
     let extraJoins = "";
     let orderBy = "ORDER BY g.id DESC";
 
+    // Filtro por plataforma mediante EXISTS para no alterar los agregados de otras plataformas del juego
     if (filters.platform) {
         conditions.push(`EXISTS (
             SELECT 1 FROM game_platforms gpf
@@ -52,6 +70,7 @@ const getGames = async (filters) => {
         params.push(filters.platform);
     }
 
+    // Filtro por género usando EXISTS para evitar duplicados por relación N:M
     if (filters.genre) {
         conditions.push(`EXISTS (
             SELECT 1 FROM game_genres gg
@@ -61,6 +80,7 @@ const getGames = async (filters) => {
         params.push(filters.genre);
     }
 
+    // JOIN dinámico con publishers solo cuando se solicita filtrar por distribuidora
     if (filters.publisher) {
         extraJoins += " INNER JOIN publishers pub ON pub.id = g.publisher_id";
         conditions.push("pub.slug = ?");
@@ -72,6 +92,7 @@ const getGames = async (filters) => {
         params.push(filters.releaseYear);
     }
 
+    // Mapeo de texto legible de requerimientos a su ID en la tabla `requirements_levels`
     if (filters.requirement) {
         const mapaRequerimientos = { bajo: 1, medio: 2, alto: 3, ultra: 4 };
         const requirementId = mapaRequerimientos[filters.requirement.toLowerCase()];
@@ -86,6 +107,7 @@ const getGames = async (filters) => {
         params.push(Number(filters.maxPrice));
     }
 
+    // Lista blanca de criterios de ordenamiento para evitar inyección SQL en ORDER BY
     switch (filters.sort) {
         case "newest":     orderBy = "ORDER BY g.release_year DESC"; break;
         case "oldest":     orderBy = "ORDER BY g.release_year ASC";  break;
@@ -98,6 +120,7 @@ const getGames = async (filters) => {
 
     const whereClause = "WHERE " + conditions.join(" AND ");
 
+    // Consulta principal paginada y consulta de conteo total compartiendo los mismos filtros
     const query = `
         ${BASE_GAME_SELECT}
         INNER JOIN platforms p ON p.id = gp.platform_id
@@ -129,6 +152,11 @@ const getGames = async (filters) => {
     };
 };
 
+/**
+ * Obtiene la información resumida de un juego por su ID usando `BASE_GAME_SELECT`.
+ * @param {number} id - ID del juego.
+ * @returns {Promise<Object|undefined>}
+ */
 const findById = async (id) => {
     const [rows] = await pool.query(
         `${BASE_GAME_SELECT} WHERE g.id = ?`,
@@ -137,6 +165,12 @@ const findById = async (id) => {
     return rows[0];
 };
 
+/**
+ * Recupera todos los metadatos de un juego (descripción, desarrollador, año, distribuidora,
+ * nivel de requerimientos y géneros) para la vista de detalle o formulario de edición.
+ * @param {number} id - ID del juego.
+ * @returns {Promise<Object|null>}
+ */
 const findFullById = async (id) => {
     const [rows] = await pool.query(
         `SELECT
@@ -162,6 +196,11 @@ const findFullById = async (id) => {
     return rows[0] || null;
 };
 
+/**
+ * Obtiene los géneros (id y nombre) asociados a un juego en `game_genres`.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<{id: number, name: string}>>}
+ */
 const getGenreIdsByGameId = async (gameId) => {
     const [rows] = await pool.query(
         `SELECT gen.id, gen.name
@@ -173,6 +212,11 @@ const getGenreIdsByGameId = async (gameId) => {
     return rows || [];
 };
 
+/**
+ * Lista las plataformas disponibles de un juego junto con su precio, stock y portada.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<Object>>}
+ */
 const getPlatformsByGameId = async (gameId) => {
     const [rows] = await pool.query(
         `SELECT 
@@ -190,6 +234,11 @@ const getPlatformsByGameId = async (gameId) => {
     return rows || [];
 };
 
+/**
+ * Obtiene las URLs de la galería de imágenes de un juego ordenadas por `display_order`.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<{image_url: string}>>}
+ */
 const getImagesByGameId = async (gameId) => {
     const [rows] = await pool.query(
         `SELECT image_url 
@@ -201,6 +250,11 @@ const getImagesByGameId = async (gameId) => {
     return rows;
 };
 
+/**
+ * Obtiene los IDs de video de los tráilers de un juego ordenados por `display_order`.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<{video_id: string}>>}
+ */
 const getTrailersByGameId = async (gameId) => {
     const [rows] = await pool.query(
         `SELECT video_id 
@@ -212,6 +266,11 @@ const getTrailersByGameId = async (gameId) => {
     return rows;
 };
 
+/**
+ * Busca una variante específica en `game_platforms` por su ID (precio, stock y portada).
+ * @param {number} gamePlatformId - ID del registro en `game_platforms`.
+ * @returns {Promise<Object|undefined>}
+ */
 const findPlatformById = async (gamePlatformId) => {
     const [rows] = await pool.query(
         `SELECT gp.id, gp.game_id, gp.price, gp.stock, gp.cover_image_url
@@ -222,6 +281,13 @@ const findPlatformById = async (gamePlatformId) => {
     return rows[0];
 };
 
+/**
+ * Crea un nuevo juego y todas sus relaciones (`game_genres`, `game_platforms`,
+ * `game_images` y `game_trailers`) dentro de una transacción atómica en MySQL.
+ * Si cualquier inserción falla, ejecuta `rollback` para mantener la integridad de los datos.
+ * @param {Object} gameData - Datos principales del juego y arreglos de relaciones.
+ * @returns {Promise<number>} ID del juego recién insertado.
+ */
 const create = async (gameData) => {
     const {
         title,
@@ -323,6 +389,13 @@ const create = async (gameData) => {
     }
 };
 
+/**
+ * Actualiza un juego existente y reemplaza sus relaciones (géneros, plataformas,
+ * imágenes y tráilers) mediante borrado e inserción por lotes dentro de una transacción.
+ * @param {number} id - ID del juego a actualizar.
+ * @param {Object} gameData - Nuevos datos del juego y sus colecciones relacionadas.
+ * @returns {Promise<Object>} Resultado de la actualización sobre la tabla `games`.
+ */
 const update = async (
     id,
     {
@@ -433,6 +506,11 @@ const update = async (
     }
 };
 
+/**
+ * Elimina un juego de la tabla `games` por su ID. Lanza error si no existe.
+ * @param {number} id - ID del juego a eliminar.
+ * @returns {Promise<Object>} Resultado de la operación DELETE.
+ */
 const remove = async (id) => {
     const [result] = await pool.query("DELETE FROM games WHERE id = ?", [id]);
     if (result.affectedRows === 0) {
@@ -441,6 +519,14 @@ const remove = async (id) => {
     return result;
 };
 
+/**
+ * Incrementa el stock de un juego en `game_platforms`.
+ * Si se especifica `platformId`, solo repone esa plataforma; de lo contrario, suma a todas las plataformas del juego.
+ * @param {number} gameId - ID del juego.
+ * @param {number} amount - Cantidad positiva de unidades a sumar.
+ * @param {number|null} [platformId=null] - ID opcional de una plataforma específica.
+ * @returns {Promise<void>}
+ */
 const addStockToGame = async (gameId, amount, platformId = null) => {
     const qty = Number(amount);
     if (!qty || qty <= 0) {
@@ -460,6 +546,14 @@ const addStockToGame = async (gameId, amount, platformId = null) => {
     }
 };
 
+/**
+ * Actualiza el stock exacto de una variante juego-plataforma dentro de una transacción externa
+ * (por ejemplo, al descontar inventario durante el checkout). Impide valores negativos.
+ * @param {import("mysql2/promise").PoolConnection} connection - Conexión transaccional activa.
+ * @param {number} gamePlatformId - ID del registro en `game_platforms`.
+ * @param {number} newStock - Nuevo stock resultante (debe ser >= 0).
+ * @returns {Promise<Object>} Resultado de la operación UPDATE.
+ */
 const updateStock = async (connection, gamePlatformId, newStock) => {
     if (newStock < 0) {
         throw new Error("Stock cannot be negative");
@@ -476,6 +570,11 @@ const updateStock = async (connection, gamePlatformId, newStock) => {
     return result;
 };
 
+/**
+ * Busca juegos cuyo título coincida parcialmente (`LIKE`) con el texto proporcionado.
+ * @param {string} search - Término de búsqueda por título.
+ * @returns {Promise<Array<Object>>}
+ */
 const searchGames = async (search) => {
     const [rows] = await pool.query(
         `${BASE_GAME_SELECT}
@@ -490,6 +589,10 @@ const searchGames = async (search) => {
     return rows;
 };
 
+/**
+ * Obtiene el catálogo de géneros activos ordenados alfabéticamente.
+ * @returns {Promise<Array<{id: number, name: string, slug: string}>>}
+ */
 const getGenres = async () => {
     const [rows] = await pool.query(
         "SELECT id, name, slug FROM genres WHERE is_active = TRUE ORDER BY name"
@@ -497,6 +600,11 @@ const getGenres = async () => {
     return rows;
 };
 
+/**
+ * Crea un nuevo género en `genres` o devuelve el existente si ya coincide por nombre o slug.
+ * @param {{name: string, slug: string}} params - Nombre y slug del género.
+ * @returns {Promise<{id: number, name: string, slug: string}>}
+ */
 const createGenre = async ({ name, slug }) => {
     const [existing] = await pool.query(
         "SELECT id, name, slug FROM genres WHERE LOWER(name) = LOWER(?) OR slug = ? LIMIT 1",
@@ -513,6 +621,10 @@ const createGenre = async ({ name, slug }) => {
     return { id: result.insertId, name, slug };
 };
 
+/**
+ * Obtiene el catálogo de plataformas activas ordenadas por `display_order`.
+ * @returns {Promise<Array<{id: number, name: string, slug: string}>>}
+ */
 const getPlatforms = async () => {
     const [rows] = await pool.query(
         "SELECT id, name, slug FROM platforms WHERE is_active = TRUE ORDER BY display_order"
@@ -520,6 +632,10 @@ const getPlatforms = async () => {
     return rows;
 };
 
+/**
+ * Obtiene el catálogo de distribuidoras (`publishers`) activas ordenadas alfabéticamente.
+ * @returns {Promise<Array<{id: number, name: string, slug: string}>>}
+ */
 const getPublishers = async () => {
     const [rows] = await pool.query(
         "SELECT id, name, slug FROM publishers WHERE is_active = TRUE ORDER BY name"
@@ -527,6 +643,11 @@ const getPublishers = async () => {
     return rows;
 };
 
+/**
+ * Crea una nueva distribuidora en `publishers` o retorna la existente si coincide por nombre o slug.
+ * @param {{name: string, slug: string}} params - Nombre y slug de la distribuidora.
+ * @returns {Promise<{id: number, name: string, slug: string}>}
+ */
 const createPublisher = async ({ name, slug }) => {
     const [existing] = await pool.query(
         "SELECT id, name, slug FROM publishers WHERE LOWER(name) = LOWER(?) OR slug = ? LIMIT 1",
@@ -543,6 +664,10 @@ const createPublisher = async ({ name, slug }) => {
     return { id: result.insertId, name, slug };
 };
 
+/**
+ * Recupera la lista de años de lanzamiento únicos presentes en `games` en orden descendente.
+ * @returns {Promise<Array<number>>}
+ */
 const getReleaseYears = async () => {
     const [rows] = await pool.query(
         "SELECT DISTINCT release_year FROM games WHERE release_year IS NOT NULL ORDER BY release_year DESC"
@@ -550,6 +675,10 @@ const getReleaseYears = async () => {
     return rows.map(row => row.release_year);
 };
 
+/**
+ * Obtiene los niveles de requerimientos del sistema registrados en `requirements_levels`.
+ * @returns {Promise<Array<{id: number, name: string, slug: string}>>}
+ */
 const getRequirements = async () => {
     const [rows] = await pool.query(
         "SELECT id, name, slug FROM requirements_levels ORDER BY id"
@@ -557,6 +686,10 @@ const getRequirements = async () => {
     return rows;
 };
 
+/**
+ * Obtiene hasta 10 juegos con stock disponible ordenados por mayor volumen de unidades vendidas.
+ * @returns {Promise<Array<Object>>}
+ */
 const getPopularGames = async () => {
     const [rows] = await pool.query(
         `${BASE_GAME_SELECT}
@@ -569,6 +702,10 @@ const getPopularGames = async () => {
     return rows;
 };
 
+/**
+ * Obtiene los 10 juegos agregados más recientemente que cuenten con stock disponible.
+ * @returns {Promise<Array<Object>>}
+ */
 const getRecentGames = async () => {
     const [rows] = await pool.query(
         `${BASE_GAME_SELECT}
@@ -580,6 +717,12 @@ const getRecentGames = async () => {
     return rows;
 };
 
+/**
+ * Recomienda hasta 10 juegos similares al indicado ordenándolos por cantidad de géneros
+ * en común (`matches`), excluyendo el propio juego consultado.
+ * @param {number} gameId - ID del juego de referencia.
+ * @returns {Promise<Array<Object>>}
+ */
 const getRecommendedGames = async (gameId) => {
     const [rows] = await pool.query(
         `SELECT
@@ -617,6 +760,11 @@ const getRecommendedGames = async (gameId) => {
     return rows;
 };
 
+/**
+ * Consulta las imágenes de la galería de un juego incluyendo su orden de visualización.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<{image_url: string, display_order: number}>>}
+ */
 const getImages = async (gameId) => {
     const [rows] = await pool.query(
         "SELECT image_url, display_order FROM game_images WHERE game_id = ? ORDER BY display_order",
@@ -625,6 +773,11 @@ const getImages = async (gameId) => {
     return rows;
 };
 
+/**
+ * Consulta los tráilers de un juego incluyendo proveedor, ID del video y orden de visualización.
+ * @param {number} gameId - ID del juego.
+ * @returns {Promise<Array<{provider: string, video_id: string, display_order: number}>>}
+ */
 const getTrailers = async (gameId) => {
     const [rows] = await pool.query(
         "SELECT provider, video_id, display_order FROM game_trailers WHERE game_id = ? ORDER BY display_order",

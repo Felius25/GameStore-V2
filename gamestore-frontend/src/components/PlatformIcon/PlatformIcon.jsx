@@ -1,12 +1,22 @@
+/**
+ * Componente utilitario que traduce el nombre de una plataforma de videojuegos
+ * en su icono vectorial correspondiente.
+ */
 import { FaXbox, FaPlaystation, FaSteam, FaWindows } from "react-icons/fa";
 import { BsNintendoSwitch } from "react-icons/bs"
 
 import "./PlatformIcon.css"
 
+/**
+ * Renderiza el icono de la plataforma según coincidencias en su nombre normalizado.
+ * Si la plataforma no coincide con ninguna conocida, muestra un texto de respaldo.
+ * @param {object} props - Propiedades del componente.
+ * @param {string} props.platform - Nombre de la plataforma (ej. "PC", "PlayStation 5", "Xbox").
+ */
 const PlatformIcon = ({ platform }) => {
   const name = platform?.toLowerCase().trim() || '';
 
-  
+  // Coincidencias por familia de plataforma
   if (name.includes('xbox')) {
     return <FaXbox className="platform-icon" />;
   }
@@ -27,6 +37,7 @@ const PlatformIcon = ({ platform }) => {
     return <FaSteam className="platform-icon" />;
   }
 
+  // Fallback textual cuando la plataforma no está mapeada a un icono
   return <span style={{ fontSize: '10px', color: '#ff4a4a' }}>[{platform}]</span>;
 };
 

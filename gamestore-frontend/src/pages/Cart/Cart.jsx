@@ -1,3 +1,10 @@
+/**
+ * @file Cart.jsx
+ * @description Página del carrito de compras de GameStore.
+ * Permite visualizar, actualizar cantidades, eliminar productos y finalizar la compra,
+ * soportando tanto a usuarios autenticados como a visitantes en modo invitado.
+ */
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createPurchase } from "../../api/purchase.api";
@@ -9,6 +16,10 @@ import CartSummary from "../../components/Cart/CartSummary";
 import { FaGamepad, FaArrowLeft, FaShoppingCart, FaUserLock } from "react-icons/fa";
 import "./Cart.css";
 
+/**
+ * Componente principal de la vista del carrito.
+ * Coordina el estado del carrito (vía CartContext) con el flujo de pago/checkout.
+ */
 const Cart = () => {
     const navigate = useNavigate();
     const { user } = useAuth();
@@ -26,6 +37,10 @@ const Cart = () => {
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [updatingItemId, setUpdatingItemId] = useState(null);
 
+    /**
+     * Elimina un ítem específico del carrito y muestra una notificación de resultado.
+     * @param {number|string} itemId - Identificador del elemento en el carrito.
+     */
     const handleDelete = async (itemId) => {
         try {
             await deleteCartItemById(itemId);
@@ -36,6 +51,11 @@ const Cart = () => {
         }
     };
 
+    /**
+     * Actualiza la cantidad de un ítem del carrito, bloqueando controles mientras responde la API.
+     * @param {number|string} itemId - Identificador del elemento en el carrito.
+     * @param {number} quantity - Nueva cantidad deseada (debe ser >= 1).
+     */
     const handleUpdate = async (itemId, quantity) => {
         if (quantity < 1) return;
         setUpdatingItemId(itemId);
@@ -52,6 +72,11 @@ const Cart = () => {
         }
     };
 
+    /**
+     * Ejecuta el flujo de compra del carrito.
+     * Si el usuario es invitado, guarda la ruta de retorno y lo redirige al login.
+     * Si está autenticado, invoca el checkout y limpia el carrito si el pago es exitoso.
+     */
     const handlePurchase = async () => {
         // Si no está registrado o logueado, redirigir al login guardando la intención de compra
         if (!user) {
@@ -77,12 +102,14 @@ const Cart = () => {
                 error.response?.data?.message || "Error al procesar la compra",
                 "Fallo al Comprar"
             );
+            // Recarga el carrito para reflejar posibles cambios de stock o precios tras un fallo
             await loadCart();
         } finally {
             setIsCheckingOut(false);
         }
     };
 
+    // Estado de carga inicial mientras se sincroniza el carrito
     if (isLoading) {
         return (
             <div className="cart-page-container">

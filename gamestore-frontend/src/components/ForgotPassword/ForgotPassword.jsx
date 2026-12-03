@@ -1,3 +1,9 @@
+/**
+ * @file ForgotPassword.jsx
+ * @description Vista de recuperación de contraseña que permite al usuario
+ * solicitar el envío de un enlace de restablecimiento a su correo electrónico.
+ */
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { requestPasswordReset } from '../../api/recovery.api';
@@ -5,12 +11,24 @@ import { useAlert } from '../../context/AlertContext';
 import AlertBanner from '../Alert/AlertBanner';
 import "./ForgotPassword.css";
 
+/**
+ * Formulario de solicitud de recuperación de contraseña con retroalimentación
+ * visual mediante `AlertBanner` y notificaciones globales de `AlertContext`.
+ *
+ * @returns {JSX.Element}
+ */
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState(null);
   const [loading, setLoading] = useState(false);
   const { success: notifySuccess, error: notifyError } = useAlert();
 
+  /**
+   * Envía la solicitud de restablecimiento al backend y muestra el resultado
+   * tanto en el banner interno como en una notificación toast.
+   *
+   * @param {React.FormEvent<HTMLFormElement>} e - Evento de envío del formulario.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -36,6 +54,7 @@ export default function ForgotPassword() {
         <h2 className='auth-title'>Recuperar Contraseña</h2>
         <p className='auth-subtitle'>Ingresa tu correo para recibir instrucciones de restablecimiento</p>
 
+        {/* Banner de confirmación o error tras enviar el formulario */}
         {message && (
           <AlertBanner
             type={message.type}
@@ -45,6 +64,7 @@ export default function ForgotPassword() {
           />
         )}
 
+        {/* Formulario de ingreso de correo */}
         <form onSubmit={handleSubmit} className='auth-form'>
           <div className='form-group'>
             <label className='form-label'>Correo Electrónico</label>

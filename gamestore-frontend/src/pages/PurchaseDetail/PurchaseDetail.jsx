@@ -1,3 +1,9 @@
+/**
+ * Página de detalle de compra (`PurchaseDetail`).
+ * Muestra el comprobante completo de una orden específica: juegos adquiridos,
+ * desglose de precios, claves de activación digital (con opción de revelar y copiar)
+ * y descarga de la factura oficial en PDF.
+ */
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getPurchaseDetail, downloadInvoice } from "../../api/purchase.api";
@@ -20,6 +26,9 @@ import {
 import logoImg from "../../assets/Logo.png";
 import "./PurchaseDetail.css";
 
+/**
+ * Componente que consulta y presenta el detalle completo de una orden según su `id` en la URL.
+ */
 const PurchaseDetail = () => {
     const { id } = useParams();
     const [items, setItems] = useState([]);
@@ -29,6 +38,10 @@ const PurchaseDetail = () => {
     const [revealedKeys, setRevealedKeys] = useState({});
     const [copiedKey, setCopiedKey] = useState(null);
 
+    /**
+     * Alterna entre mostrar u ocultar una clave de activación específica.
+     * @param {string} keyId - Identificador compuesto (`itemId-indice`) de la clave.
+     */
     const toggleRevealKey = (keyId) => {
         setRevealedKeys(prev => ({
             ...prev,
@@ -36,6 +49,11 @@ const PurchaseDetail = () => {
         }));
     };
 
+    /**
+     * Copia una clave digital al portapapeles y activa una confirmación visual temporal.
+     * @param {string} keyText - Código de licencia a copiar.
+     * @param {string} keyId - Identificador único de la fila de clave.
+     */
     const handleCopyKey = async (keyText, keyId) => {
         try {
             await navigator.clipboard.writeText(keyText);
@@ -46,6 +64,10 @@ const PurchaseDetail = () => {
         }
     };
 
+    /**
+     * Solicita la factura PDF al backend y dispara su descarga en el navegador
+     * mediante una URL temporal de tipo Blob.
+     */
     const handleDownloadInvoice = async () => {
         setIsDownloading(true);
         try {
@@ -57,6 +79,7 @@ const PurchaseDetail = () => {
             document.body.appendChild(link);
             link.click();
             link.remove();
+            // Libera la URL en memoria una vez iniciada la descarga
             setTimeout(() => window.URL.revokeObjectURL(url), 1000);
         } catch (error) {
             console.error("Error al descargar factura:", error);
@@ -65,6 +88,7 @@ const PurchaseDetail = () => {
         }
     };
 
+    // Carga los artículos asociados a la orden cada vez que cambia el parámetro `id`
     useEffect(() => {
         const loadDetail = async () => {
             try {
@@ -80,11 +104,15 @@ const PurchaseDetail = () => {
         loadDetail();
     }, [id]);
 
+    /**
+     * Registra un fallo al cargar la portada de un juego para mostrar el placeholder.
+     * @param {number|string} itemId - Identificador del artículo en la orden.
+     */
     const handleImgError = (itemId) => {
         setImgErrors(prev => ({ ...prev, [itemId]: true }));
     };
 
-    // Cálculos y datos de la orden
+    // Cálculos agregados y formateo de fecha de la orden en zona horaria/idioma local
     const totalOrder = items.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
     const totalLicenses = items.reduce((sum, item) => sum + Number(item.quantity || 1), 0);
     const purchaseDate = items[0]?.purchase_date
@@ -98,6 +126,7 @@ const PurchaseDetail = () => {
         }).format(new Date(items[0].purchase_date))
         : "Fecha no disponible";
 
+    // Estado de carga inicial
     if (isLoading) {
         return (
             <div className="purchase-detail-container">
@@ -109,6 +138,7 @@ const PurchaseDetail = () => {
         );
     }
 
+    // Estado vacío cuando la orden no existe o no contiene artículos
     if (items.length === 0) {
         return (
             <div className="purchase-detail-container">
@@ -290,6 +320,7 @@ const PurchaseDetail = () => {
 
                                         {/* Tarjeta de Clave(s) Digital(es) con Revelar y Copiar */}
                                         {(() => {
+                                            // Usa la clave real entregada por el backend (múltiples claves vienen separadas por coma) o un código de respaldo
                                             const keysToDisplay = item.digitalKey || `GMEST-${String(item.id || 1).padStart(2, "0")}X9-Q7M1K-P3Z4F`;
                                             return (
                                                 <div className="digital-license-card">

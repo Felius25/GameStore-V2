@@ -1,3 +1,8 @@
+/**
+ * Definición centralizada de rutas del frontend de GameStore.
+ * Organiza las vistas públicas, las rutas protegidas para usuarios autenticados
+ * (mediante ProtectedRoute) y el panel administrativo restringido (mediante AdminRoute).
+ */
 import {
     BrowserRouter,
     Routes,
@@ -45,6 +50,10 @@ import NotFound from "../pages/NotFound/NotFound";
 import ProtectedRoute from "../components/ProtectedRoute/ProtectedRoute";
 import AdminRoute from "../components/AdminRoute/AdminRoute";
 
+/**
+ * Componente enrutador principal que mapea cada URL con su página correspondiente
+ * aplicando los guardias de autenticación y autorización según el nivel de acceso.
+ */
 const AppRoutes = () => {
 
     return (
@@ -52,6 +61,7 @@ const AppRoutes = () => {
 
             <Routes>
 
+                {/* Rutas de autenticación y acceso con Google OAuth */}
                 <Route
                     path="/login"
                     element={<Login />}
@@ -67,6 +77,7 @@ const AppRoutes = () => {
                     element={<GoogleCallback />}
                 />
 
+                {/* Rutas legales (alias en inglés y español) */}
                 <Route
                     path="/privacy-policy"
                     element={<PrivacyPolicy />}
@@ -77,6 +88,7 @@ const AppRoutes = () => {
                     element={<PrivacyPolicy />}
                 />
 
+                {/* Rutas de recuperación y restablecimiento de contraseña */}
                 <Route
                     path="/forgot-password"
                     element={<ForgotPassword />}
@@ -87,6 +99,7 @@ const AppRoutes = () => {
                     element={<ResetPassword />}
                 />
 
+                {/* Rutas públicas del catálogo, inicio y carrito (soporta modo invitado) */}
                 <Route
                     path="/games"
                     element={<Games />}
@@ -107,6 +120,7 @@ const AppRoutes = () => {
                     element={<Cart />}
                 />
 
+                {/* Rutas protegidas: requieren sesión de usuario activa */}
                 <Route
                     path="/purchases"
                     element={
@@ -125,6 +139,7 @@ const AppRoutes = () => {
                     }
                 />
 
+                {/* Rutas administrativas: restringidas a usuarios con rol de administrador */}
                 <Route
                     path="/admin/games"
                     element={

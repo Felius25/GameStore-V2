@@ -1,9 +1,18 @@
+/**
+ * Controlador de pagos.
+ * Expone los endpoints para crear una intención de pago con firma Wompi,
+ * aprobar pagos por referencia y recibir notificaciones asíncronas vía webhook de Wompi.
+ */
 const paymentService =
 require("../services/payment.service");
 
 const purchaseService = require("../services/purchase.service")
 
 
+/**
+ * Genera un registro de pago pendiente a partir del carrito del usuario autenticado
+ * y devuelve los parámetros firmados necesarios para el widget/checkout de Wompi.
+ */
 const createPayment =
 async (req, res) => {
 
@@ -28,6 +37,10 @@ async (req, res) => {
     }
 };
 
+/**
+ * Aprueba manualmente o desde el flujo de retorno un pago identificado por su código de referencia,
+ * disparando la creación de la compra asociada.
+ */
 const approvePayment =
 async (req, res) => {
 
@@ -55,6 +68,11 @@ async (req, res) => {
 
 };
 
+/**
+ * Webhook receptor de eventos de transacción enviados por Wompi.
+ * Si el estado es `APPROVED`, aprueba el pago e ignora de forma idempotente
+ * reintentos duplicados para evitar errores 500 ante la pasarela.
+ */
 const wompiWebhook = async (
     req,
     res
@@ -62,6 +80,7 @@ const wompiWebhook = async (
 
     try {
 
+        // Extrae el estado y la referencia del evento enviado por Wompi
         const transaction =
         req.body.data.transaction;
 
@@ -81,6 +100,7 @@ const wompiWebhook = async (
             referenceCode
         );
 
+        // Solo procesa la orden cuando Wompi confirma la aprobación del pago
         if (
             status === "APPROVED"
         ) {
@@ -98,6 +118,7 @@ const wompiWebhook = async (
 
             } catch (error) {
 
+                // Idempotencia: Wompi puede reenviar el mismo webhook varias veces
                 if (
                     error.message ===
                     "El pago ya fue aprobado"

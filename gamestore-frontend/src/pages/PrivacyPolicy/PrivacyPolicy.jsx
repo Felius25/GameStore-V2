@@ -1,3 +1,8 @@
+/**
+ * Página informativa de Política de Privacidad (`PrivacyPolicy`).
+ * Presenta las condiciones sobre recopilación, uso y eliminación de datos personales,
+ * incluyendo el proceso de desvinculación de cuentas de Google requerido por OAuth.
+ */
 import { 
     IoShieldCheckmarkOutline, 
     IoPersonOutline, 
@@ -8,10 +13,14 @@ import {
 } from "react-icons/io5";
 import "./PrivacyPolicy.css";
 
+/**
+ * Componente estático que renderiza el documento legal de privacidad de GameStore.
+ */
 const PrivacyPolicy = () => {
     return (
         <div className="privacy-page-container">
             <div className="privacy-content-card">
+                {/* Encabezado del documento legal */}
                 <header className="privacy-header">
                     <div className="privacy-badge">
                         <IoShieldCheckmarkOutline /> Transparencia & Privacidad

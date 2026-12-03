@@ -1,16 +1,30 @@
+/**
+ * Componente de botones de autenticación social (OAuth 2.0) para los formularios de login y registro.
+ * Inicia el flujo de autorización con Google redirigiendo al usuario a su pantalla de consentimiento.
+ */
 import { useState } from "react";
 import { FcGoogle } from "react-icons/fc";
 import "./SocialAuthButtons.css";
 
+/**
+ * Renderiza el divisor y el botón de acceso con Google OAuth 2.0.
+ * @param {object} props - Propiedades del componente.
+ * @param {boolean} [props.disabled=false] - Deshabilita el botón cuando el formulario padre está ocupado.
+ */
 const SocialAuthButtons = ({ disabled = false }) => {
     const [isRedirecting, setIsRedirecting] = useState(false);
 
+    /**
+     * Construye la URL de autorización OAuth 2.0 de Google con flujo `code`
+     * y redirige la ventana actual al proveedor para completar el acceso.
+     */
     const handleGoogleLoginRedirect = () => {
         setIsRedirecting(true);
 
         const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
         const redirectUri = `${window.location.origin}/auth/google/callback`;
 
+        // Parámetros requeridos por Google OAuth 2.0 para obtener código de autorización y perfil básico
         const params = new URLSearchParams({
             client_id: clientId,
             redirect_uri: redirectUri,

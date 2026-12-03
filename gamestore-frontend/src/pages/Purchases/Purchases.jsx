@@ -1,3 +1,9 @@
+/**
+ * Página de historial de compras (`Purchases`).
+ * Lista todas las órdenes realizadas por el usuario autenticado junto con
+ * estadísticas agregadas, previsualización de portadas, acceso al detalle
+ * y descarga directa de facturas en PDF.
+ */
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getPurchaseHistory, downloadInvoice } from "../../api/purchase.api";
@@ -14,11 +20,15 @@ import {
 } from "react-icons/fa";
 import "./Purchases.css";
 
+/**
+ * Componente principal que carga y muestra el historial de transacciones del usuario.
+ */
 const Purchases = () => {
     const [purchases, setPurchases] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [downloadingId, setDownloadingId] = useState(null);
 
+    // Obtiene el historial de compras del usuario al montar la vista
     useEffect(() => {
         const loadPurchases = async () => {
             try {
@@ -34,6 +44,12 @@ const Purchases = () => {
         loadPurchases();
     }, []);
 
+    /**
+     * Descarga la factura PDF de una compra específica usando un objeto Blob temporal.
+     * Detiene la propagación del evento para no interferir con la tarjeta contenedora.
+     * @param {React.MouseEvent} e - Evento de clic del botón.
+     * @param {number|string} purchaseId - Identificador de la compra.
+     */
     const handleDownloadInvoice = async (e, purchaseId) => {
         e.preventDefault();
         e.stopPropagation();
@@ -47,6 +63,7 @@ const Purchases = () => {
             document.body.appendChild(link);
             link.click();
             link.remove();
+            // Libera la referencia del Blob después de disparar la descarga
             setTimeout(() => window.URL.revokeObjectURL(url), 1000);
         } catch (error) {
             console.error("Error al descargar la factura:", error);
@@ -59,6 +76,7 @@ const Purchases = () => {
     const totalSpent = purchases.reduce((sum, p) => sum + Number(p.total || 0), 0);
     const totalLicenses = purchases.reduce((sum, p) => sum + Number(p.total_items || p.items_count || 1), 0);
 
+    // Estado de carga inicial
     if (isLoading) {
         return (
             <div className="purchases-page-container">
@@ -149,6 +167,7 @@ const Purchases = () => {
                             year: "numeric"
                         });
 
+                        // El backend concatena las URLs de portada con el separador ",,,"
                         const covers = purchase.covers_preview 
                             ? purchase.covers_preview.split(",,,").filter(Boolean)
                             : [];

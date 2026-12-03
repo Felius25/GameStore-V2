@@ -1,3 +1,8 @@
+/**
+ * Contexto global de autenticación del frontend de GameStore.
+ * Administra el usuario activo y el token JWT en memoria y `localStorage`,
+ * además de programar el cierre de sesión automático al vencer el token.
+ */
 import {
     createContext,
     useContext,
@@ -10,6 +15,10 @@ import { jwtDecode} from "jwt-decode"
 const AuthContext =
 createContext();
 
+/**
+ * Proveedor de sesión que expone `user`, `token`, `login` y `logout`
+ * a toda la jerarquía de componentes de la aplicación.
+ */
 export const AuthProvider =
 ({ children }) => {
 
@@ -21,6 +30,7 @@ export const AuthProvider =
         localStorage.getItem("token")
     );
 
+    // Verifica la vigencia del JWT al montar y programa un temporizador para cerrar sesión al expirar
     useEffect(() => {
         const token = localStorage.getItem("token");
 
@@ -28,6 +38,7 @@ export const AuthProvider =
 
         const decoded = jwtDecode(token);
 
+        // Convierte `exp` (segundos Unix) a milisegundos para calcular el tiempo restante
         const expTime = decoded.exp * 1000;
         const currentTime = Date.now();
 
@@ -45,6 +56,7 @@ export const AuthProvider =
         return () => clearTimeout(timer);
         }, []);
 
+    // Restaura la información del usuario almacenada en localStorage al recargar la página
     useEffect(() => {
 
         const savedUser =
@@ -59,6 +71,11 @@ export const AuthProvider =
 
     }, []);
 
+    /**
+     * Persiste las credenciales de sesión en `localStorage` y actualiza el estado global.
+     * @param {Object} userData - Perfil del usuario autenticado.
+     * @param {string} jwtToken - Token JWT emitido por el backend.
+     */
     const login = (
         userData,
         jwtToken
@@ -81,6 +98,9 @@ export const AuthProvider =
         setUser(userData);
     };
 
+    /**
+     * Cierra la sesión actual eliminando el token y los datos de usuario de `localStorage` y del estado.
+     */
     const logout = () => {
 
         localStorage.removeItem(
@@ -110,5 +130,8 @@ export const AuthProvider =
     );
 };
 
+/**
+ * Hook personalizado para acceder al estado y funciones de autenticación.
+ */
 export const useAuth = () =>
     useContext(AuthContext);

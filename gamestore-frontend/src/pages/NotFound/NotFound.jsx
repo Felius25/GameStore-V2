@@ -1,3 +1,8 @@
+/**
+ * Página de error 404 (`NotFound`).
+ * Se renderiza cuando el usuario accede a una ruta inexistente en la aplicación,
+ * ofreciendo una experiencia temática gamer con accesos rápidos de navegación.
+ */
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { 
@@ -13,16 +18,24 @@ import {
 } from "react-icons/fa";
 import "./NotFound.css";
 
+/**
+ * Componente de vista 404 con interacción de vidas ("respawn") y atajos de navegación.
+ */
 const NotFound = () => {
     const navigate = useNavigate();
     const [lives, setLives] = useState(3);
     const [respawnText, setRespawnText] = useState("Reaparecer (Respawn)");
     const [isGlitching, setIsGlitching] = useState(false);
 
+    // Actualiza el título de la pestaña del navegador al entrar a una ruta no encontrada
     useEffect(() => {
         document.title = "404 - Nivel No Encontrado | GameStore";
     }, []);
 
+    /**
+     * Activa la animación glitch, descuenta una vida del contador y redirige
+     * al inicio tras una breve pausa visual.
+     */
     const handleRespawnClick = () => {
         setIsGlitching(true);
         if (lives > 1) {

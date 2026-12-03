@@ -1,6 +1,24 @@
+/**
+ * @file CartSummary.jsx
+ * @description Panel lateral de resumen del pedido dentro de la vista del carrito.
+ * Presenta el conteo de artículos, total a pagar, botón principal de checkout
+ * y distintivos de seguridad de pago.
+ */
+
 import { formatCurrency } from "../../utils/formatCurrency";
 import { FaShieldAlt, FaBolt, FaLock } from "react-icons/fa";
 
+/**
+ * Muestra el resumen financiero del carrito y gestiona la acción de iniciar el pago.
+ *
+ * @param {Object} props
+ * @param {number} props.itemCount - Cantidad total de ítems en el carrito.
+ * @param {number} props.total - Monto total acumulado del pedido.
+ * @param {Function} props.onPurchase - Callback que inicia el flujo de compra o redirige al login.
+ * @param {boolean} [props.isCheckingOut=false] - Indica si se está procesando la orden actualmente.
+ * @param {boolean} [props.isLoggedIn=true] - Indica si el usuario tiene sesión iniciada.
+ * @returns {JSX.Element}
+ */
 const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false, isLoggedIn = true }) => {
     return (
         <aside className="cart-summary-sidebar">
@@ -10,6 +28,7 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false, isLo
                     <span className="items-count-badge">{itemCount} {itemCount === 1 ? "ítem" : "ítems"}</span>
                 </div>
 
+                {/* Desglose de subtotal, entrega digital, impuestos y total */}
                 <div className="summary-details">
                     <div className="summary-row">
                         <span className="summary-label">Subtotal</span>
@@ -33,6 +52,7 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false, isLo
                     </div>
                 </div>
 
+                {/* Botón de checkout con estado dinámico según procesamiento y autenticación */}
                 <button
                     type="button"
                     className="checkout-btn"
@@ -57,6 +77,7 @@ const CartSummary = ({ itemCount, total, onPurchase, isCheckingOut = false, isLo
                     )}
                 </button>
 
+                {/* Aviso informativo para usuarios invitados sin sesión */}
                 {!isLoggedIn && (
                     <p className="summary-guest-hint" style={{ marginTop: '12px', fontSize: '0.85rem', color: '#94a3b8', textAlign: 'center', lineHeight: '1.4' }}>
                         🔒 Inicia sesión o regístrate para procesar tu orden y recibir tus licencias.

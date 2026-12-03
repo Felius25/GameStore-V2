@@ -1,3 +1,11 @@
+/**
+ * @file AdminDashboard.jsx
+ * @description Panel analítico y operativo para administradores de GameStore.
+ * Muestra indicadores globales (usuarios, juegos, compras, ingresos y stock en riesgo),
+ * alertas de inventario crítico con reposición rápida, gestión de roles de usuarios,
+ * historial de compras recientes y ranking de videojuegos más vendidos.
+ */
+
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { 
@@ -27,10 +35,15 @@ import {
 
 import "./AdminDashboard.css";
 
+/**
+ * Componente principal del Dashboard Analítico administrativo.
+ * Centraliza métricas del negocio, reposición de stock en un clic y control de roles.
+ */
 const AdminDashboard = () => {
     const { success: notifySuccess, error: notifyError } = useAlert();
     const { user: currentUser } = useAuth();
 
+    // Métricas resumidas del negocio mostradas en la cuadrícula superior
     const [stats, setStats] = useState({
         users: 0,
         games: 0,
@@ -47,6 +60,12 @@ const AdminDashboard = () => {
     const [updatingUserId, setUpdatingUserId] = useState(null);
     const [restockingRowId, setRestockingRowId] = useState(null);
 
+    /**
+     * Repone rápidamente unidades de stock para una combinación juego/plataforma
+     * directamente desde la tabla de alertas y refresca las métricas afectadas.
+     * @param {Object} game - Fila del juego con stock bajo (gameId, platformId, gamePlatformId, etc.).
+     * @param {number} [amount=10] - Cantidad de unidades a sumar al inventario.
+     */
     const handleQuickDashboardRestock = async (game, amount = 10) => {
         setRestockingRowId(game.gamePlatformId);
         try {
@@ -55,6 +74,7 @@ const AdminDashboard = () => {
                 `Se agregaron +${amount} unidades a "${game.title}" (${game.platform_name}).`,
                 "Stock Repuesto"
             );
+            // Recarga estadísticas y lista de alertas para reflejar el nuevo inventario
             const [statsData, lowStockData] = await Promise.all([
                 getStats(),
                 getLowStockGames(5)
@@ -69,6 +89,9 @@ const AdminDashboard = () => {
         }
     };
 
+    /**
+     * Filtra la tabla de usuarios consultando por correo o restaurando el listado completo si está vacío.
+     */
     const handleSearch = async () => {
         try {
             if (email.trim() === "") {
@@ -83,9 +106,16 @@ const AdminDashboard = () => {
         }
     };
 
+    /**
+     * Modifica el rol (CLIENT / ADMIN) de un usuario aplicando actualización optimista
+     * y revirtiendo el estado local si la petición al servidor falla.
+     * @param {Object} targetUser - Usuario cuyo rol se desea modificar.
+     * @param {string} newRole - Nuevo rol asignado ("CLIENT" o "ADMIN").
+     */
     const handleRoleChange = async (targetUser, newRole) => {
         if (targetUser.role === newRole) return;
 
+        // Bloqueo de seguridad: evita que el administrador actual se quite sus propios permisos
         if (currentUser && Number(currentUser.id) === Number(targetUser.id)) {
             notifyError("Por seguridad no puedes cambiar tu propio rol de administrador.", "Acción restringida");
             return;
@@ -113,6 +143,7 @@ const AdminDashboard = () => {
         }
     };
 
+    // Carga inicial en paralelo de todas las métricas y tablas del dashboard
     useEffect(() => {
         const loadDashboardData = async () => {
             try {
@@ -137,6 +168,7 @@ const AdminDashboard = () => {
         loadDashboardData();
     }, []);
 
+    // Aplica debounce de 300ms al buscador de usuarios por correo para evitar peticiones excesivas
     useEffect(() => {
         const timer = setTimeout(() => {
             if (email.trim() !== "") {
@@ -219,7 +251,7 @@ const AdminDashboard = () => {
                 </div>
             )}
 
-            {/* Stats Indicators Grid */}
+            {/* Cuadrícula de tarjetas con indicadores clave (KPIs) */}
             <div className="stats-grid">
                 <div className="stat-card glass-panel">
                     <div className="stat-icon-wrapper users-icon">👥</div>
@@ -253,7 +285,7 @@ const AdminDashboard = () => {
                     </div>
                 </div>
 
-                {/* Stat Card de Alerta de Stock */}
+                {/* Tarjeta indicadora del estado de stock en riesgo */}
                 <div className={`stat-card glass-panel ${lowStockGames.length > 0 ? 'stock-warning-card' : 'stock-safe-card'}`}>
                     <div className={`stat-icon-wrapper ${lowStockGames.length > 0 ? 'stock-alarm-icon' : 'stock-safe-icon'}`}>
                         {lowStockGames.length > 0 ? '⚠️' : '📦'}
@@ -485,7 +517,7 @@ const AdminDashboard = () => {
                 </div>
             </div>
 
-            {/* Recent Purchases Section */}
+            {/* Tabla de compras más recientes */}
             <div className="recent-purchases-section glass-panel">
                 <h2>Últimas Compras</h2>
                 
@@ -515,7 +547,7 @@ const AdminDashboard = () => {
                 </div>
             </div>
 
-            {/* Top Games Section */}
+            {/* Tabla de videojuegos con mayor volumen de ventas */}
             <div className="recent-purchases-section glass-panel">
                 <h2>Top Juegos Más Vendidos</h2>
                 

@@ -1,3 +1,23 @@
+/**
+ * @file ActiveFilters.jsx
+ * @description Barra de chips que muestra los filtros actualmente activos en el
+ * catálogo de juegos y permite quitar cada uno de forma individual o limpiar todos.
+ */
+
+/**
+ * Renderiza las etiquetas de filtros activos resolviendo el nombre legible
+ * a partir de los catálogos auxiliares (géneros, plataformas, editoriales, requisitos).
+ *
+ * @param {Object} props
+ * @param {Object} props.filters - Objeto con los filtros activos del catálogo.
+ * @param {Array<Object>} props.genres - Catálogo de géneros para resolver el nombre por `slug`.
+ * @param {Array<Object>} props.platforms - Catálogo de plataformas para resolver el nombre por `slug`.
+ * @param {Array<Object>} props.publishers - Catálogo de editoriales para resolver el nombre por `slug`.
+ * @param {Array<Object>} props.requirementsLevels - Catálogo de niveles de requisitos para resolver el nombre por `slug`.
+ * @param {Function} props.onFilterChange - Callback `(key, "")` para remover un filtro individual.
+ * @param {Function} props.onClearAll - Callback para limpiar todos los filtros activos a la vez.
+ * @returns {JSX.Element|null}
+ */
 const ActiveFilters = ({
     filters,
     genres,
@@ -7,6 +27,7 @@ const ActiveFilters = ({
     onFilterChange,
     onClearAll
 }) => {
+    // Cuenta solo los filtros con valor activo, excluyendo "sort" porque el ordenamiento no es removible
     const activeFiltersCount = Object.entries(filters).filter(
         ([key, value]) => key !== "sort" && value !== ""
     ).length;

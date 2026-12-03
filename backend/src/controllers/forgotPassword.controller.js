@@ -1,6 +1,15 @@
+/**
+ * Controlador de recuperación de contraseña.
+ * Recibe las solicitudes de envío de enlace de restablecimiento y
+ * el cambio efectivo de contraseña validando el token temporal.
+ */
 const forgotPasswordService = require('../services/forgotPassword.service');
 
 class ForgotPasswordController {
+  /**
+   * Inicia el flujo de recuperación solicitando el envío del enlace al correo indicado.
+   * Responde 404 si el correo no existe o 200 si el correo fue enviado.
+   */
   async requestPasswordReset(req, res) {
     const { email } = req.body;
     try {
@@ -15,6 +24,10 @@ class ForgotPasswordController {
     }
   }
 
+  /**
+   * Procesa el restablecimiento de contraseña para el usuario `req.params.id`
+   * utilizando el `token` firmado y la nueva `password` enviada en el cuerpo.
+   */
   async resetPassword(req, res) {
     const { id } = req.params;
     const { token, password } = req.body;

@@ -1,3 +1,8 @@
+/**
+ * Barra de navegación principal de GameStore.
+ * Muestra el logotipo, enlaces de navegación según estado de sesión y rol,
+ * contador de artículos del carrito, menú adaptable en móvil y cierre de sesión con confirmación.
+ */
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useAlert } from "../../context/AlertContext";
@@ -6,20 +11,26 @@ import { useState } from "react";
 import logoImg from "../../assets/Logo.png";
 import "./Navbar.css";
 
+/**
+ * Componente de cabecera global conectado a los contextos de autenticación, carrito y alertas.
+ */
 const Navbar = () => {
     const { user, logout } = useAuth();
     const { totalQuantity } = useCart();
     const { confirm: confirmAction, info: notifyInfo } = useAlert();
     const [isOpen, setIsOpen] = useState(false);
 
+    /** Alterna la apertura del menú hamburguesa en pantallas pequeñas. */
     const toggleMenu = () => {
         setIsOpen(!isOpen);
     };
 
+    /** Cierra el menú móvil tras seleccionar una ruta o cerrar sesión. */
     const closeMenu = () => {
         setIsOpen(false);
     };
 
+    /** Solicita confirmación al usuario antes de cerrar su sesión activa. */
     const handleLogout = async () => {
         const confirmLogout = await confirmAction({
             title: "Cerrar Sesión",
@@ -42,10 +53,12 @@ const Navbar = () => {
     return (
         <nav className="navbar">
             <div className="navbar-container">
+                {/* Marca y enlace a la página principal */}
                 <Link to="/" className="nav-brand" aria-label="GameStore Inicio" onClick={closeMenu}>
                     <img src={logoImg} alt="GameStore" className="nav-logo" />
                 </Link>
 
+                {/* Botón hamburguesa para vista móvil */}
                 <button 
                     className={`nav-toggle ${isOpen ? "open" : ""}`} 
                     onClick={toggleMenu}
@@ -56,7 +69,9 @@ const Navbar = () => {
                     <span className="bar"></span>
                 </button>
 
+                {/* Contenedor adaptable de enlaces principales y acciones de usuario */}
                 <div className={`nav-responsive-container ${isOpen ? "active" : ""}`}>
+                    {/* Enlaces de navegación principales (filtrados por sesión y rol) */}
                     <div className="nav-menu">
                         <Link to="/games" className="nav-item" onClick={closeMenu}>
                             Juegos
@@ -82,6 +97,7 @@ const Navbar = () => {
                         )}
                     </div>
 
+                    {/* Sección de autenticación o información del usuario conectado */}
                     <div className="nav-user">
                         {!user ? (
                             <div className="auth-buttons">

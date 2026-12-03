@@ -1,3 +1,8 @@
+/**
+ * Página de restablecimiento de contraseña (`ResetPassword`).
+ * Consume el `id` de usuario y el `token` recibidos en el enlace de recuperación
+ * para validar y actualizar la nueva contraseña del usuario.
+ */
 import { useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { resetPassword } from '../../api/recovery.api';
@@ -5,6 +10,9 @@ import { useAlert } from '../../context/AlertContext';
 import AlertBanner from '../../components/Alert/AlertBanner';
 import "./ResetPassword.css";
 
+/**
+ * Componente de formulario para definir una nueva contraseña tras solicitar recuperación.
+ */
 export default function ResetPassword() {
   const { id, token } = useParams();
   const [password, setPassword] = useState('');
@@ -14,8 +22,14 @@ export default function ResetPassword() {
   const navigate = useNavigate();
   const { success: notifySuccess, error: notifyError } = useAlert();
 
+  /**
+   * Valida la nueva contraseña, decodifica el token de la URL y solicita
+   * el restablecimiento en el backend. Si tiene éxito, redirige al login.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validaciones locales de coincidencia y longitud mínima
     if (password !== confirmPassword) {
       const mismatchMsg = 'Las contraseñas no coinciden.';
       setMessage({ type: 'error', text: mismatchMsg });
@@ -31,6 +45,7 @@ export default function ResetPassword() {
     setLoading(true);
     setMessage(null);
 
+    // Envío de la nueva contraseña con el token decodificado desde la ruta
     try {
       const cleanToken = decodeURIComponent(token);
       const data = await resetPassword(id, cleanToken, password);
@@ -53,6 +68,7 @@ export default function ResetPassword() {
         <h2 className='auth-title'>Nueva Contraseña</h2>
         <p className='auth-subtitle'>Ingresa tu nueva contraseña para acceder a tu cuenta</p>
 
+        {/* Banner de estado para éxito o error del proceso */}
         {message && (
           <AlertBanner
             type={message.type}
@@ -62,6 +78,7 @@ export default function ResetPassword() {
           />
         )}
 
+        {/* Formulario de actualización de contraseña */}
         <form onSubmit={handleSubmit} className='auth-form'>
           <div className='form-group'>
             <label className='form-label'>Nueva Contraseña</label>

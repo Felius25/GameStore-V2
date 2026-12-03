@@ -1,6 +1,14 @@
+/**
+ * Controlador de compras y facturación.
+ * Expone los endpoints para registrar compras, consultar historial y detalle de órdenes
+ * del usuario autenticado y descargar la factura en formato PDF.
+ */
 const purchaseService =
 require("../services/purchase.service");
 
+/**
+ * Registra una compra invocando el servicio de compras.
+ */
 const createPurchase =
 async (req, res) => {
 
@@ -22,6 +30,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Devuelve el historial de compras realizadas por el usuario autenticado (`req.user.id`).
+ */
 const getPurchaseHistory =
 async (req, res) => {
 
@@ -47,6 +58,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el detalle (ítems y claves digitales) de una compra específica perteneciente al usuario autenticado.
+ */
 const getPurchaseDetail =
 async (req, res) => {
 
@@ -73,6 +87,9 @@ async (req, res) => {
     }
 };
 
+/**
+ * Genera el archivo PDF de la factura para la orden `req.params.id` y lo envía como descarga HTTP.
+ */
 const invoice = async(req,res)=>{
 
     console.log("Purchase ID:", req.params.id);

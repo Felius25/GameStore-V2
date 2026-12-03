@@ -1,3 +1,8 @@
+/**
+ * Carrusel principal (Hero) para destacar hasta 5 juegos en la página de inicio.
+ * Incluye reproducción automática con pausa al pasar el cursor, transición fade
+ * y barra lateral de miniaturas interactivas.
+ */
 import { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { IoFlame, IoSparkles } from "react-icons/io5";
@@ -7,14 +12,24 @@ import PlatformIcon from "../PlatformIcon/PlatformIcon";
 import { formatCurrency } from "../../utils/formatCurrency";
 import "./HeroSlider.css";
 
+/**
+ * Muestra el banner interactivo de juegos destacados.
+ * @param {object} props - Propiedades del componente.
+ * @param {Array<object>} [props.games=[]] - Lista de juegos candidatos a mostrarse.
+ * @param {boolean} [props.loading=false] - Indica si los datos aún están cargando.
+ */
 const HeroSlider = ({ games = [], loading = false }) => {
   const [current, setCurrent] = useState(0);
   const [fade, setFade] = useState(true);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Up to 5 featured games
+  // Limita el carrusel a un máximo de 5 juegos destacados
   const sliderGames = (games || []).slice(0, 5);
 
+  /**
+   * Cambia a la diapositiva indicada aplicando una transición fade de salida/entrada.
+   * @param {number} newIndex - Índice de la nueva diapositiva.
+   */
   const changeSlide = useCallback((newIndex) => {
     if (newIndex === current) return;
     setFade(false);
@@ -24,18 +39,21 @@ const HeroSlider = ({ games = [], loading = false }) => {
     }, 280);
   }, [current]);
 
+  /** Avanza de forma circular a la siguiente diapositiva. */
   const handleNext = useCallback(() => {
     if (!sliderGames.length) return;
     const nextIndex = (current + 1) % sliderGames.length;
     changeSlide(nextIndex);
   }, [current, sliderGames.length, changeSlide]);
 
+  /** Retrocede de forma circular a la diapositiva anterior. */
   const handlePrev = useCallback(() => {
     if (!sliderGames.length) return;
     const prevIndex = (current - 1 + sliderGames.length) % sliderGames.length;
     changeSlide(prevIndex);
   }, [current, sliderGames.length, changeSlide]);
 
+  // Temporizador de avance automático cada 5.5 segundos; se detiene si el cursor pausa el carrusel
   useEffect(() => {
     if (!sliderGames.length || isPaused) return;
 
@@ -46,10 +64,12 @@ const HeroSlider = ({ games = [], loading = false }) => {
     return () => clearInterval(interval);
   }, [sliderGames.length, isPaused, handleNext]);
 
+  // Muestra el cargador específico de la sección hero mientras no haya datos listos
   if (loading || !sliderGames.length) {
     return <LoadingBar variant="hero" message="Cargando juegos destacados" />;
   }
 
+  // Datos normalizados del juego actualmente activo en el carrusel
   const game = sliderGames[current % sliderGames.length];
   const isOutOfStock = (game?.stock ?? 0) <= 0;
   const genresList = game?.genres ? game.genres.split(",").map(g => g.trim()).slice(0, 2) : [];
@@ -61,22 +81,22 @@ const HeroSlider = ({ games = [], loading = false }) => {
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
     >
-      {/* Dynamic Ambient Glow Backlight with Multi-layer Radial Overlays */}
+      {/* Fondo ambiental dinámico basado en la portada del juego activo */}
       <div 
         className="hero-ambient-glow" 
         style={{ backgroundImage: `url(${game.coverImage})` }} 
       />
       <div className="hero-ambient-overlay" />
 
-      {/* Main Slider Content */}
+      {/* Contenido principal del carrusel */}
       <div className="hero-content-wrapper">
-        {/* Main active game (Poster + Details) */}
+        {/* Tarjeta principal del juego activo (portada + información) */}
         <div className="hero-main-area">
           <Link
             to={`/games/${game.id}`}
             className="hero-main-card"
           >
-            {/* Game Cover Poster with Hologram / Glass treatment */}
+            {/* Portada del juego con efecto de reflejo y etiqueta de destacado */}
             <div className={`hero-main-image-container ${fade ? "fade-in" : "fade-out"}`}>
               <img
                 src={game.coverImage}
@@ -90,9 +110,9 @@ const HeroSlider = ({ games = [], loading = false }) => {
               </div>
             </div>
 
-            {/* Information Column */}
+            {/* Columna de detalles del juego */}
             <div className={`hero-main-info ${fade ? "fade-in" : "fade-out"}`}>
-              {/* Top Meta Badges & Platforms */}
+              {/* Etiquetas de géneros e iconos de plataformas */}
               <div className="hero-meta-row">
                 <div className="hero-genres-wrapper">
                   {genresList.map((genre, idx) => (
@@ -111,17 +131,17 @@ const HeroSlider = ({ games = [], loading = false }) => {
                 )}
               </div>
 
-              {/* Title */}
+              {/* Título del juego */}
               <h1 className="hero-title">{game.title}</h1>
 
-              {/* Description */}
+              {/* Descripción recortada a 150 caracteres o texto por defecto */}
               <p className="hero-description">
                 {game.description 
                   ? (game.description.length > 150 ? `${game.description.substring(0, 150)}...` : game.description)
                   : "Adquiere este título digital en nuestra tienda oficial con entrega inmediata y garantía de activación asegurada."}
               </p>
 
-              {/* Price, Stock and Action Row */}
+              {/* Fila de precio, estado de stock y botón de acción */}
               <div className="hero-action-row">
                 <div className="hero-price-container">
                   <span className="hero-price-label">Precio digital</span>
@@ -145,7 +165,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
             </div>
           </Link>
 
-          {/* Floating Navigation Controls (Arrows & Counter) */}
+          {/* Controles flotantes de navegación (contador y flechas) */}
           <div className="hero-controls-bar">
             <div className="hero-counter-badge">
               <span className="hero-counter-current">
@@ -180,7 +200,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
           </div>
         </div>
 
-        {/* Sidebar: vertical thumbnails (all slider games) */}
+        {/* Barra lateral vertical con miniaturas seleccionables de los juegos destacados */}
         {sliderGames.length > 0 && (
           <div className="hero-sidebar">
             <div className="hero-sidebar-header">
@@ -220,7 +240,7 @@ const HeroSlider = ({ games = [], loading = false }) => {
                       </span>
                     </div>
 
-                    {/* Progress bar and active glow indicator */}
+                    {/* Barra de progreso animada para el elemento activo */}
                     {isActive && (
                       <div className="hero-progress-bar-container">
                         <div className={`hero-progress-bar ${isPaused ? "paused" : ""}`} />

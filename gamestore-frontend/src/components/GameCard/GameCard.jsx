@@ -1,3 +1,10 @@
+/**
+ * @file GameCard.jsx
+ * @description Tarjeta visual de un videojuego utilizada en el catálogo y en
+ * las secciones destacadas de la página principal. Muestra portada, géneros,
+ * plataformas, clasificación por edad, precio y disponibilidad.
+ */
+
 import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
@@ -5,6 +12,14 @@ import { useCart } from "../../context/CartContext";
 import { useAlert } from "../../context/AlertContext";
 import "./GameCard.css";
 
+/**
+ * Renderiza la tarjeta interactiva de un videojuego con enlace a su página de detalles.
+ *
+ * @param {Object} props
+ * @param {Object} props.game - Datos del videojuego (id, title, coverImage, genres, platforms, age_rating, price, stock).
+ * @param {number} [props.index=0] - Posición en la lista usada para escalonar el retraso de la animación de entrada.
+ * @returns {JSX.Element}
+ */
 const GameCard = ({
     game,
     index = 0
@@ -13,6 +28,10 @@ const GameCard = ({
     const { success: notifySuccess, error: notifyError } = useAlert();
     const isOutOfStock = game.stock <= 0;
 
+    /**
+     * Agrega una unidad del videojuego al carrito mediante `CartContext`
+     * y notifica el resultado al usuario.
+     */
     const handleAddToCart = async () => {
         try {
             await addToCartItem({
@@ -44,6 +63,7 @@ const GameCard = ({
                     to={`/games/${game.id}`}
                     className="details-btn-link"
                 >
+                    {/* Portada del juego y hasta 3 etiquetas de género superpuestas */}
                     <div className="card-image-wrapper">
                         <img className="card-image"
                             src={game.coverImage}
@@ -62,6 +82,7 @@ const GameCard = ({
                         </div>
                     </div>
 
+                    {/* Información principal: título, plataformas, clasificación, precio y stock */}
                     <div className="card-content">
                         <div className="card-title">
                             <h3>

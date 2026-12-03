@@ -1,5 +1,17 @@
+/**
+ * Repositorio de compras y facturación (acceso a MySQL).
+ * Permite crear encabezados e ítems de órdenes dentro de transacciones externas y
+ * consultar el historial, detalle con claves digitales y datos de factura por usuario.
+ */
 const pool = require("../config/database");
 
+/**
+ * Inserta el encabezado de una compra en `purchases` usando una conexión transaccional.
+ * @param {import("mysql2/promise").PoolConnection} connection - Conexión activa con transacción iniciada.
+ * @param {number} userId - ID del usuario comprador.
+ * @param {number} total - Monto total de la orden.
+ * @returns {Promise<number>} ID de la compra recién creada.
+ */
 const createPurchase = async (connection, userId, total) => {
     const [result] = await connection.query(
         "INSERT INTO purchases (user_id, total) VALUES (?, ?)",
@@ -8,6 +20,17 @@ const createPurchase = async (connection, userId, total) => {
     return result.insertId;
 };
 
+/**
+ * Inserta un ítem adquirido en `purchase_items` dentro de la misma transacción de compra.
+ * @param {import("mysql2/promise").PoolConnection} connection - Conexión activa con transacción iniciada.
+ * @param {number} purchaseId - ID de la compra padre.
+ * @param {number} gamePlatformId - ID de la variante juego-plataforma adquirida.
+ * @param {number} quantity - Cantidad comprada.
+ * @param {number} unitPrice - Precio unitario al momento de la compra.
+ * @param {number} subtotal - Subtotal calculado de la línea.
+ * @param {string|null} [digitalKey=null] - Clave digital asignada al ítem, si aplica.
+ * @returns {Promise<void>}
+ */
 const createPurchaseItem = async (connection, purchaseId, gamePlatformId, quantity, unitPrice, subtotal, digitalKey = null) => {
     await connection.query(
         `INSERT INTO purchase_items (purchase_id, game_platform_id, quantity, unit_price, subtotal, digital_key)
@@ -16,6 +39,12 @@ const createPurchaseItem = async (connection, purchaseId, gamePlatformId, quanti
     );
 };
 
+/**
+ * Consulta el historial de compras de un usuario ordenado de la más reciente a la más antigua.
+ * Incluye subconsultas `GROUP_CONCAT` para resumir títulos y portadas sin duplicar filas por ítem.
+ * @param {number} userId - ID del usuario.
+ * @returns {Promise<Array<Object>>}
+ */
 const findPurchasesByUser = async (userId) => {
     const [rows] = await pool.query(
         `SELECT
@@ -47,6 +76,13 @@ const findPurchasesByUser = async (userId) => {
     return rows;
 };
 
+/**
+ * Obtiene el detalle completo de los ítems de una compra (incluyendo plataforma y clave digital),
+ * validando que la orden pertenezca al usuario indicado.
+ * @param {number} purchaseId - ID de la compra.
+ * @param {number} userId - ID del usuario propietario.
+ * @returns {Promise<Array<Object>>}
+ */
 const findPurchaseDetail = async (purchaseId, userId) => {
     const [rows] = await pool.query(
         `SELECT
@@ -72,7 +108,15 @@ const findPurchaseDetail = async (purchaseId, userId) => {
     return rows;
 };
 
+/**
+ * Obtiene los datos necesarios para emitir la factura de una compra en dos consultas:
+ * encabezado con datos del comprador y listado de ítems adquiridos con sus claves digitales.
+ * @param {number} purchaseId - ID de la compra.
+ * @param {number} userId - ID del usuario propietario.
+ * @returns {Promise<Object>} Objeto combinado con los datos de la compra y su arreglo `items`.
+ */
 const findPurchaseInvoice = async (purchaseId, userId) => {
+    // 1. Consultar cabecera de la compra y datos del usuario comprador
     const [purchase] = await pool.execute(
         `SELECT
             p.id,
@@ -85,6 +129,7 @@ const findPurchaseInvoice = async (purchaseId, userId) => {
         [purchaseId, userId]
     );
 
+    // 2. Consultar detalle de ítems y claves digitales asociadas a la orden
     const [items] = await pool.execute(
         `SELECT
             g.title,

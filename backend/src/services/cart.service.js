@@ -1,15 +1,29 @@
+/**
+ * Servicio del carrito de compras.
+ * Administra la creación automática del carrito por usuario, validación de inventario
+ * disponible, cálculo de totales y mantenimiento de sus ítems.
+ */
 const cartRepository =
 require("../repositories/cart.repository");
 
 const gameRepository =
 require("../repositories/game.repository");
 
+/**
+ * Agrega un juego/plataforma al carrito del usuario.
+ * Si el usuario aún no tiene carrito lo crea; si el producto ya está en el carrito
+ * acumula la cantidad validando siempre contra el stock disponible.
+ * @param {number} userId - ID del usuario propietario del carrito.
+ * @param {number} gamePlatformId - ID de la relación juego-plataforma.
+ * @param {number} quantity - Cantidad de unidades a añadir.
+ */
 const addToCart = async (
     userId,
     gamePlatformId,
     quantity
 ) => {
 
+    // Obtiene el carrito existente o crea uno nuevo si es la primera vez del usuario
     let cart =
     await cartRepository.findCartByUserId(
         userId
@@ -27,6 +41,7 @@ const addToCart = async (
         };
     }
 
+    // Verifica que la variante juego-plataforma exista y cuente con stock suficiente
     const gamePlatform =
     await gameRepository.findPlatformById(
         gamePlatformId
@@ -44,6 +59,7 @@ const addToCart = async (
         );
     }
 
+    // Si el ítem ya existe en el carrito, suma cantidades validando el total acumulado
     const existingItem =
     await cartRepository.findCartItem(
         cart.id,
@@ -82,6 +98,12 @@ const addToCart = async (
     );
 };
 
+/**
+ * Recupera los ítems del carrito del usuario y calcula el importe total.
+ * Si el usuario aún no posee carrito devuelve una estructura vacía.
+ * @param {number} userId - ID del usuario.
+ * @returns {Promise<{items: Array, total: number}>}
+ */
 const getCart = async (
     userId
 ) => {
@@ -117,6 +139,12 @@ const getCart = async (
     };
 };
 
+/**
+ * Actualiza la cantidad de un ítem del carrito verificando que exista
+ * y que la nueva cantidad no supere el stock real de la plataforma.
+ * @param {number|string} itemId - ID del ítem en el carrito.
+ * @param {number} quantity - Nueva cantidad deseada.
+ */
 const updateCartItem = async (
     itemId,
     quantity
@@ -159,6 +187,10 @@ const updateCartItem = async (
     );
 };
 
+/**
+ * Elimina un ítem específico del carrito tras verificar su existencia.
+ * @param {number|string} itemId - ID del ítem a eliminar.
+ */
 const removeCartItem = async (
     itemId
 ) => {

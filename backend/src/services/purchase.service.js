@@ -1,3 +1,8 @@
+/**
+ * Servicio de compras (`purchase.service`).
+ * Ejecuta el proceso transaccional de checkout (creación de orden, generación de claves digitales,
+ * descuento de inventario y vaciado del carrito), además de consultar historial, detalle y emitir facturas PDF.
+ */
 const pool =
 require("../config/database");
 
@@ -12,6 +17,10 @@ require("../repositories/game.repository");
 
 const invoiceService = require('./facture.service');
 
+/**
+ * Genera una clave digital aleatoria en formato `XXXXX-XXXXX-XXXXX`
+ * excluyendo caracteres visualmente ambiguos (I, O, 0, 1).
+ */
 const generateSingleKey = () => {
     const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     const seg = () => {
@@ -24,6 +33,11 @@ const generateSingleKey = () => {
     return `${seg()}-${seg()}-${seg()}`;
 };
 
+/**
+ * Genera tantas claves digitales como unidades adquiridas y las une separadas por coma.
+ * @param {number} quantity - Cantidad de licencias a generar (mínimo 1).
+ * @returns {string} Claves digitales separadas por `, `.
+ */
 const generateDigitalKeys = (quantity = 1) => {
     const count = Math.max(1, Number(quantity) || 1);
     const keys = [];
@@ -33,6 +47,13 @@ const generateDigitalKeys = (quantity = 1) => {
     return keys.join(", ");
 };
 
+/**
+ * Convierte el carrito del usuario en una compra confirmada dentro de una transacción MySQL.
+ * Garantiza atomicidad (commit o rollback completo) al registrar la orden, crear los ítems
+ * con sus claves digitales, descontar el stock por plataforma y limpiar el carrito.
+ * @param {number} userId - ID del usuario comprador.
+ * @returns {Promise<{purchaseId: number, total: number}>}
+ */
 const createPurchase = async (
     userId
 ) => {
@@ -81,6 +102,7 @@ const createPurchase = async (
             0
         );
 
+        // Crea la cabecera de la orden dentro de la transacción
         const purchaseId =
         await purchaseRepository.createPurchase(
             connection,
@@ -89,6 +111,7 @@ const createPurchase = async (
         );
 
 
+        // Valida stock, genera claves digitales, registra cada ítem y descuenta inventario
         for (const item of items) {
 
             if (!item) {
@@ -131,6 +154,7 @@ const createPurchase = async (
             );
         }
 
+        // Vacía el carrito y confirma todos los cambios de forma atómica
         await cartRepository.clearCart(
             connection,
             cart.id
@@ -145,6 +169,7 @@ const createPurchase = async (
 
     } catch (error) {
 
+        // Revierte cualquier inserción o cambio de stock si falla algún paso
         await connection.rollback();
 
         throw error;
@@ -155,6 +180,10 @@ const createPurchase = async (
     }
 };
 
+/**
+ * Obtiene el historial resumido de compras de un usuario.
+ * @param {number} userId - ID del usuario.
+ */
 const getPurchaseHistory =
 async (userId) => {
 
@@ -164,6 +193,11 @@ async (userId) => {
         );
 };
 
+/**
+ * Obtiene el detalle completo de una compra validando que pertenezca al usuario indicado.
+ * @param {number|string} purchaseId - ID de la compra.
+ * @param {number} userId - ID del usuario propietario.
+ */
 const getPurchaseDetail =
 async (
     purchaseId,
@@ -177,6 +211,13 @@ async (
         );
 };
 
+/**
+ * Recupera los datos de facturación de una compra del usuario y delega la generación del PDF
+ * al servicio de facturación (`facture.service`).
+ * @param {number|string} purchaseId - ID de la compra.
+ * @param {number} userId - ID del usuario propietario.
+ * @returns {Promise<string>} Ruta absoluta del archivo PDF generado.
+ */
 const generateInvoice =
 async (
     purchaseId,

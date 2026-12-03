@@ -1,3 +1,9 @@
+/**
+ * Página de inicio de sesión (`Login`).
+ * Gestiona la autenticación local con correo/contraseña y el acceso mediante
+ * proveedores sociales (OAuth), incluyendo validaciones en cliente y redirección
+ * a la ruta protegida solicitada originalmente.
+ */
 import { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { loginUser } from "../../api/auth.api";
@@ -10,12 +16,17 @@ import "./Login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import SocialAuthButtons from "../../components/SocialAuth/SocialAuthButtons";
 
+/**
+ * Componente principal de la vista de inicio de sesión.
+ */
 const Login = () => {
     const navigate = useNavigate();
     const location = useLocation();
     const { login } = useAuth();
     const { error: notifyError, success: notifySuccess } = useAlert();
 
+    // Persiste en sessionStorage la ruta previa desde la cual se redirigió al login
+    // para conservar el destino incluso después de flujos externos de OAuth.
     useEffect(() => {
         if (location.state?.from?.pathname) {
             sessionStorage.setItem("redirect_after_login", location.state.from.pathname);
@@ -29,6 +40,7 @@ const Login = () => {
         password: ""
     });
 
+    /** Alterna la visibilidad del campo de contraseña entre texto plano y oculto. */
     const toggleVisibility = () => {
         setShowPassword(!showPassword);
     };
@@ -38,6 +50,12 @@ const Login = () => {
         password: ""
     });
 
+    /**
+     * Valida individualmente un campo del formulario.
+     * @param {string} name - Nombre del campo (`email` o `password`).
+     * @param {string} value - Valor actual ingresado.
+     * @returns {string} Mensaje de error o cadena vacía si es válido.
+     */
     const validateField = (name, value) => {
         if (name === "email") {
             if (!value.trim()) return "Ingresa tu correo electrónico";
@@ -53,6 +71,9 @@ const Login = () => {
         return "";
     };
 
+    /**
+     * Actualiza el estado del formulario y limpia o revalida errores visibles al escribir.
+     */
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({
@@ -71,9 +92,13 @@ const Login = () => {
         }
     };
 
+    /**
+     * Valida las credenciales en cliente, autentica contra la API y redirige al destino correspondiente.
+     */
     const handleSubmit = async (e) => {
         e.preventDefault();
 
+        // Validación previa de todos los campos antes de consultar al backend
         const emailErr = validateField("email", formData.email);
         const passwordErr = validateField("password", formData.password);
 
@@ -87,6 +112,7 @@ const Login = () => {
             return;
         }
 
+        // Envío de credenciales y almacenamiento de sesión en el contexto global
         try {
             const result = await loginUser(formData);
             login(result.user, result.token);
@@ -103,6 +129,11 @@ const Login = () => {
         }
     };
 
+    /**
+     * Callback ejecutado cuando el inicio de sesión mediante proveedor social es exitoso.
+     * @param {{ user: object, token: string }} result - Respuesta de autenticación.
+     * @param {string} providerName - Nombre del proveedor externo (ej. Google).
+     */
     const handleSocialSuccess = (result, providerName) => {
         login(result.user, result.token);
         notifySuccess(`¡Bienvenido de nuevo, ${result.user?.username || ""}!`, `Sesión Iniciada con ${providerName}`);
@@ -111,6 +142,10 @@ const Login = () => {
         navigate(destination, { replace: true });
     };
 
+    /**
+     * Callback ejecutado cuando falla la autenticación mediante proveedor social.
+     * @param {string} message - Mensaje de error devuelto por el flujo social.
+     */
     const handleSocialError = (message) => {
         setAuthError(message);
         notifyError(message, "Error de Acceso");
@@ -119,6 +154,7 @@ const Login = () => {
     return (
         <div className="auth-page-container">
             <div className="auth-card glass-panel">
+                {/* Encabezado y logotipo de marca */}
                 <div className="auth-brand-badge">
                     <Link to="/" title="Ir al Inicio">
                         <img src={faviconImg} alt="GameStore" className="auth-brand-icon" />
@@ -134,6 +170,7 @@ const Login = () => {
                     onClose={() => setAuthError("")}
                 />
 
+                {/* Formulario de autenticación local */}
                 <form
                     onSubmit={handleSubmit}
                     className="auth-form"
@@ -181,11 +218,13 @@ const Login = () => {
                     </button>
                 </form>
 
+                {/* Botones de inicio de sesión social (OAuth) */}
                 <SocialAuthButtons
                     onSuccess={handleSocialSuccess}
                     onError={handleSocialError}
                 />
 
+                {/* Enlaces auxiliares a registro y recuperación de contraseña */}
                 <div className="auth-footer">
                     <span>¿No tienes una cuenta? </span>
                     <a href="/register">Regístrate aquí</a>

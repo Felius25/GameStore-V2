@@ -1,3 +1,9 @@
+/**
+ * Servicio de generación de facturas en PDF (`facture.service`).
+ * Construye facturas de venta en formato A4 con PDFKit, incluyendo logotipo (imagen o fallback vectorial),
+ * datos del cliente y transacción, tabla paginada de productos con claves digitales,
+ * código QR de acceso directo a las claves, resumen de totales y marca de agua/pie de página global.
+ */
 const PDFDocument = require("pdfkit");
 const fs = require("fs");
 const path = require("path");
@@ -333,6 +339,7 @@ const generateInvoice = async (purchase) => {
 
     // Generar Código QR que apunta directamente a las claves en la orden del cliente
     try {
+        // Normaliza la URL del frontend (incluyendo migración heredada v1 -> v2) antes de generar el QR
         let rawFrontendUrl = process.env.FRONTEND_URL || (process.env.NODE_ENV === "production" ? "https://gamestore-v2.vercel.app" : "http://localhost:5173");
         if (rawFrontendUrl.includes("game-store-v1")) {
             rawFrontendUrl = rawFrontendUrl.replace("game-store-v1", "gamestore-v2");
@@ -449,6 +456,7 @@ const generateInvoice = async (purchase) => {
     // ==========================================
     // 5. DECORACIONES GLOBALES Y PIE DE PÁGINA
     // ==========================================
+    // Recorre todas las páginas almacenadas en memoria (bufferPages) para estampar marca de agua y pie uniforme
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
         doc.switchToPage(i);
@@ -507,6 +515,7 @@ const generateInvoice = async (purchase) => {
         }
     }
 
+    // Finaliza el PDF y espera a que el stream termine de volcar el archivo en disco antes de devolver la ruta
     doc.end();
 
     await new Promise((resolve, reject) => {

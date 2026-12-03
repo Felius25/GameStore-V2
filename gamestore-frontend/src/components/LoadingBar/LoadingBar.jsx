@@ -1,12 +1,23 @@
+/**
+ * Indicadores de carga reutilizables con temática gamer para las distintas vistas de la aplicación.
+ * Soporta barras simples y esqueletos (placeholders) para hero, sliders y catálogo.
+ */
 import { FaGamepad } from "react-icons/fa";
 import "./LoadingBar.css";
 
+/**
+ * Renderiza el estado de carga según la variante solicitada.
+ * @param {object} props - Propiedades de configuración del loader.
+ * @param {"bar"|"top"|"hero"|"slider"|"catalog"} [props.variant="bar"] - Diseño visual del indicador.
+ * @param {string} [props.message="Cargando..."] - Mensaje descriptivo mostrado junto a la barra.
+ * @param {number} [props.cardsCount=4] - Cantidad de tarjetas skeleton en las variantes slider y catalog.
+ */
 const LoadingBar = ({
   variant = "bar", // "bar" | "top" | "hero" | "slider" | "catalog"
   message = "Cargando...",
   cardsCount = 4,
 }) => {
-  // Top thin progress bar
+  // Variante superior: barra delgada fija de progreso
   if (variant === "top") {
     return (
       <div className="gamer-top-bar" role="progressbar" aria-label="Cargando">
@@ -15,7 +26,7 @@ const LoadingBar = ({
     );
   }
 
-  // Hero section loader
+  // Variante hero: contenedor de carga para el carrusel de destacados
   if (variant === "hero") {
     return (
       <div className="gamer-loading-hero" role="status" aria-label="Cargando destacados">
@@ -42,7 +53,7 @@ const LoadingBar = ({
     );
   }
 
-  // Horizontal Slider loader
+  // Variante slider: barra de carga acompañada de tarjetas placeholder horizontales
   if (variant === "slider") {
     return (
       <div className="gamer-loading-slider" role="status" aria-label="Cargando juegos">
@@ -85,7 +96,7 @@ const LoadingBar = ({
     );
   }
 
-  // Catalog / Games Page loader
+  // Variante catalog: barra de carga acompañada de una cuadrícula placeholder
   if (variant === "catalog") {
     return (
       <div className="gamer-loading-catalog" role="status" aria-label="Cargando catálogo">
@@ -118,7 +129,7 @@ const LoadingBar = ({
     );
   }
 
-  // Standard inline loading bar
+  // Variante por defecto ("bar"): barra de carga en línea estándar
   return (
     <div className="gamer-loading-container" role="status" aria-label={message}>
       <div className="gamer-loading-header">

@@ -1,12 +1,32 @@
+/**
+ * @file CartItem.jsx
+ * @description Tarjeta individual de un videojuego dentro del carrito de compras.
+ * Muestra la portada, plataforma, géneros, disponibilidad, controles de cantidad,
+ * subtotal calculado y botón de eliminación.
+ */
+
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { formatCurrency } from "../../utils/formatCurrency";
 import PlatformIcon from "../PlatformIcon/PlatformIcon";
 import { FaTrashAlt, FaGamepad } from "react-icons/fa";
 
+/**
+ * Renderiza un ítem del carrito con controles interactivos para actualizar su cantidad o quitarlo.
+ *
+ * @param {Object} props
+ * @param {Object} props.item - Datos del producto en el carrito (id, gameId, title, coverImage, unit_price, quantity, subtotal, stock, platformName, genres).
+ * @param {Function} props.onUpdate - Callback `(itemId, newQuantity)` para actualizar la cantidad.
+ * @param {Function} props.onDelete - Callback `(itemId)` para eliminar el ítem del carrito.
+ * @param {boolean} [props.isUpdating=false] - Deshabilita controles mientras hay una actualización en curso.
+ * @returns {JSX.Element}
+ */
 const CartItem = ({ item, onUpdate, onDelete, isUpdating = false }) => {
+    // Controla el fallback al ícono genérico si falla la carga de la portada
     const [imgError, setImgError] = useState(false);
+    // Verifica si el ítem tiene ID de juego válido para enlazar a su página de detalles
     const hasGameLink = Boolean(item.gameId);
+    // Impide incrementar la cantidad cuando se alcanza el stock disponible
     const isMaxStock = item.stock && item.quantity >= item.stock;
 
     return (

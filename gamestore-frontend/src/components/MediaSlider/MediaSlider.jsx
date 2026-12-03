@@ -1,20 +1,32 @@
+/**
+ * Carrusel multimedia para la página de detalle de un juego.
+ * Unifica portada, trailers embebidos de YouTube y galería de capturas en un único visor con miniaturas.
+ */
 import { useState } from "react";
 import { FaChevronLeft, FaChevronRight, FaPlay } from "react-icons/fa";
 import "./MediaSlider.css";
 
+/**
+ * Muestra los recursos visuales de un juego con navegación circular y tira de miniaturas.
+ * @param {object} props - Propiedades del visor multimedia.
+ * @param {string} [props.coverImage] - URL de la portada principal (se coloca primero).
+ * @param {Array<string|object>} [props.images=[]] - Capturas adicionales (URL directa o `{ image_url }`).
+ * @param {Array<object>} [props.trailers=[]] - Trailers de video con `video_id` y `provider` opcional.
+ * @param {string} [props.title="Juego"] - Título del juego usado para accesibilidad (alt/title).
+ */
 const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }) => {
-  // Construimos la lista de elementos multimedia ANTES del useState
+  // Construimos la lista unificada de elementos multimedia en orden de prioridad: portada, trailers y capturas
   const mediaItems = [];
 
-  // 1. PRIMERO LA PORTADA: La agregamos al inicio para que ocupe el índice 0 de forma natural
+  // 1. Portada principal en el índice 0
   if (coverImage) {
     mediaItems.push({
-      type: "cover", // Le damos un tipo único por si quieres darle un estilo especial
+      type: "cover", // Tipo diferenciado para aplicar estilos o textos alternativos específicos
       url: coverImage,
     });
   }
 
-  // 2. AGREGAR TRAILERS (Alta interacción, ahora van en segundo lugar)
+  // 2. Trailers de YouTube con su miniatura automática
   if (trailers && trailers.length > 0) {
     trailers.forEach((trailer) => {
       if (trailer.video_id) {
@@ -28,7 +40,7 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
     });
   }
 
-  // 3. AGREGAR GALERÍA DE IMÁGENES
+  // 3. Galería de capturas (acepta tanto strings como objetos con `image_url`)
   if (images && images.length > 0) {
     images.forEach((img) => {
       const url = typeof img === 'object' ? img.image_url : img;
@@ -41,10 +53,10 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
     });
   }
 
-  // Ahora inicializamos el estado de forma segura. Siempre empezará en 0 (que ahora es la portada).
+  // Índice del recurso visible actualmente (inicia en 0, que corresponde a la portada si existe)
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // If there's absolutely no media, show a placeholder
+  // Si no hay ningún recurso multimedia, se muestra un marcador de posición
   if (mediaItems.length === 0) {
     return (
       <div className="media-slider-placeholder">
@@ -53,10 +65,12 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
     );
   }
 
+  /** Retrocede al elemento multimedia anterior de forma circular. */
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + mediaItems.length) % mediaItems.length);
   };
 
+  /** Avanza al siguiente elemento multimedia de forma circular. */
   const handleNext = () => {
     setActiveIndex((prev) => (prev + 1) % mediaItems.length);
   };
@@ -65,10 +79,10 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
 
   return (
     <div className="media-slider-container">
-      {/* Main Showcase Area */}
+      {/* Área principal de visualización (video embebido o imagen con fondo difuminado) */}
       <div className="media-slider-showcase">
         {activeItem.type === "trailer" ? (
-          /* Agregamos key única basada en el videoId */
+          /* Key única basada en videoId para reiniciar el iframe al cambiar de trailer */
           <div className="media-video-wrapper" key={activeItem.videoId}>
             <iframe
               src={`https://www.youtube.com/embed/${activeItem.videoId}?autoplay=0&rel=0`}
@@ -80,7 +94,7 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
             ></iframe>
           </div>
         ) : (
-          /* Agregamos key única basada en la url de la imagen */
+          /* Key única basada en la URL para forzar la transición al cambiar de imagen */
           <div className="media-image-wrapper" key={activeItem.url}>
             <div
               className="media-image-bg"
@@ -88,14 +102,14 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
             ></div>
             <img
               src={activeItem.url}
-              /* Ajustamos el texto alternativo según el tipo (cover o image) */
+              /* Texto alternativo diferenciado entre portada y captura */
               alt={`${title} ${activeItem.type === "cover" ? "Portada" : "Captura"} ${activeIndex + 1}`}
               className="media-img"
             />
           </div>
         )}
 
-        {/* Navigation Arrows (only if more than 1 item) */}
+        {/* Flechas de navegación (solo se muestran si hay más de un elemento) */}
         {mediaItems.length > 1 && (
           <>
             <button
@@ -116,7 +130,7 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
         )}
       </div>
 
-      {/* Thumbnails strip (only if more than 1 item) */}
+      {/* Tira inferior de miniaturas seleccionables */}
       {mediaItems.length > 1 && (
         <div className="media-slider-thumbnails scrollbar-hidden">
           {mediaItems.map((item, idx) => (
@@ -128,7 +142,7 @@ const MediaSlider = ({ coverImage, images = [], trailers = [], title = "Juego" }
             >
               <img
                 src={item.type === "trailer" ? item.thumbnail : item.url}
-                /* Ajustamos el texto alternativo también en las miniaturas */
+                /* Texto alternativo descriptivo según el tipo de recurso */
                 alt={`Miniatura de ${item.type === "trailer" ? "trailer" : item.type === "cover" ? "portada" : "captura"} ${idx + 1}`}
                 className="media-thumbnail-img"
               />

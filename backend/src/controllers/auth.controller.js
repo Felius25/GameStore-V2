@@ -1,6 +1,15 @@
+/**
+ * Controlador de autenticación.
+ * Expone los handlers HTTP para registro local, inicio de sesión tradicional,
+ * autenticación social con Google OAuth y consulta del perfil autenticado.
+ */
 const authService =
 require("../services/auth.service");
 
+/**
+ * Registra un nuevo usuario con credenciales locales (username, email y password).
+ * Responde con 201 y el `userId` creado o 400 si falla alguna validación.
+ */
 const register = async (
     req,
     res
@@ -36,6 +45,10 @@ const register = async (
     }
 };
 
+/**
+ * Autentica un usuario mediante correo y contraseña.
+ * Devuelve el token JWT y los datos básicos del usuario.
+ */
 const login = async (
     req,
     res
@@ -65,6 +78,10 @@ const login = async (
     }
 };
 
+/**
+ * Autentica o registra un usuario mediante Google OAuth.
+ * Acepta tanto un ID token directo (`credential`) como un flujo de código de autorización (`code` + `redirectUri`).
+ */
 const googleAuth = async (req, res) => {
     try {
         console.log("--> [BACKEND] Petición /api/auth/google recibida");
@@ -80,6 +97,9 @@ const googleAuth = async (req, res) => {
     }
 };
 
+/**
+ * Obtiene el perfil del usuario actualmente autenticado usando el ID inyectado por el middleware JWT (`req.user.id`).
+ */
 const getProfile = async (
     req,
     res

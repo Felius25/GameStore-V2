@@ -1,3 +1,10 @@
+/**
+ * @file Home.jsx
+ * @description Página de inicio (landing principal) de GameStore.
+ * Muestra el carrusel destacado (HeroSlider), barra de plataformas compatibles,
+ * secciones deslizables de juegos populares y recientes, y bloque de propuesta de valor.
+ */
+
 import { Link } from "react-router-dom";
 
 import { useState, useEffect } from "react";
@@ -21,6 +28,11 @@ import SliderGames from "../../components/SliderGames/SliderGames";
 
 import "./Home.css";
 
+/**
+ * Componente principal de la página de inicio.
+ * Carga de manera independiente las colecciones de juegos para evitar que un fallo en un
+ * endpoint bloquee el renderizado del resto de las secciones.
+ */
 const Home = () => {
 
     const [games, setGames] = useState([]);
@@ -30,9 +42,11 @@ const Home = () => {
     const [loadingPopular, setLoadingPopular] = useState(true);
     const [loadingRecent, setLoadingRecent] = useState(true);
 
+    // Consulta en paralelo el catálogo general, los más populares y los recién agregados
     useEffect(() => {
         const loadGames = async () => {
             try {
+                // Promise.allSettled garantiza que cada sección cargue aun si alguna petición falla
                 const [dataRes, popRes, recRes] = await Promise.allSettled([
                     getGames(),
                     getPopularGames(),
@@ -66,8 +80,9 @@ const Home = () => {
     return (
         <>
         <div className="home-container">
+            {/* Carrusel principal de juegos destacados */}
             <HeroSlider games={games} loading={loadingHero} />
-            {/* Platform Badges Bar (Decorative Compatibility Showcase) */}
+            {/* Barra de plataformas compatibles con acceso directo al catálogo */}
             <section className="platforms-bar-section" aria-label="Plataformas compatibles">
                 <div className="platforms-strip">
                     <div className="platforms-strip-header">
@@ -144,7 +159,7 @@ const Home = () => {
                 </div>
             </section>
 
-            {/* Popular Games Slider */}
+            {/* Carrusel de juegos más populares */}
             <section id="popular-games" className="games-section">
                 <h2 className="section-title">JUEGOS POPULARES</h2>
                 <SliderGames 
@@ -154,6 +169,7 @@ const Home = () => {
                 />
             </section>
 
+            {/* Carrusel de lanzamientos recientemente incorporados */}
             <section id="recent-games" className="games-section">
                 <h2 className="section-title">JUEGOS RECIENTEMENTE AGREGADOS</h2>
                 <SliderGames 
@@ -163,7 +179,7 @@ const Home = () => {
                 />
             </section>
 
-            {/* Features Section */}
+            {/* Sección de beneficios diferenciales y métricas de confianza */}
             <section id="features" className="features-section">
                 <div className="features-header">
                     <span className="features-eyebrow">
@@ -258,7 +274,7 @@ const Home = () => {
                     </div>
                 </div>
 
-                {/* Trust Proof Metrics Bar */}
+                {/* Barra de indicadores de confianza */}
                 <div className="features-trust-bar glass-panel">
                     <div className="trust-stat-item">
                         <span className="trust-stat-number">+50,000</span>

@@ -1,3 +1,11 @@
+/**
+ * @file AdminGames.jsx
+ * @description Página administrativa de gestión completa del catálogo de videojuegos.
+ * Permite crear, editar, duplicar, eliminar y reponer stock de juegos; configurar precios
+ * y portadas por plataforma; subir/comprimir imágenes a WebP; gestionar trailers de YouTube;
+ * crear editores/géneros en línea e importar metadatos e imágenes desde Steam.
+ */
+
 import { useEffect, useState } from "react";
 import {
   getGames,
@@ -22,6 +30,7 @@ import AlertBanner from "../../components/Alert/AlertBanner";
 
 import "./AdminGames.css";
 
+// Plantilla base para una fila de configuración por plataforma
 const EMPTY_PLATFORM = {
   platform_id: "",
   price: "",
@@ -29,8 +38,10 @@ const EMPTY_PLATFORM = {
   cover_image_url: "",
 };
 
+// Plantilla base para una fila de trailer de YouTube
 const EMPTY_TRAILER = { url: "" };
 
+// Estado inicial limpio del formulario de creación/edición de videojuegos
 const INITIAL_FORM = {
   title: "",
   description: "",
@@ -45,6 +56,12 @@ const INITIAL_FORM = {
   trailers: [{ ...EMPTY_TRAILER }],
 };
 
+/**
+ * Extrae el ID de 11 caracteres de un video de YouTube a partir de una URL completa,
+ * enlace corto (youtu.be), embed, Shorts o un ID directo.
+ * @param {string} input - Enlace o identificador ingresado por el administrador.
+ * @returns {string} ID extraído o el valor original si no coincide con los patrones conocidos.
+ */
 const extractYoutubeVideoId = (input) => {
   if (!input) return "";
 
@@ -67,6 +84,14 @@ const extractYoutubeVideoId = (input) => {
   return value;
 };
 
+/**
+ * Comprime y redimensiona una imagen del lado del cliente a formato WebP usando Canvas
+ * para reducir el peso de subida. Si ya es WebP o falla la conversión, devuelve el archivo original.
+ * @param {File} file - Archivo de imagen seleccionado.
+ * @param {number} [maxWidth=1600] - Ancho máximo permitido manteniendo proporción.
+ * @param {number} [quality=0.82] - Calidad de compresión WebP (0 a 1).
+ * @returns {Promise<File>} Archivo comprimido en WebP o el archivo original.
+ */
 const compressImageToWebP = (file, maxWidth = 1600, quality = 0.82) => {
   return new Promise((resolve) => {
     if (!file || !file.type.startsWith("image/") || file.type === "image/webp") {
@@ -81,6 +106,7 @@ const compressImageToWebP = (file, maxWidth = 1600, quality = 0.82) => {
       URL.revokeObjectURL(objectUrl);
       let { width, height } = img;
 
+      // Redimensiona proporcionalmente solo si supera el ancho máximo
       if (width > maxWidth) {
         height = Math.round((height * maxWidth) / width);
         width = maxWidth;
@@ -120,6 +146,12 @@ const compressImageToWebP = (file, maxWidth = 1600, quality = 0.82) => {
   });
 };
 
+/**
+ * Convierte un texto (como el título del juego) en un slug amigable para URL,
+ * eliminando acentos y caracteres especiales.
+ * @param {string} text - Texto de origen.
+ * @returns {string} Slug normalizado en minúsculas separado por guiones.
+ */
 const slugify = (text) =>
   text
     .toLowerCase()
@@ -128,6 +160,11 @@ const slugify = (text) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 
+/**
+ * Componente principal de administración del catálogo de videojuegos.
+ * Divide la vista en un formulario completo de alta/edición (izquierda) y un listado
+ * filtrable con alertas de inventario y reposición rápida (derecha).
+ */
 const AdminGames = () => {
   const { success: notifySuccess, error: notifyError, confirm: confirmAction } = useAlert();
   const [formData, setFormData] = useState(INITIAL_FORM);
@@ -140,6 +177,7 @@ const AdminGames = () => {
     requirements: [],
   });
 
+  // Estados de archivos, URLs y vistas previas de portadas y galería
   const [mainCoverFile, setMainCoverFile] = useState(null);
   const [mainCoverUrl, setMainCoverUrl] = useState("");
   const [mainCoverPreview, setMainCoverPreview] = useState("");
@@ -148,6 +186,8 @@ const AdminGames = () => {
   const [galleryFiles, setGalleryFiles] = useState([]);
   const [galleryPreviews, setGalleryPreviews] = useState([]);
   const [galleryUrlInput, setGalleryUrlInput] = useState("");
+
+  // Estados de llenado masivo, envío, búsqueda local e importación externa (Steam)
   const [bulkPrice, setBulkPrice] = useState("");
   const [bulkStock, setBulkStock] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -158,6 +198,8 @@ const AdminGames = () => {
   const [externalResults, setExternalResults] = useState([]);
   const [searchingExternal, setSearchingExternal] = useState(false);
   const [importingExternal, setImportingExternal] = useState(false);
+
+  // Estados para creación rápida en línea de editores/géneros y control de reposición de stock
   const [showNewPublisherInput, setShowNewPublisherInput] = useState(false);
   const [newPublisherName, setNewPublisherName] = useState("");
   const [creatingPublisher, setCreatingPublisher] = useState(false);
@@ -168,8 +210,10 @@ const AdminGames = () => {
   const [restockAmount, setRestockAmount] = useState("10");
   const [restocking, setRestocking] = useState(false);
 
+  // Umbral por debajo o igual al cual un juego se considera con stock bajo
   const LOW_STOCK_THRESHOLD = 5;
 
+  // Evalúa si un juego está completamente agotado o tiene alguna plataforma en stock crítico
   const isGameOutOfStock = (game) => Number(game.stock) <= 0;
   const isGameLowStock = (game) => {
     const total = Number(game.stock);
@@ -183,6 +227,7 @@ const AdminGames = () => {
   const outOfStockCount = games.filter(isGameOutOfStock).length;
   const lowStockCount = games.filter(isGameLowStock).length;
 
+  // Filtra el listado local por término de búsqueda (título, género, plataforma) y estado de stock
   const filteredGames = games.filter((game) => {
     const query = searchTerm.toLowerCase().trim();
     const titleMatches = (game.title || "").toLowerCase().includes(query);
@@ -196,6 +241,10 @@ const AdminGames = () => {
     return true;
   });
 
+  /**
+   * Actualiza los campos escalares del formulario y autogenera el slug al escribir el título
+   * cuando se está creando un juego nuevo.
+   */
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -210,6 +259,10 @@ const AdminGames = () => {
     });
   };
 
+  /**
+   * Marca o desmarca un género en la lista de IDs seleccionados del formulario.
+   * @param {number|string} genreId - ID del género a alternar.
+   */
   const handleGenreChange = (genreId) => {
     const numericId = Number(genreId);
 
@@ -221,6 +274,10 @@ const AdminGames = () => {
     }));
   };
 
+  /**
+   * Actualiza un campo concreto (platform_id, price, stock o cover_image_url)
+   * dentro de la fila de plataforma indicada.
+   */
   const handlePlatformFieldChange = (index, field, value) => {
     setFormData((prev) => {
       const updatedPlatforms = [...prev.platforms];
@@ -232,6 +289,7 @@ const AdminGames = () => {
     });
   };
 
+  // Agrega una nueva fila vacía de plataforma al formulario
   const addPlatformRow = () => {
     setFormData((prev) => ({
       ...prev,
@@ -239,6 +297,7 @@ const AdminGames = () => {
     }));
   };
 
+  // Elimina la fila de plataforma indicada y limpia su archivo de portada asociado si existía
   const removePlatformRow = (index) => {
     setFormData((prev) => ({
       ...prev,
@@ -252,6 +311,10 @@ const AdminGames = () => {
     });
   };
 
+  /**
+   * Comprime y asocia un archivo de portada específica para una plataforma concreta,
+   * descartando cualquier URL previa en esa fila.
+   */
   const handlePlatformFileChange = async (index, file) => {
     if (!file) return;
 
@@ -264,6 +327,9 @@ const AdminGames = () => {
     handlePlatformFieldChange(index, "cover_image_url", "");
   };
 
+  /**
+   * Procesa y comprime el archivo seleccionado como portada principal del videojuego.
+   */
   const handleMainCoverChange = async (file) => {
     if (!file) return;
 
@@ -273,6 +339,9 @@ const AdminGames = () => {
     setMainCoverPreview(URL.createObjectURL(compressed));
   };
 
+  /**
+   * Asigna una URL externa directa como portada principal, descartando cualquier archivo subido.
+   */
   const handleMainCoverUrlChange = (url) => {
     const cleanUrl = url.trim();
     setMainCoverUrl(url);
@@ -280,6 +349,9 @@ const AdminGames = () => {
     setMainCoverPreview(cleanUrl);
   };
 
+  /**
+   * Comprime y añade múltiples archivos de imagen a la galería de capturas del juego.
+   */
   const handleGalleryChange = async (files) => {
     const selected = Array.from(files || []);
     if (!selected.length) return;
@@ -295,6 +367,9 @@ const AdminGames = () => {
     ]);
   };
 
+  /**
+   * Parsea una o varias URLs (separadas por comas o saltos de línea) y las añade a la galería.
+   */
   const handleAddGalleryUrls = () => {
     if (!galleryUrlInput.trim()) return;
 
@@ -309,6 +384,9 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Permite pegar imágenes directamente desde el portapapeles (Ctrl+V) en la sección de galería.
+   */
   const handleGalleryPaste = async (e) => {
     const items = Array.from(e.clipboardData?.items || []);
     const imageFiles = items
@@ -322,6 +400,9 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Aplica el precio y/o stock base masivo a todas las filas de plataforma configuradas.
+   */
   const applyBulkPriceAndStock = () => {
     setFormData((prev) => ({
       ...prev,
@@ -333,6 +414,10 @@ const AdminGames = () => {
     }));
   };
 
+  /**
+   * Añade automáticamente todas las plataformas del catálogo que aún no estén vinculadas al juego,
+   * heredando el precio y stock base si están definidos.
+   */
   const addAllCatalogPlatforms = () => {
     if (!catalog.platforms.length) return;
     setFormData((prev) => {
@@ -354,17 +439,20 @@ const AdminGames = () => {
     });
   };
 
+  // Elimina una imagen recién cargada (pendiente de subir) de la galería
   const removeGalleryPreview = (index) => {
     setGalleryFiles((prev) => prev.filter((_, i) => i !== index));
     setGalleryPreviews((prev) => prev.filter((_, i) => i !== index));
   };
 
+  // Elimina una imagen ya existente o agregada por URL de la galería
   const removeExistingGalleryImage = (index) => {
     setExistingGalleryImages((prev) =>
       prev.filter((_, i) => i !== index)
     );
   };
 
+  // Gestión dinámica de filas de trailers de YouTube
   const handleTrailerChange = (index, value) => {
     setFormData((prev) => {
       const updatedTrailers = [...prev.trailers];
@@ -387,6 +475,9 @@ const AdminGames = () => {
     }));
   };
 
+  /**
+   * Restablece completamente el formulario, archivos adjuntos, vistas previas y modo edición.
+   */
   const resetForm = () => {
     setEditingId(null);
     setFormData(INITIAL_FORM);
@@ -403,12 +494,18 @@ const AdminGames = () => {
     setFormError("");
   };
 
+  /**
+   * Valida y envía el formulario de creación o edición de videojuego en formato multipart/form-data.
+   * Serializa relaciones (géneros, plataformas, trailers e imágenes existentes) y adjunta archivos
+   * de portada principal, portadas por plataforma y nuevas capturas de galería.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError("");
     setSubmitting(true);
 
     try {
+      // Validación previa de que todos los enlaces de YouTube tengan un ID válido de 11 caracteres
       const trailerUrls = formData.trailers
         .map((trailer) => trailer.url.trim())
         .filter(Boolean);
@@ -423,6 +520,7 @@ const AdminGames = () => {
         );
       }
 
+      // Construcción del payload FormData con campos escalares y colecciones JSON
       const gamePayload = new FormData();
 
       gamePayload.append("title", formData.title);
@@ -461,6 +559,7 @@ const AdminGames = () => {
         JSON.stringify(existingGalleryImages)
       );
 
+      // Prioriza el archivo local sobre la URL manual o la vista previa existente para la portada
       if (mainCoverFile) {
         gamePayload.append("image", mainCoverFile);
       } else if (mainCoverUrl.trim()) {
@@ -469,6 +568,7 @@ const AdminGames = () => {
         gamePayload.append("cover_image_url", mainCoverPreview);
       }
 
+      // Adjunta portadas personalizadas por índice de plataforma y archivos nuevos de galería
       Object.entries(platformCoverFiles).forEach(([index, file]) => {
         gamePayload.append(`platform_cover_${index}`, file);
       });
@@ -500,6 +600,9 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Obtiene el listado actualizado de videojuegos registrados para el panel derecho.
+   */
   const loadGames = async () => {
     try {
       const data = await getGames({ limit: 100 });
@@ -509,6 +612,10 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Carga en paralelo los catálogos maestros (géneros, plataformas, editores y requisitos)
+   * necesarios para poblar los selectores del formulario.
+   */
   const loadCatalog = async () => {
     try {
       const [genres, platforms, publishers, requirements] =
@@ -525,6 +632,12 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Consulta el detalle completo de un juego y precarga el formulario para editarlo o duplicarlo.
+   * Normaliza formatos heterogéneos de géneros, plataformas, trailers e imágenes provenientes de la API.
+   * @param {Object} game - Objeto resumen del juego seleccionado en la lista.
+   * @param {boolean} [isDuplicate=false] - Si es true, prepara un alta nueva clonando los datos.
+   */
   const populateFormFromGame = async (game, isDuplicate = false) => {
     setLoadingEdit(true);
     setFormError("");
@@ -612,9 +725,15 @@ const AdminGames = () => {
     }
   };
 
+  // Atajos para iniciar edición o duplicación sobre un juego existente
   const handleEditClick = (game) => populateFormFromGame(game, false);
   const handleDuplicateClick = (game) => populateFormFromGame(game, true);
 
+  /**
+   * Incrementa el stock de todas las plataformas de un juego desde el popover rápido de la tarjeta.
+   * @param {number} gameId - ID del videojuego a reponer.
+   * @param {number|null} [customAmount=null] - Cantidad fija (+5, +10) o null para usar `restockAmount`.
+   */
   const handleQuickRestock = async (gameId, customAmount = null) => {
     const amount = Number(customAmount ?? restockAmount);
     if (!amount || amount <= 0) return;
@@ -636,6 +755,10 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Solicita confirmación mediante modal y elimina permanentemente un videojuego del catálogo.
+   * @param {number} id - ID del videojuego a eliminar.
+   */
   const handleDelete = async (id) => {
     const confirmDelete = await confirmAction({
       title: "Eliminar Videojuego",
@@ -662,6 +785,10 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Crea un nuevo editor (publisher) en línea desde el formulario, lo añade ordenado al catálogo
+   * local y lo deja preseleccionado en el campo `publisher_id`.
+   */
   const handleCreateQuickPublisher = async () => {
     const trimmed = newPublisherName.trim();
     if (!trimmed) return;
@@ -688,6 +815,10 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Crea un nuevo género/categoría en línea, lo inserta ordenado en el catálogo local
+   * y lo marca automáticamente en el juego en curso.
+   */
   const handleCreateQuickGenre = async () => {
     const trimmed = newGenreName.trim();
     if (!trimmed) return;
@@ -719,6 +850,9 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Consulta títulos coincidentes en el catálogo externo de Steam para autocompletar el formulario.
+   */
   const handleExternalSearch = async () => {
     const query = externalQuery.trim();
     if (!query) return;
@@ -735,11 +869,17 @@ const AdminGames = () => {
     }
   };
 
+  /**
+   * Importa metadatos, portada y capturas desde Steam por `appId`, mapeando géneros al catálogo
+   * local y creando automáticamente el editor si aún no existe en la base de datos.
+   * @param {number|string} appId - Identificador de aplicación en Steam.
+   */
   const handleImportExternalGame = async (appId) => {
     setImportingExternal(true);
     try {
       const details = await getExternalGameDetails(appId);
 
+      // Busca un editor coincidente en el catálogo local; si no existe, lo crea automáticamente
       let matchedPublisher = catalog.publishers.find(
         (p) =>
           p.name.toLowerCase().includes((details.publisherName || "").toLowerCase()) ||
@@ -764,6 +904,7 @@ const AdminGames = () => {
         }
       }
 
+      // Equivalencias español/inglés para empatar géneros de Steam con los slugs locales
       const genreMap = {
         acción: "action",
         action: "action",
@@ -841,6 +982,7 @@ const AdminGames = () => {
     }
   };
 
+  // Carga inicial del listado de juegos y catálogos de referencia al montar la página
   useEffect(() => {
     loadGames();
     loadCatalog();
@@ -859,6 +1001,7 @@ const AdminGames = () => {
       </div>
 
       <div className="admin-games-layout">
+        {/* Columna izquierda: formulario de alta/edición e importador de Steam */}
         <div className="admin-games-form-section glass-panel">
           <h2>
             {editingId ? "Editar Videojuego" : "Agregar Nuevo Videojuego"}
@@ -871,6 +1014,7 @@ const AdminGames = () => {
             onClose={() => setFormError("")}
           />
 
+          {/* Buscador e importador automático de datos e imágenes desde Steam */}
           <div className="external-import-box glass-panel">
             <label className="form-label external-import-title">
               Autocompletar datos e imágenes desde Steam (Opcional)
@@ -1152,6 +1296,7 @@ const AdminGames = () => {
               </div>
             </div>
 
+            {/* Sección de precios, stock y portadas específicas por plataforma */}
             <div className="form-group-separator">
               <div className="section-header-flex">
                 <label className="form-label section-title-label">
@@ -1318,6 +1463,7 @@ const AdminGames = () => {
               </button>
             </div>
 
+            {/* Sección de galería de capturas (archivos, URLs y pegado desde portapapeles) */}
             <div className="form-group-separator" onPaste={handleGalleryPaste}>
               <label className="form-label section-title-label">
                 Galería de imágenes (Archivos, URLs o pegar con Ctrl+V)
@@ -1383,6 +1529,7 @@ const AdminGames = () => {
               )}
             </div>
 
+            {/* Sección de trailers de YouTube con validación y miniatura automática */}
             <div className="form-group-separator">
               <label className="form-label section-title-label">
                 Trailers de YouTube
@@ -1460,11 +1607,13 @@ const AdminGames = () => {
           </form>
         </div>
 
+        {/* Columna derecha: listado del catálogo con alertas de stock, filtros y acciones rápidas */}
         <div className="admin-games-list-section glass-panel">
           <div className="list-header-row">
             <h2>Videojuegos Registrados ({games.length})</h2>
           </div>
 
+          {/* Banner resumen cuando existen juegos agotados o con stock bajo */}
           {(outOfStockCount > 0 || lowStockCount > 0) && (
             <div className="stock-alert-banner">
               <div className="stock-alert-info">

@@ -1,3 +1,10 @@
+/**
+ * @file Games.jsx
+ * @description Página del catálogo completo de videojuegos de GameStore.
+ * Administra búsqueda por texto, filtros combinables en barra lateral (género, plataforma,
+ * precio máximo, editor, año, requisitos y ordenamiento), etiquetas de filtros activos y paginación.
+ */
+
 import { useEffect, useState } from "react";
 import {
     getGames,
@@ -19,6 +26,7 @@ import LoadingBar from "../../components/LoadingBar/LoadingBar";
 
 import "./Games.css";
 
+// Valores por defecto para los filtros y ordenamiento del catálogo
 const INITIAL_FILTERS = {
     genre: "",
     platform: "",
@@ -29,27 +37,39 @@ const INITIAL_FILTERS = {
     sort: "newest"
 };
 
+/**
+ * Componente principal del catálogo público de videojuegos.
+ * Sincroniza las opciones de filtrado, resultados paginados y estado de búsqueda con la API.
+ */
 const Games = () => {
     const [games, setGames] = useState([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState("");
     const [filters, setFilters] = useState(INITIAL_FILTERS);
 
+    // Catálogos auxiliares que alimentan los selectores de filtros
     const [genres, setGenres] = useState([]);
     const [platforms, setPlatforms] = useState([]);
     const [publishers, setPublishers] = useState([]);
     const [releaseYears, setReleaseYears] = useState([]);
     const [requirementsLevels, setRequirementsLevels] = useState([]);
 
+    // Estado de paginación y visibilidad del panel lateral de filtros
     const [page, setPage] = useState(1);
     const limit = 12;
     const [totalPages, setTotalPages] = useState(1);
     const [total, setTotal] = useState(0);
     const [sidebarOpen, setSidebarOpen] = useState(true);
 
+    // Rango numérico de resultados mostrados en la página actual
     const start = (page - 1) * limit + 1;
     const end = Math.min(page * limit, total);
 
+    /**
+     * Actualiza un filtro específico y reinicia la paginación a la primera página.
+     * @param {string} name - Nombre de la clave del filtro.
+     * @param {string|number} value - Valor seleccionado para el filtro.
+     */
     const handleFilterChange = (name, value) => {
         setFilters(prev => ({
             ...prev,
@@ -58,10 +78,16 @@ const Games = () => {
         setPage(1);
     };
 
+    /**
+     * Alterna la apertura o cierre de la barra lateral de filtros.
+     */
     const toggleSidebar = () => {
         setSidebarOpen(!sidebarOpen);
     };
 
+    /**
+     * Ejecuta una búsqueda de juegos por el término actual escrito en la barra de búsqueda.
+     */
     const handleSearch = async () => {
         try {
             const data = await searchGames(search);
@@ -73,6 +99,11 @@ const Games = () => {
         }
     };
 
+    /**
+     * Helper genérico para consultar una lista de catálogo y guardarla en su estado local.
+     * @param {Function} apiFunction - Función de consulta a la API.
+     * @param {Function} setter - Función setter de React correspondiente.
+     */
     const fetchCatalog = async (apiFunction, setter) => {
         try {
             setter(await apiFunction());
@@ -81,6 +112,7 @@ const Games = () => {
         }
     };
 
+    // Carga única de opciones disponibles para los filtros al montar el componente
     useEffect(() => {
         fetchCatalog(getGenres, setGenres);
         fetchCatalog(getPlatforms, setPlatforms);
@@ -89,6 +121,7 @@ const Games = () => {
         fetchCatalog(getRequirements, setRequirementsLevels);
     }, []);
 
+    // Recarga la lista de videojuegos cuando cambian los filtros, la página o el término de búsqueda
     useEffect(() => {
         const loadGames = async () => {
             try {
@@ -121,6 +154,7 @@ const Games = () => {
         loadGames();
     }, [filters, page, search]);
 
+    // Desplaza suavemente hacia la parte superior al cambiar de página
     useEffect(() => {
         window.scrollTo({
             top: 0,
@@ -130,6 +164,7 @@ const Games = () => {
 
     return (
         <>
+            {/* Encabezado del catálogo con buscador y botón para colapsar filtros */}
             <CatalogHeader
                 search={search}
                 onSearchChange={setSearch}
@@ -139,6 +174,7 @@ const Games = () => {
             />
 
             <div className={`catalog-container ${!sidebarOpen ? "sidebar-collapsed" : ""}`}>
+                {/* Panel lateral de filtros */}
                 <Sidebar open={sidebarOpen} onClose={() => setSidebarOpen(false)}>
                     <Filters
                         filters={filters}
@@ -155,6 +191,7 @@ const Games = () => {
                     />
                 </Sidebar>
 
+                {/* Área principal: contador, chips de filtros activos, grilla de tarjetas y paginación */}
                 <div className="catalog-content" style={{ position: "relative" }}>
                     {loading && <LoadingBar variant="top" />}
 
