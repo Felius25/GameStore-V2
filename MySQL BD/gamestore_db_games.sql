@@ -35,7 +35,7 @@ CREATE TABLE `games` (
   PRIMARY KEY (`id`),
   KEY `idx_games_title` (`title`),
   KEY `idx_games_genre` (`genre`)
-) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
