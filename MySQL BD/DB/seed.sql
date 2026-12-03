@@ -1,34 +1,30 @@
--- ===========================================
--- GAMESTORE V2
--- Seed Database
--- ===========================================
-
--- Requirements Levels
-
--- Platforms
-
--- Genres
-
--- Publishers
-
--- Games
-
--- Game Genres
-
--- Game Platforms
+-- ============================================================================
+-- GAMESTORE V2 - Datos iniciales (Seed)
+-- ============================================================================
+-- Ejecutar después de `gamestore_db.sql` para poblar los catálogos base
+-- necesarios para crear videojuegos y usar los filtros de la tienda:
+--   - requirements_levels (niveles de requerimientos)
+--   - platforms           (plataformas de venta)
+--   - genres              (géneros de videojuegos)
+--   - publishers          (distribuidoras / editoras)
+-- ============================================================================
 
 -- ===========================================
--- REQUIREMENTS LEVELS
+-- 1. NIVELES DE REQUERIMIENTOS (requirements_levels)
+-- Nota: En el backend (`game.repository.js`), los filtros se mapean por ID:
+--       1 = bajo, 2 = medio, 3 = alto, 4 = ultra.
 -- ===========================================
 
 INSERT INTO requirements_levels (name, slug)
 VALUES
 ('Low', 'low'),
 ('Medium', 'medium'),
-('High', 'high');
+('High', 'high'),
+('Ultra', 'ultra');
 
 -- ===========================================
--- PLATFORMS
+-- 2. PLATAFORMAS (platforms)
+-- `display_order` controla el orden en el catálogo y las tarjetas.
 -- ===========================================
 
 INSERT INTO platforms (name, slug, display_order)
@@ -39,7 +35,7 @@ VALUES
 ('Nintendo Switch', 'nintendo-switch', 4);
 
 -- ===========================================
--- GENRES
+-- 3. GÉNEROS (genres)
 -- ===========================================
 
 INSERT INTO genres (name, slug)
@@ -62,7 +58,7 @@ VALUES
 ('Platformer', 'platformer');
 
 -- ===========================================
--- PUBLISHERS
+-- 4. DISTRIBUIDORAS / EDITORAS (publishers)
 -- ===========================================
 
 INSERT INTO publishers (name, slug)
@@ -77,4 +73,3 @@ VALUES
 ('Square Enix', 'square-enix'),
 ('FromSoftware', 'fromsoftware'),
 ('Larian Studios', 'larian-studios');
-
